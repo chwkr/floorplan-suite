@@ -155,6 +155,7 @@
       "items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}, "minItems": 2, "maxItems": 2}
     },
     "area_rule": {
+      "description": "Net area of one room. Target = value (per_room), value x occupants (per_occupant), value x vehicles (per_vehicle) or value x the target of `of` (ratio), clamped to [min_m2, max_m2]. min_m2 and max_m2 bound the whole room.",
       "type": "object",
       "properties": {
         "basis": {"enum": ["per_room", "per_occupant", "per_vehicle", "ratio"]},

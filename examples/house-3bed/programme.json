@@ -80,7 +80,7 @@
       "room_type": "living",
       "name": "Living",
       "zone": "public",
-      "required": true,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 25.0,
         "min": 16.0,
@@ -105,13 +105,13 @@
         {
           "key": "furniture_minimums.living.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.living.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -121,7 +121,7 @@
       "room_type": "dining",
       "name": "Dining",
       "zone": "public",
-      "required": true,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 11.0,
         "min": 9.0,
@@ -145,13 +145,13 @@
         {
           "key": "furniture_minimums.dining.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.dining.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -161,7 +161,7 @@
       "room_type": "kitchen",
       "name": "Kitchen",
       "zone": "service",
-      "required": true,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 10.0,
         "min": 6.0,
@@ -185,13 +185,13 @@
         {
           "key": "furniture_minimums.kitchen.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.kitchen.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -201,7 +201,7 @@
       "room_type": "thai_kitchen",
       "name": "Thai wet kitchen",
       "zone": "service",
-      "required": false,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 6.0,
         "min": 4.0,
@@ -240,7 +240,7 @@
       "room_type": "laundry",
       "name": "Laundry",
       "zone": "service",
-      "required": true,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 5.0,
         "min": 3.0,
@@ -264,13 +264,13 @@
         {
           "key": "furniture_minimums.laundry.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.laundry.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -280,7 +280,7 @@
       "room_type": "bedroom_master",
       "name": "Master bedroom",
       "zone": "private",
-      "required": true,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 16.0,
         "min": 12.0,
@@ -305,13 +305,13 @@
         {
           "key": "furniture_minimums.bedroom_master.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom_master.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -321,7 +321,7 @@
       "room_type": "ensuite",
       "name": "En-suite",
       "zone": "private",
-      "required": false,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 4.0,
         "min": 3.0,
@@ -344,15 +344,15 @@
           "fallback": true
         },
         {
-          "key": "furniture_minimums.ensuite.short_side",
+          "key": "furniture_minimums.bathroom.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
-          "key": "furniture_minimums.ensuite.long_side",
+          "key": "furniture_minimums.bathroom.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -362,7 +362,7 @@
       "room_type": "bedroom",
       "name": "Bedroom 2",
       "zone": "private",
-      "required": false,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 12.0,
         "min": 9.0,
@@ -386,13 +386,13 @@
         {
           "key": "furniture_minimums.bedroom.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -402,7 +402,7 @@
       "room_type": "bedroom",
       "name": "Bedroom 3",
       "zone": "private",
-      "required": false,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 12.0,
         "min": 9.0,
@@ -426,13 +426,13 @@
         {
           "key": "furniture_minimums.bedroom.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -442,7 +442,7 @@
       "room_type": "bathroom",
       "name": "Shared bathroom",
       "zone": "private",
-      "required": true,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 4.0,
         "min": 3.0,
@@ -467,13 +467,13 @@
         {
           "key": "furniture_minimums.bathroom.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bathroom.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -483,10 +483,10 @@
       "room_type": "carport",
       "name": "Carport (2 cars)",
       "zone": "service",
-      "required": true,
+      "requested_by": "brief",
       "area_net_m2": {
         "target": 28.0,
-        "min": 25.0,
+        "min": 12.5,
         "max": 40.0
       },
       "min_dims": {
@@ -504,15 +504,16 @@
           "fallback": false
         },
         {
-          "key": "furniture_minimums.carport.short_side x 2 bays",
+          "key": "furniture_minimums.carport.short_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
-          "fallback": true
+          "status": "unverified",
+          "fallback": true,
+          "note": "x 2 bays"
         },
         {
           "key": "furniture_minimums.carport.long_side",
           "pack": "benchmark@0.1.0",
-          "status": "benchmark",
+          "status": "unverified",
           "fallback": true
         }
       ]
@@ -659,7 +660,7 @@
       {
         "key": "ergonomics.door.min_clear_width.room",
         "pack": "benchmark@0.1.0",
-        "status": "benchmark",
+        "status": "unverified",
         "fallback": true
       }
     ]

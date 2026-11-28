@@ -21,7 +21,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom]}
     source: Common mattress size (6 ft, sold in Thailand as 6 ft); citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   bed_double_1500:
     name: Double bed 1500 x 2000
     category: bed
@@ -32,7 +32,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom]}
     source: Common mattress size (5 ft); citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   bed_single_900:
     name: Single bed 900 x 2000
     category: bed
@@ -43,7 +43,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom, maid_room]}
     source: Common mattress size (3 ft); citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   nightstand:
     name: Bedside table
     category: storage
@@ -54,7 +54,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom]}
     source: Typical catalogue dimension; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   wardrobe_1800:
     name: Wardrobe 1800
     category: storage
@@ -65,7 +65,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom, maid_room]}
     source: Typical built-in wardrobe depth 0.6; clearance for hinged doors; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   desk_1200:
     name: Desk 1200
     category: table
@@ -76,7 +76,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse, office], room_types: [bedroom, bedroom_master, home_office]}
     source: Typical catalogue dimension; front = chair zone; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   sofa_3:
     name: Three-seat sofa
     category: seating
@@ -87,7 +87,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living]}
     source: Typical catalogue dimension; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   armchair:
     name: Armchair
     category: seating
@@ -98,7 +98,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living]}
     source: Typical catalogue dimension; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   coffee_table_1200:
     name: Coffee table 1200 x 600
     category: table
@@ -109,7 +109,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living]}
     source: Typical catalogue dimension; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   tv_unit_1800:
     name: TV unit 1800
     category: storage
@@ -120,7 +120,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living, bedroom_master]}
     source: Typical catalogue dimension; viewing distance handled by living minimums; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   dining_table_1800:
     name: Dining table for six 1800 x 900
     category: table
@@ -131,7 +131,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [dining]}
     source: Typical six-seat table; clearance = clearances.dining.chair_zone; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   dining_chair:
     name: Dining chair
     category: seating
@@ -142,7 +142,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [dining]}
     source: Typical catalogue dimension; back = pull-out zone; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   kitchen_counter_2400:
     name: Kitchen counter run 2400 (sink + hob)
     category: kitchen
@@ -153,7 +153,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [kitchen]}
     source: Standard 600 deep base units; front = clearances.kitchen.aisle; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   fridge:
     name: Refrigerator
     category: kitchen
@@ -164,7 +164,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [kitchen, thai_kitchen]}
     source: Typical two-door refrigerator envelope; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   thai_counter_1800:
     name: Thai wet-kitchen counter 1800 (sink + gas burner, tiled)
     category: kitchen
@@ -186,7 +186,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [laundry, bathroom, thai_kitchen]}
     source: Standard appliance width 600; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   laundry_tub:
     name: Laundry tub
     category: laundry
@@ -197,7 +197,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [laundry]}
     source: Typical catalogue dimension; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   drying_rack_1500:
     name: Drying rack 1500
     category: laundry
@@ -208,7 +208,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [laundry]}
     source: Typical catalogue dimension; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   wc:
     name: WC pan
     category: sanitary
@@ -219,7 +219,7 @@ blocks:
     applies_to: {building_types: ["*"], room_types: [bathroom, ensuite, wc, staff_wc]}
     source: Typical close-coupled WC; front = clearances.wc.front; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   basin:
     name: Wash basin
     category: sanitary
@@ -230,7 +230,7 @@ blocks:
     applies_to: {building_types: ["*"], room_types: [bathroom, ensuite, wc, staff_wc]}
     source: Typical catalogue dimension; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   shower_900:
     name: Shower 900 x 900
     category: sanitary
@@ -241,7 +241,7 @@ blocks:
     applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bathroom, ensuite]}
     source: Typical shower tray; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   car_sedan:
     name: Car (sedan envelope)
     category: vehicle
@@ -252,4 +252,4 @@ blocks:
     applies_to: {building_types: [house, townhouse], room_types: [carport]}
     source: Typical mid-size sedan envelope; side = door opening zone; citation to add at review
     url: null
-    status: benchmark
+    status: unverified

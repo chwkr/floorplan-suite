@@ -9,7 +9,7 @@ floorplan-suite is a **design aid**. It is **not** a building-permit compliance 
   - `unverified` means nobody has checked it yet.
 
   Unverified values appear as **warnings** in every gate report and are never presented as a pass or fail.
-- **v0.1 code values are all unverified.** They were written without consulting the official texts and must be checked before any use beyond early design.
+- **v0.1 values are almost all unverified.** Every code value, and every benchmark and block value except the 0.3 m planning module (a floorplan-suite convention), was written without a checked source. A value is only marked `benchmark` once its citation is filled in. Check them before any use beyond early design.
 - **Codes change and are adopted locally with amendments.** Always confirm the current regulation, local amendments and planning rules with the authority for your site.
 - **Benchmark values** (furniture sizes, clearances, wall thicknesses, area targets) are common practice or starter values. They are not legal requirements.
 - **You are responsible** for verifying every value and every drawing before using them for permits, tender or construction.

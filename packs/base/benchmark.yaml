@@ -3,9 +3,11 @@
 # Lengths in metres, areas in m2.
 #
 # Status:
-#   benchmark  = common practice dimension, not a code requirement
-#   unverified = starter value awaiting research/review (reported as a warning)
-# No value here is a code requirement. Citations marked "to add" are filled at review.
+#   benchmark  = common practice dimension with a citation, not a code requirement
+#   unverified = no citation yet, or derived from an unverified value (reported as a warning)
+# No value here is a code requirement. A value becomes `benchmark` only once its
+# citation is filled in at review. Derived values are never stronger than their inputs.
+# construction.module is a floorplan-suite convention (a choice, not a claim), so it is `benchmark`.
 
 pack_kind: benchmark
 pack_id: benchmark
@@ -58,7 +60,7 @@ rules:
     unit: m
     source: Common residential practice (one person passing furniture); citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   ergonomics.corridor.min_clear_width.public:
     category: ergonomics
     applies_to: {building_types: [shop, cafe, restaurant, clinic, office], room_types: [corridor]}
@@ -66,7 +68,7 @@ rules:
     unit: m
     source: Common practice for public circulation (two people passing); citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   ergonomics.door.min_clear_width.room:
     category: ergonomics
     applies_to: {building_types: ["*"], room_types: ["*"]}
@@ -74,7 +76,7 @@ rules:
     unit: m
     source: Common door leaf size for habitable rooms; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   ergonomics.door.min_clear_width.wet_room:
     category: ergonomics
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [bathroom, ensuite, wc]}
@@ -82,7 +84,7 @@ rules:
     unit: m
     source: Common door leaf size for dwelling bathrooms; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   ergonomics.kitchen.work_triangle.max_perimeter:
     category: ergonomics
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [kitchen]}
@@ -90,7 +92,7 @@ rules:
     unit: m
     source: Residential kitchen work-triangle guideline (about 26 ft total); citation to add at review
     url: null
-    status: benchmark
+    status: unverified
     note: Residential only. Never applied to commercial kitchens.
   ergonomics.retail.aisle.min_clear_width:
     category: ergonomics
@@ -109,7 +111,7 @@ rules:
     unit: m
     source: Common bedroom planning clearance (make bed, pass); citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   clearances.dining.chair_zone:
     category: clearances
     applies_to: {building_types: ["*"], room_types: [dining, cafe_seating, restaurant_seating]}
@@ -117,7 +119,7 @@ rules:
     unit: m
     source: Common clearance from table edge to wall/obstruction to pull out a chair and pass; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   clearances.wc.front:
     category: clearances
     applies_to: {building_types: ["*"], room_types: [bathroom, ensuite, wc, staff_wc]}
@@ -125,7 +127,7 @@ rules:
     unit: m
     source: Common clear space in front of a WC pan; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   clearances.kitchen.aisle:
     category: clearances
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [kitchen, thai_kitchen]}
@@ -133,7 +135,7 @@ rules:
     unit: m
     source: Common working aisle in front of a domestic counter; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
 
   # ---------------------------------------------------------------- parking (house-only)
   parking.carport.bay_width:
@@ -143,7 +145,7 @@ rules:
     unit: m
     source: Common private parking bay width; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
   parking.carport.bay_length:
     category: parking
     applies_to: {building_types: [house, townhouse], room_types: [carport]}
@@ -151,7 +153,7 @@ rules:
     unit: m
     source: Common private parking bay length; citation to add at review
     url: null
-    status: benchmark
+    status: unverified
 
   # ---------------------------------------------------------------- furniture-driven minimums
   # Clear (net) dimensions inside wall faces, derived from blocks + clearances.
@@ -162,7 +164,7 @@ rules:
     unit: m
     source: "Derived: bed_king_1800 (1.8) + 2 x clearances.bed.side (0.6)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.bed_king_1800, clearances.bed.side]
   furniture_minimums.bedroom_master.long_side:
     category: furniture_minimums
@@ -171,7 +173,7 @@ rules:
     unit: m
     source: "Derived: bed_king_1800 length (2.0) + foot clearance (0.6) + wardrobe depth (0.6), rounded up to module"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.bed_king_1800, blocks.wardrobe_1800, clearances.bed.side]
   furniture_minimums.bedroom.short_side:
     category: furniture_minimums
@@ -180,7 +182,7 @@ rules:
     unit: m
     source: "Derived: bed_double_1500 (1.5) + 2 x clearances.bed.side (0.6)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.bed_double_1500, clearances.bed.side]
   furniture_minimums.bedroom.long_side:
     category: furniture_minimums
@@ -189,7 +191,7 @@ rules:
     unit: m
     source: "Derived: bed_double_1500 length (2.0) + foot clearance (0.6) + wardrobe depth (0.6), rounded up to module"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.bed_double_1500, blocks.wardrobe_1800, clearances.bed.side]
   furniture_minimums.living.short_side:
     category: furniture_minimums
@@ -198,7 +200,7 @@ rules:
     unit: m
     source: "Derived: sofa_3 depth (0.9) + coffee table zone (1.2) + tv_unit_1800 depth (0.45) + passage, rounded to module"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.sofa_3, blocks.coffee_table_1200, blocks.tv_unit_1800]
   furniture_minimums.living.long_side:
     category: furniture_minimums
@@ -207,7 +209,7 @@ rules:
     unit: m
     source: "Derived: sofa_3 length (2.1) + side passage (2 x 0.75)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.sofa_3]
   furniture_minimums.dining.short_side:
     category: furniture_minimums
@@ -216,7 +218,7 @@ rules:
     unit: m
     source: "Derived: dining_table_1800 width (0.9) + 2 x clearances.dining.chair_zone (0.9)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.dining_table_1800, clearances.dining.chair_zone]
   furniture_minimums.dining.long_side:
     category: furniture_minimums
@@ -225,7 +227,7 @@ rules:
     unit: m
     source: "Derived: dining_table_1800 length (1.8) + 2 x clearances.dining.chair_zone (0.9)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.dining_table_1800, clearances.dining.chair_zone]
   furniture_minimums.kitchen.short_side:
     category: furniture_minimums
@@ -234,7 +236,7 @@ rules:
     unit: m
     source: "Derived: kitchen_counter_2400 depth (0.6) + clearances.kitchen.aisle (1.2), one-wall kitchen"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.kitchen_counter_2400, clearances.kitchen.aisle]
   furniture_minimums.kitchen.long_side:
     category: furniture_minimums
@@ -243,7 +245,7 @@ rules:
     unit: m
     source: "Derived: kitchen_counter_2400 length (2.4)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.kitchen_counter_2400]
   furniture_minimums.thai_kitchen.short_side:
     category: furniture_minimums
@@ -270,7 +272,7 @@ rules:
     unit: m
     source: "Derived: wc (0.7 deep) + clearances.wc.front (0.6), plus jamb allowance"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.wc, clearances.wc.front]
   furniture_minimums.bathroom.long_side:
     category: furniture_minimums
@@ -279,7 +281,7 @@ rules:
     unit: m
     source: "Derived: shower_900 (0.9) + wc width zone (0.8) + basin (0.5) in a row, rounded to module"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.shower_900, blocks.wc, blocks.basin]
   furniture_minimums.laundry.short_side:
     category: furniture_minimums
@@ -288,7 +290,7 @@ rules:
     unit: m
     source: "Derived: washing_machine depth (0.6) + working space (0.9)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.washing_machine]
   furniture_minimums.laundry.long_side:
     category: furniture_minimums
@@ -297,7 +299,7 @@ rules:
     unit: m
     source: "Derived: washing_machine (0.6) + laundry_tub (0.6) + allowance (0.6)"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [blocks.washing_machine, blocks.laundry_tub]
   furniture_minimums.carport.short_side:
     category: furniture_minimums
@@ -306,7 +308,7 @@ rules:
     unit: m
     source: "Derived: one parking.carport.bay_width (2.5) plus post/edge allowance; multiply bays in programme"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [parking.carport.bay_width]
   furniture_minimums.carport.long_side:
     category: furniture_minimums
@@ -315,7 +317,7 @@ rules:
     unit: m
     source: "Derived: parking.carport.bay_length (5.0) rounded up to module"
     url: null
-    status: benchmark
+    status: unverified
     derived_from: [parking.carport.bay_length]
   furniture_minimums.sales_floor.short_side:
     category: furniture_minimums

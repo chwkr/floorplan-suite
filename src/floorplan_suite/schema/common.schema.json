@@ -62,7 +62,8 @@
         "key": {"type": "string"},
         "pack": {"type": "string", "description": "pack_id@pack_version, or 'user' / 'brief' / 'assumption'"},
         "status": {"enum": ["code", "secondary", "benchmark", "unverified", "user", "assumption"]},
-        "fallback": {"type": "boolean"}
+        "fallback": {"type": "boolean"},
+        "note": {"type": "string"}
       },
       "required": ["key", "pack", "status"],
       "additionalProperties": false

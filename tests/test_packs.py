@@ -90,7 +90,7 @@ def test_lookup_reports_fallbacks(fixture_dirs):
     assert parent.pack == "th-mr55@0.1.0" and parent.fallback
     bench = r.lookup("ergonomics.corridor.min_clear_width.dwelling", "house", "corridor")
     assert bench.pack == "benchmark@0.1.0" and bench.fallback
-    assert bench.provenance() == {"key": bench.key, "pack": "benchmark@0.1.0", "status": "benchmark", "fallback": True}
+    assert bench.provenance() == {"key": bench.key, "pack": "benchmark@0.1.0", "status": "unverified", "fallback": True}
 
 
 def test_unverified_values_are_flagged():
@@ -161,3 +161,22 @@ def test_list_packs():
 def test_fixture_dir_is_not_a_real_pack_location():
     assert not (PACKS / "codes" / "th-test-city.yaml").exists()
     assert (FIXTURES / "packs" / "codes" / "th-test-city.yaml").exists()
+
+
+def test_benchmark_status_needs_a_citation(tmp_path):
+    (tmp_path / "base").mkdir()
+    src = (PACKS / "base" / "benchmark.yaml").read_text()
+    # the module is the one cited `benchmark` value; strip its citation
+    bad = src.replace("source: floorplan-suite convention (planning module, all geometry snaps to it)",
+                      "source: common practice; citation to add at review", 1)
+    assert bad != src
+    (tmp_path / "base" / "benchmark.yaml").write_text(bad)
+    with pytest.raises(PackError, match="needs a citation"):
+        load_pack("benchmark", "benchmark", [tmp_path])
+
+
+def test_no_shipped_pack_claims_benchmark_without_citation():
+    from floorplan_suite.packs import uncited_benchmarks
+    for kind, ids in list_packs([PACKS]).items():
+        for pid in ids:
+            assert uncited_benchmarks(load_pack(kind, pid, [PACKS]).data) == [], f"{kind}:{pid}"

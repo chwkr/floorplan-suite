@@ -71,7 +71,7 @@
           "room_type": {"$ref": "common.schema.json#/$defs/slug"},
           "name": {"type": "string"},
           "zone": {"enum": ["public", "private", "service"]},
-          "required": {"type": "boolean", "description": "True when the type pack lists this room type as required."},
+          "requested_by": {"enum": ["brief", "type_pack", "assumption"], "description": "Why the room is in the programme: brief = the brief asks for it; type_pack = the type pack requires it and the brief did not mention it; assumption = added by judgement (also listed in assumptions)."},
           "area_net_m2": {
             "type": "object",
             "properties": {
@@ -99,7 +99,7 @@
           },
           "provenance": {"$ref": "common.schema.json#/$defs/provenance_list"}
         },
-        "required": ["id", "room_type", "name", "zone", "required", "area_net_m2", "min_dims", "required_blocks", "provenance"],
+        "required": ["id", "room_type", "name", "zone", "requested_by", "area_net_m2", "min_dims", "required_blocks", "provenance"],
         "additionalProperties": false
       }
     },

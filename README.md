@@ -51,7 +51,7 @@ A **code pack** (`packs/codes/`) says what a jurisdiction allows. `th-mr55` (Tha
 
 `packs/base/benchmark.yaml` holds ergonomics, furniture clearances, wall thicknesses and **furniture-driven minimum room dimensions**, so stage 2 can tell whether a room is too small for its furniture. `packs/blocks/` holds furniture and fixture blocks with clearance zones. A missing block becomes a dimensioned placeholder plus a warning.
 
-Lookups run child pack, then parent pack, then benchmark. Reports name every value that came from a parent or the benchmark. **Unverified values are warnings, never pass or fail.** In v0.1 every code value is unverified: the packs were written without checking the official texts, so review them (or run pack-research) before relying on them.
+Lookups run child pack, then parent pack, then benchmark. Reports name every value that came from a parent or the benchmark. **Unverified values are warnings, never pass or fail.** In v0.1 almost every value is unverified: every code value, and every benchmark and block value except the 0.3 m planning module. A value becomes `benchmark` only when its citation is filled in, and a derived value is never stronger than its inputs. Review the packs (or run pack-research) before relying on them.
 
 ## Worked example
 
@@ -61,6 +61,8 @@ Lookups run child pack, then parent pack, then benchmark. Reports name every val
 - a master bedroom with en-suite, two more bedrooms and a shared bathroom;
 - a laundry with a service door;
 - a two-car carport.
+
+The layout is designed by hand in `tools/make_house_example.py`; every dimension, area rule and status in it comes from the packs. Edit the layout there and re-run `.venv/bin/python tools/make_house_example.py`. A test fails if the committed example and the script disagree.
 
 ## Install
 
@@ -81,6 +83,7 @@ skills/                thin SKILL.md files for agents (later phase)
 adapters/              AGENTS.md / MCP server (later phase)
 .claude-plugin/        Claude Code plugin manifest
 evals/                 regression briefs (later phase)
+tools/                 maintenance scripts (example generator)
 tests/
 ```
 

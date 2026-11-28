@@ -150,6 +150,23 @@ class Pack:
         return self.origin_of(*path) != self.ref
 
 
+UNCITED_MARKERS = ("to add", "todo", "tbd")
+
+
+def uncited_benchmarks(data: Any, path: Path_ = ()) -> list[str]:
+    """Dotted paths of values marked `benchmark` whose source says the citation is still missing.
+
+    A `benchmark` status claims a citable common-practice source; without one the value is `unverified`.
+    """
+    out: list[str] = []
+    if isinstance(data, dict):
+        if data.get("status") == "benchmark" and any(m in str(data.get("source", "")).lower() for m in UNCITED_MARKERS):
+            out.append(".".join(path))
+        for k, v in data.items():
+            out.extend(uncited_benchmarks(v, path + (str(k),)))
+    return out
+
+
 def load_pack(kind: str, pack_id: str, dirs: list[Path] | None = None, _seen: tuple[str, ...] = ()) -> Pack:
     dirs = dirs if dirs is not None else search_dirs()
     if pack_id in _seen:
@@ -190,6 +207,10 @@ def load_pack(kind: str, pack_id: str, dirs: list[Path] | None = None, _seen: tu
     errs = validate_pack(data, resolved=True)
     if errs:
         raise PackError(f"{path} (after inheritance): " + "; ".join(errs[:8]))
+    uncited = uncited_benchmarks(data)
+    if uncited:
+        raise PackError(f"{path}: status benchmark needs a citation; mark these unverified until one is added: "
+                        + ", ".join(uncited[:8]))
     return Pack(kind=kind, id=raw["pack_id"], version=raw["pack_version"], data=data,
                 chain=chain, origin=origin, files=files)
 
