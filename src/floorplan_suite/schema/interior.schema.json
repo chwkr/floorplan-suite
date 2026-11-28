@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/interior.schema.json",
+  "title": "interior.json (stage 3 output)",
+  "description": "Furniture and fixtures placed as blocks. Stage 3 may only slide or flip doors within their wall (door_changes); it never moves walls.",
+  "type": "object",
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "kind": {"const": "interior"},
+    "units": {"$ref": "common.schema.json#/$defs/units"},
+    "refs": {
+      "type": "object",
+      "properties": {"plan": {"type": "string"}},
+      "required": ["plan"],
+      "additionalProperties": false
+    },
+    "block_libraries": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/pack_ref"}},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/item_id"},
+          "room_id": {"$ref": "common.schema.json#/$defs/room_id"},
+          "block": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "library": {"type": ["string", "null"], "description": "Block pack id; null for a placeholder."},
+          "insert": {"$ref": "common.schema.json#/$defs/point", "description": "Centre of the footprint."},
+          "rotation_deg": {"type": "number", "minimum": 0, "exclusiveMaximum": 360,
+                           "description": "Counter-clockwise. 0 = block front faces +Y."},
+          "w": {"type": "number", "exclusiveMinimum": 0, "description": "Footprint along local X."},
+          "d": {"type": "number", "exclusiveMinimum": 0, "description": "Footprint along local Y."},
+          "placeholder": {"type": "boolean"}
+        },
+        "required": ["id", "room_id", "block", "library", "insert", "rotation_deg", "w", "d", "placeholder"],
+        "additionalProperties": false
+      }
+    },
+    "door_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "door_id": {"$ref": "common.schema.json#/$defs/door_id"},
+          "action": {"enum": ["slide", "flip_hinge", "flip_swing"]},
+          "from": {"type": "object"},
+          "to": {"type": "object"},
+          "reason": {"type": "string"}
+        },
+        "required": ["door_id", "action", "from", "to", "reason"],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "ref": {"type": "string"}
+        },
+        "required": ["code", "message"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema_version", "kind", "units", "refs", "block_libraries", "items", "door_changes", "warnings"],
+  "additionalProperties": false
+}

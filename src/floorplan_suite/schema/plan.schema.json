@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/plan.schema.json",
+  "title": "plan.json (stage 2 output, also written by fps import)",
+  "description": "Walls by hierarchy on centrelines, rooms (centreline polygons with net and gross areas), doors and windows hosted on walls, circulation. Ids are stable and round-trip through DXF XDATA.",
+  "type": "object",
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "kind": {"const": "plan"},
+    "units": {"$ref": "common.schema.json#/$defs/units"},
+    "refs": {
+      "type": "object",
+      "properties": {
+        "zoning": {"type": ["string", "null"]},
+        "source_dxf": {"type": ["string", "null"]},
+        "programme": {"type": "string"},
+        "site": {"type": "string"}
+      },
+      "required": ["zoning", "source_dxf", "programme", "site"],
+      "additionalProperties": false
+    },
+    "building_type": {"$ref": "common.schema.json#/$defs/slug"},
+    "wall_types": {
+      "type": "object",
+      "properties": {
+        "external": {"$ref": "#/$defs/wall_type"},
+        "internal": {"$ref": "#/$defs/wall_type"},
+        "partition": {"$ref": "#/$defs/wall_type"},
+        "virtual": {"$ref": "#/$defs/wall_type"}
+      },
+      "required": ["external", "internal", "partition", "virtual"],
+      "additionalProperties": false
+    },
+    "walls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/wall_id"},
+          "type": {"enum": ["external", "internal", "partition", "virtual"]},
+          "a": {"$ref": "common.schema.json#/$defs/point"},
+          "b": {"$ref": "common.schema.json#/$defs/point"},
+          "thickness": {"$ref": "common.schema.json#/$defs/length"},
+          "left": {"$ref": "#/$defs/side"},
+          "right": {"$ref": "#/$defs/side"}
+        },
+        "required": ["id", "type", "a", "b", "thickness", "left", "right"],
+        "additionalProperties": false
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/room_id"},
+          "room_type": {"$ref": "common.schema.json#/$defs/slug"},
+          "name": {"type": "string"},
+          "programme_room": {"anyOf": [{"$ref": "common.schema.json#/$defs/room_id"}, {"type": "null"}]},
+          "zone_id": {"$ref": "common.schema.json#/$defs/zone_id"},
+          "polygon": {"$ref": "common.schema.json#/$defs/polygon"},
+          "enclosed": {"type": "boolean"},
+          "area_net_m2": {"$ref": "common.schema.json#/$defs/area_m2", "description": "Inside wall faces."},
+          "area_gross_m2": {"$ref": "common.schema.json#/$defs/area_m2", "description": "To wall centrelines."}
+        },
+        "required": ["id", "room_type", "name", "programme_room", "zone_id", "polygon", "enclosed", "area_net_m2", "area_gross_m2"],
+        "additionalProperties": false
+      }
+    },
+    "doors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/door_id"},
+          "wall_id": {"$ref": "common.schema.json#/$defs/wall_id"},
+          "kind": {"enum": ["swing", "double_swing", "sliding", "pocket", "opening"]},
+          "offset": {"$ref": "common.schema.json#/$defs/length", "description": "Distance along the wall from a to the opening centre."},
+          "width": {"type": "number", "exclusiveMinimum": 0, "description": "Leaf/opening width."},
+          "height": {"type": "number", "exclusiveMinimum": 0},
+          "hinge": {"enum": ["a", "b", null], "description": "Which wall end the hinge is nearest (swing doors)."},
+          "opens_into": {"type": "string", "description": "Room id, or 'outside'."},
+          "role": {"enum": ["main_entry", "service_entry", "vehicle_entry", "internal"]}
+        },
+        "required": ["id", "wall_id", "kind", "offset", "width", "height", "hinge", "opens_into", "role"],
+        "additionalProperties": false
+      }
+    },
+    "windows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/window_id"},
+          "wall_id": {"$ref": "common.schema.json#/$defs/wall_id"},
+          "kind": {"enum": ["casement", "sliding", "fixed", "louvre", "awning"]},
+          "offset": {"$ref": "common.schema.json#/$defs/length"},
+          "width": {"type": "number", "exclusiveMinimum": 0},
+          "sill": {"$ref": "common.schema.json#/$defs/length"},
+          "head": {"type": "number", "exclusiveMinimum": 0},
+          "room_id": {"$ref": "common.schema.json#/$defs/room_id"}
+        },
+        "required": ["id", "wall_id", "kind", "offset", "width", "sill", "head", "room_id"],
+        "additionalProperties": false
+      }
+    },
+    "circulation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "pattern": "^C-[a-z0-9_-]+$"},
+          "kind": {"enum": ["corridor", "lobby", "path"]},
+          "room_id": {"$ref": "common.schema.json#/$defs/room_id"},
+          "clear_width": {"$ref": "common.schema.json#/$defs/length"}
+        },
+        "required": ["id", "kind", "room_id", "clear_width"],
+        "additionalProperties": false
+      }
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "net_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "gross_m2": {"$ref": "common.schema.json#/$defs/area_m2", "description": "Enclosed floor area to the outer face of external walls."},
+        "covered_m2": {"$ref": "common.schema.json#/$defs/area_m2", "description": "Gross plus roofed-open spaces (carport, terrace)."},
+        "net_to_gross": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "required": ["net_m2", "gross_m2", "covered_m2", "net_to_gross"],
+      "additionalProperties": false
+    },
+    "assumptions": {"$ref": "common.schema.json#/$defs/assumption_list"}
+  },
+  "required": ["schema_version", "kind", "units", "refs", "building_type", "wall_types", "walls", "rooms",
+               "doors", "windows", "circulation", "totals", "assumptions"],
+  "additionalProperties": false,
+  "$defs": {
+    "side": {
+      "description": "Room id on that side of the wall (walking a -> b), or 'outside'.",
+      "type": "string",
+      "pattern": "^(R-[a-z0-9_-]+|outside)$"
+    },
+    "wall_type": {
+      "type": "object",
+      "properties": {
+        "thickness": {"$ref": "common.schema.json#/$defs/length"},
+        "provenance": {"$ref": "common.schema.json#/$defs/provenance"}
+      },
+      "required": ["thickness", "provenance"],
+      "additionalProperties": false
+    }
+  }
+}

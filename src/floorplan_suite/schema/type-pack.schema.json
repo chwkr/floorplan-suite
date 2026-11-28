@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/type-pack.schema.json",
+  "title": "Building-type pack (packs/types/*.yaml)",
+  "description": "What a building type needs. A pack with extends lists only what differs; maps merge key by key, lists and leaf values replace. A root pack (extends: null) must carry every section.",
+  "type": "object",
+  "properties": {
+    "pack_kind": {"const": "type"},
+    "pack_id": {"$ref": "common.schema.json#/$defs/pack_id"},
+    "pack_version": {"$ref": "common.schema.json#/$defs/pack_version"},
+    "extends": {"anyOf": [{"$ref": "common.schema.json#/$defs/pack_id"}, {"type": "null"}]},
+    "abstract": {"type": "boolean", "description": "Abstract packs are parents only and cannot drive a programme."},
+    "description": {"type": "string"},
+    "building_types": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}, "minItems": 1},
+    "researched": {"$ref": "common.schema.json#/$defs/date"},
+    "review": {"$ref": "common.schema.json#/$defs/review"},
+    "room_types": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/slug"},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {"type": "string"},
+          "enclosed": {"type": "boolean"},
+          "habitable": {"type": "boolean"}
+        },
+        "required": ["label", "enclosed", "habitable"],
+        "additionalProperties": false
+      }
+    },
+    "programme": {
+      "type": "object",
+      "properties": {
+        "required": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}},
+        "optional": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}}
+      },
+      "required": ["required", "optional"],
+      "additionalProperties": false
+    },
+    "capacity": {
+      "description": "Occupants per room type, used for occupant load when method = bedroom_capacity.",
+      "type": "object",
+      "additionalProperties": {"$ref": "common.schema.json#/$defs/valued_bench"}
+    },
+    "areas": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/slug"},
+      "additionalProperties": {"$ref": "#/$defs/area_rule"}
+    },
+    "adjacency": {
+      "type": "object",
+      "properties": {
+        "must_touch": {"$ref": "#/$defs/type_pairs"},
+        "never_touch": {"$ref": "#/$defs/type_pairs"},
+        "prefer_near": {"$ref": "#/$defs/type_pairs"}
+      },
+      "required": ["must_touch", "never_touch", "prefer_near"],
+      "additionalProperties": false
+    },
+    "zones": {
+      "type": "object",
+      "properties": {
+        "public": {"type": "array", "items": {"type": "string"}},
+        "private": {"type": "array", "items": {"type": "string"}},
+        "service": {"type": "array", "items": {"type": "string"}},
+        "circulation": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["public", "private", "service", "circulation"],
+      "additionalProperties": false
+    },
+    "routes": {
+      "type": "object",
+      "properties": {
+        "separate": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "entry": {"type": "object", "additionalProperties": {"enum": ["main", "vehicle", "service"]}},
+        "reach": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "must_not_cross": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+        "no_access_through": {"type": "array", "items": {"type": "string"},
+                              "description": "Room types that must never be the only way into another room."}
+      },
+      "required": ["separate", "entry", "reach", "must_not_cross", "no_access_through"],
+      "additionalProperties": false
+    },
+    "grid": {
+      "type": "object",
+      "properties": {
+        "span_min": {"$ref": "common.schema.json#/$defs/valued_bench"},
+        "span_max": {"$ref": "common.schema.json#/$defs/valued_bench"},
+        "span_preferred": {"$ref": "common.schema.json#/$defs/valued_bench"}
+      },
+      "required": ["span_min", "span_max", "span_preferred"],
+      "additionalProperties": false
+    },
+    "archetypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/slug"},
+          "description": {"type": "string"}
+        },
+        "required": ["id", "description"],
+        "additionalProperties": false
+      }
+    },
+    "precedents": {
+      "description": "Filled only by pack-research, with real sources. Never invented. Principles, not traced plans.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "architect": {"type": "string"},
+          "year": {"type": "integer"},
+          "location": {"type": "string"},
+          "principle": {"type": "string"},
+          "source": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "minLength": 1}
+        },
+        "required": ["name", "architect", "location", "principle", "source", "url"],
+        "additionalProperties": false
+      }
+    },
+    "blocks": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/pack_id"},
+               "description": "Block libraries (packs/blocks/<id>.yaml) to search, in order."},
+    "furnishing": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/slug"},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "required": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+          "optional": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}
+        },
+        "required": ["required", "optional"],
+        "additionalProperties": false
+      }
+    },
+    "rules": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/rule_key"},
+      "additionalProperties": {"$ref": "common.schema.json#/$defs/rule_bench"}
+    }
+  },
+  "required": ["pack_kind", "pack_id", "pack_version", "extends", "researched", "review"],
+  "if": {"properties": {"extends": {"type": "null"}}},
+  "then": {
+    "required": ["abstract", "building_types", "room_types", "programme", "capacity", "areas", "adjacency", "zones",
+                 "routes", "grid", "archetypes", "precedents", "blocks", "furnishing", "rules"]
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "type_pairs": {
+      "type": "array",
+      "items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}, "minItems": 2, "maxItems": 2}
+    },
+    "area_rule": {
+      "type": "object",
+      "properties": {
+        "basis": {"enum": ["per_room", "per_occupant", "per_vehicle", "ratio"]},
+        "value": {"type": "number", "exclusiveMinimum": 0},
+        "unit": {"enum": ["m2", "m2_per_person", "m2_per_vehicle", "ratio"]},
+        "of": {"type": "string", "description": "For basis=ratio: the room type whose area this is a ratio of."},
+        "min_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "max_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "source": {"type": "string", "minLength": 1},
+        "url": {"type": ["string", "null"]},
+        "status": {"$ref": "common.schema.json#/$defs/status_bench"},
+        "note": {"type": "string"}
+      },
+      "required": ["basis", "value", "unit", "min_m2", "max_m2", "source", "status"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,255 @@
+# Residential furniture and fixture blocks. Lengths in metres.
+# Local frame: w along X, d along Y; back at -Y, front (use side) at +Y.
+# clearance = free zone needed on each side for use (front is the use side).
+
+pack_kind: blocks
+pack_id: residential
+pack_version: 0.1.0
+extends: null
+description: Furniture and fixtures for dwellings.
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+
+blocks:
+  bed_king_1800:
+    name: King bed 1800 x 2000
+    category: bed
+    w: 1.8
+    d: 2.0
+    h: 0.5
+    clearance: {front: 0.6, back: 0.0, left: 0.6, right: 0.6}
+    applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom]}
+    source: Common mattress size (6 ft, sold in Thailand as 6 ft); citation to add at review
+    url: null
+    status: benchmark
+  bed_double_1500:
+    name: Double bed 1500 x 2000
+    category: bed
+    w: 1.5
+    d: 2.0
+    h: 0.5
+    clearance: {front: 0.6, back: 0.0, left: 0.6, right: 0.6}
+    applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom]}
+    source: Common mattress size (5 ft); citation to add at review
+    url: null
+    status: benchmark
+  bed_single_900:
+    name: Single bed 900 x 2000
+    category: bed
+    w: 0.9
+    d: 2.0
+    h: 0.5
+    clearance: {front: 0.6, back: 0.0, left: 0.6, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom, maid_room]}
+    source: Common mattress size (3 ft); citation to add at review
+    url: null
+    status: benchmark
+  nightstand:
+    name: Bedside table
+    category: storage
+    w: 0.45
+    d: 0.4
+    h: 0.55
+    clearance: {front: 0.0, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom]}
+    source: Typical catalogue dimension; citation to add at review
+    url: null
+    status: benchmark
+  wardrobe_1800:
+    name: Wardrobe 1800
+    category: storage
+    w: 1.8
+    d: 0.6
+    h: 2.2
+    clearance: {front: 0.7, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom, maid_room]}
+    source: Typical built-in wardrobe depth 0.6; clearance for hinged doors; citation to add at review
+    url: null
+    status: benchmark
+  desk_1200:
+    name: Desk 1200
+    category: table
+    w: 1.2
+    d: 0.6
+    h: 0.75
+    clearance: {front: 0.8, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse, office], room_types: [bedroom, bedroom_master, home_office]}
+    source: Typical catalogue dimension; front = chair zone; citation to add at review
+    url: null
+    status: benchmark
+  sofa_3:
+    name: Three-seat sofa
+    category: seating
+    w: 2.1
+    d: 0.9
+    h: 0.85
+    clearance: {front: 0.45, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living]}
+    source: Typical catalogue dimension; citation to add at review
+    url: null
+    status: benchmark
+  armchair:
+    name: Armchair
+    category: seating
+    w: 0.85
+    d: 0.85
+    h: 0.85
+    clearance: {front: 0.45, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living]}
+    source: Typical catalogue dimension; citation to add at review
+    url: null
+    status: benchmark
+  coffee_table_1200:
+    name: Coffee table 1200 x 600
+    category: table
+    w: 1.2
+    d: 0.6
+    h: 0.4
+    clearance: {front: 0.45, back: 0.45, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living]}
+    source: Typical catalogue dimension; citation to add at review
+    url: null
+    status: benchmark
+  tv_unit_1800:
+    name: TV unit 1800
+    category: storage
+    w: 1.8
+    d: 0.45
+    h: 0.5
+    clearance: {front: 0.0, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living, bedroom_master]}
+    source: Typical catalogue dimension; viewing distance handled by living minimums; citation to add at review
+    url: null
+    status: benchmark
+  dining_table_1800:
+    name: Dining table for six 1800 x 900
+    category: table
+    w: 1.8
+    d: 0.9
+    h: 0.75
+    clearance: {front: 0.9, back: 0.9, left: 0.9, right: 0.9}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [dining]}
+    source: Typical six-seat table; clearance = clearances.dining.chair_zone; citation to add at review
+    url: null
+    status: benchmark
+  dining_chair:
+    name: Dining chair
+    category: seating
+    w: 0.45
+    d: 0.5
+    h: 0.9
+    clearance: {front: 0.0, back: 0.4, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [dining]}
+    source: Typical catalogue dimension; back = pull-out zone; citation to add at review
+    url: null
+    status: benchmark
+  kitchen_counter_2400:
+    name: Kitchen counter run 2400 (sink + hob)
+    category: kitchen
+    w: 2.4
+    d: 0.6
+    h: 0.9
+    clearance: {front: 1.2, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [kitchen]}
+    source: Standard 600 deep base units; front = clearances.kitchen.aisle; citation to add at review
+    url: null
+    status: benchmark
+  fridge:
+    name: Refrigerator
+    category: kitchen
+    w: 0.7
+    d: 0.7
+    h: 1.8
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [kitchen, thai_kitchen]}
+    source: Typical two-door refrigerator envelope; citation to add at review
+    url: null
+    status: benchmark
+  thai_counter_1800:
+    name: Thai wet-kitchen counter 1800 (sink + gas burner, tiled)
+    category: kitchen
+    w: 1.8
+    d: 0.6
+    h: 0.8
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, townhouse], room_types: [thai_kitchen]}
+    source: floorplan-suite v0.1 starter value; confirm with local practice
+    url: null
+    status: unverified
+  washing_machine:
+    name: Washing machine
+    category: laundry
+    w: 0.6
+    d: 0.6
+    h: 0.85
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [laundry, bathroom, thai_kitchen]}
+    source: Standard appliance width 600; citation to add at review
+    url: null
+    status: benchmark
+  laundry_tub:
+    name: Laundry tub
+    category: laundry
+    w: 0.6
+    d: 0.5
+    h: 0.9
+    clearance: {front: 0.7, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [laundry]}
+    source: Typical catalogue dimension; citation to add at review
+    url: null
+    status: benchmark
+  drying_rack_1500:
+    name: Drying rack 1500
+    category: laundry
+    w: 1.5
+    d: 0.6
+    h: 1.5
+    clearance: {front: 0.6, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [laundry]}
+    source: Typical catalogue dimension; citation to add at review
+    url: null
+    status: benchmark
+  wc:
+    name: WC pan
+    category: sanitary
+    w: 0.4
+    d: 0.7
+    h: 0.8
+    clearance: {front: 0.6, back: 0.0, left: 0.2, right: 0.2}
+    applies_to: {building_types: ["*"], room_types: [bathroom, ensuite, wc, staff_wc]}
+    source: Typical close-coupled WC; front = clearances.wc.front; citation to add at review
+    url: null
+    status: benchmark
+  basin:
+    name: Wash basin
+    category: sanitary
+    w: 0.5
+    d: 0.45
+    h: 0.85
+    clearance: {front: 0.6, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: ["*"], room_types: [bathroom, ensuite, wc, staff_wc]}
+    source: Typical catalogue dimension; citation to add at review
+    url: null
+    status: benchmark
+  shower_900:
+    name: Shower 900 x 900
+    category: sanitary
+    w: 0.9
+    d: 0.9
+    h: 2.0
+    clearance: {front: 0.6, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bathroom, ensuite]}
+    source: Typical shower tray; citation to add at review
+    url: null
+    status: benchmark
+  car_sedan:
+    name: Car (sedan envelope)
+    category: vehicle
+    w: 1.85
+    d: 4.7
+    h: 1.5
+    clearance: {front: 0.0, back: 0.0, left: 0.6, right: 0.6}
+    applies_to: {building_types: [house, townhouse], room_types: [carport]}
+    source: Typical mid-size sedan envelope; side = door opening zone; citation to add at review
+    url: null
+    status: benchmark

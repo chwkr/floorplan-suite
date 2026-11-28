@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "floorplan-suite"
+version = "0.1.0.dev0"
+description = "Brief -> programme -> zoning -> plan -> furnished 2D floor plan, in four re-runnable stages."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "floorplan-suite contributors" }]
+dependencies = [
+    "jsonschema>=4.18",
+    "pyyaml>=6.0",
+    "shapely>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+fps = "floorplan_suite.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+floorplan_suite = ["schema/*.schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

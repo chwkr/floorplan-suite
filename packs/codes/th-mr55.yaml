@@ -1,0 +1,109 @@
+# Thailand: Ministerial Regulation No. 55 (B.E. 2543 / 2000) issued under the
+# Building Control Act B.E. 2522 (1979), and related regulations.
+#
+# Values and citations only; no code text is copied here.
+# Written WITHOUT web research: every value is status "unverified" and every
+# url is null until pack-research checks it against the official text
+# (Royal Gazette / Department of Public Works and Town & Country Planning).
+# Clause numbers are deliberately not given where not yet confirmed.
+# Gate reports show every unverified value as a warning, never pass/fail.
+
+pack_kind: code
+pack_id: th-mr55
+pack_version: 0.1.0
+extends: null
+jurisdiction: TH
+description: Thai building control rules for low-rise buildings (default code pack).
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+
+climate_default:
+  zone: tropical_humid
+  source: General climate classification for central Thailand; confirm per site
+  status: unverified
+
+rules:
+  # ---------------------------------------------------------------- planning
+  planning.open_space.min_ratio.residential:
+    category: planning
+    applies_to: {building_types: [house, townhouse], room_types: ["*"]}
+    value: 30
+    unit: percent
+    source: "Ministerial Regulation No. 55 (B.E. 2543), open space for residential buildings; clause to confirm"
+    url: null
+    status: unverified
+    note: Open (unroofed) land as a share of the lot area.
+  planning.setback.wall_with_openings.low_rise:
+    category: planning
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 2.0
+    unit: m
+    source: "Ministerial Regulation No. 55 (B.E. 2543), distance from property line to walls with doors/windows/balconies for buildings under 9 m; clause to confirm"
+    url: null
+    status: unverified
+    note: Applies to building height below 9 m (v1 scope).
+  planning.setback.blank_wall.low_rise:
+    category: planning
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.5
+    unit: m
+    source: "Ministerial Regulation No. 55 (B.E. 2543), distance from property line to walls without openings, buildings under 9 m; clause and consent conditions to confirm"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- room minimums
+  room_minimums.ceiling_height.residential_habitable:
+    category: room_minimums
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: [living, dining, bedroom, bedroom_master, home_office, maid_room, altar_room]}
+    value: 2.6
+    unit: m
+    source: "Ministerial Regulation No. 55 (B.E. 2543), minimum floor-to-ceiling height for rooms in residential buildings; clause to confirm"
+    url: null
+    status: unverified
+  room_minimums.ceiling_height.commercial:
+    category: room_minimums
+    applies_to: {building_types: [shop], room_types: [sales_floor]}
+    value: 3.5
+    unit: m
+    source: "Ministerial Regulation No. 55 (B.E. 2543), minimum floor-to-ceiling height for commercial use; clause and building class to confirm"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- egress
+  egress.door.min_clear_width.exit:
+    category: egress
+    applies_to: {building_types: [shop], room_types: ["*"]}
+    value: 0.9
+    unit: m
+    source: "Thai building regulations, exit door width for buildings open to the public; regulation and clause to identify"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- sanitary
+  sanitary.dwelling.wc_min:
+    category: sanitary
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 1
+    unit: count
+    source: "Thai ministerial regulation on toilets and bathrooms in buildings, minimum per dwelling; regulation and clause to identify"
+    url: null
+    status: unverified
+  sanitary.dwelling.shower_min:
+    category: sanitary
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 1
+    unit: count
+    source: "Thai ministerial regulation on toilets and bathrooms in buildings, minimum per dwelling; regulation and clause to identify"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- accessibility
+  accessibility.ramp.max_slope:
+    category: accessibility
+    applies_to: {building_types: [shop, cafe, restaurant, clinic, office], room_types: ["*"]}
+    value: 0.0833
+    unit: ratio
+    source: "Thai ministerial regulation on facilities for persons with disabilities and the elderly in buildings (1:12 ramp); regulation year and clause to confirm"
+    url: null
+    status: unverified
+    note: 1:12. Single-family houses are generally outside its scope; confirm.

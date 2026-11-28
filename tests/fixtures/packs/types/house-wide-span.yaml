@@ -1,0 +1,9 @@
+# TEST FIXTURE ONLY: a house variant that overrides one value (grid.span_max).
+pack_kind: type
+pack_id: house-wide-span
+pack_version: 0.0.1
+extends: house
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+grid:
+  span_max: {value: 7.2, unit: m, source: test fixture, status: unverified}

@@ -1,0 +1,54 @@
+# Detached single-storey house. Extends residential: lists only what differs.
+# Maps merge key by key; lists replace whole (so adjacency/zones lists are restated).
+
+pack_kind: type
+pack_id: house
+pack_version: 0.1.0
+extends: residential
+abstract: false
+description: Detached single-storey family house on its own lot, with carport.
+building_types: [house]
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+
+room_types:
+  carport:      {label: Carport, enclosed: false, habitable: false}
+  thai_kitchen: {label: Thai wet kitchen, enclosed: true, habitable: false}
+  altar_room:   {label: Altar room, enclosed: true, habitable: true}
+  maid_room:    {label: Maid's room, enclosed: true, habitable: true}
+
+programme:
+  required: [living, dining, kitchen, bedroom_master, bathroom, laundry, carport]
+  optional: [bedroom, ensuite, thai_kitchen, storage, home_office, altar_room, maid_room, terrace]
+
+areas:
+  carport:      {basis: per_vehicle, value: 14.0, unit: m2_per_vehicle, min_m2: 12.5, max_m2: 40.0, source: "floorplan-suite v0.1 starter value (bay 2.5 x 5.0 plus margin)", status: unverified}
+  thai_kitchen: {basis: per_room, value: 6.0, unit: m2, min_m2: 4.0, max_m2: 10.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  altar_room:   {basis: per_room, value: 6.0, unit: m2, min_m2: 4.0, max_m2: 10.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  maid_room:    {basis: per_room, value: 7.0, unit: m2, min_m2: 6.0, max_m2: 10.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+
+adjacency:
+  must_touch:  [[kitchen, dining], [dining, living], [bedroom_master, ensuite], [kitchen, thai_kitchen], [thai_kitchen, laundry]]
+  never_touch: [[kitchen, bathroom], [kitchen, ensuite], [bedroom_master, carport], [thai_kitchen, living], [altar_room, bathroom]]
+  prefer_near: [[kitchen, carport], [laundry, thai_kitchen]]
+
+zones:
+  public:      [living, dining, terrace, altar_room]
+  private:     [bedroom_master, bedroom, bathroom, ensuite, home_office]
+  service:     [kitchen, thai_kitchen, laundry, storage, maid_room, carport]
+  circulation: [corridor]
+
+routes:
+  entry: {guest: main, family: vehicle, service: service}
+  reach:
+    guest:   [living, dining, terrace, altar_room]
+    family:  ["*"]
+    service: [thai_kitchen, laundry, kitchen, maid_room, storage]
+
+grid:
+  span_max: {value: 6.0, unit: m, source: "floorplan-suite v0.1 starter value (single-storey house, RC frame)", status: unverified}
+
+furnishing:
+  carport:      {required: {car_sedan: 1}, optional: {}}
+  thai_kitchen: {required: {thai_counter_1800: 1}, optional: {fridge: 1}}
+  maid_room:    {required: {bed_single_900: 1, wardrobe_1800: 1}, optional: {}}

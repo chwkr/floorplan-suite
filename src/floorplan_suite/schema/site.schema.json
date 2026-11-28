@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/site.schema.json",
+  "title": "site.json",
+  "description": "Lot boundary, edges with setbacks, access, north and climate. Coordinates in metres in the site frame (x east, y north when north_deg = 0). The boundary is as surveyed and is never snapped.",
+  "type": "object",
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "kind": {"const": "site"},
+    "units": {"$ref": "common.schema.json#/$defs/units"},
+    "id": {"$ref": "common.schema.json#/$defs/pack_id"},
+    "name": {"type": "string"},
+    "jurisdiction": {"$ref": "common.schema.json#/$defs/pack_id", "description": "Code pack id, e.g. th-mr55."},
+    "boundary": {"$ref": "common.schema.json#/$defs/polygon"},
+    "north_deg": {
+      "type": "number", "minimum": 0, "exclusiveMaximum": 360,
+      "description": "Clockwise angle from drawing +Y to true north."
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+          "a": {"type": "integer", "minimum": 0, "description": "Index of start vertex in boundary."},
+          "b": {"type": "integer", "minimum": 0},
+          "kind": {"enum": ["road", "neighbour", "open", "water", "lane"]},
+          "setback": {"$ref": "common.schema.json#/$defs/length"},
+          "setback_provenance": {"$ref": "common.schema.json#/$defs/provenance"},
+          "openings_allowed": {"type": "boolean", "description": "Whether walls facing this edge may have doors/windows."},
+          "note": {"type": "string"}
+        },
+        "required": ["id", "a", "b", "kind", "setback", "setback_provenance"],
+        "additionalProperties": false
+      }
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "edge": {"type": "string"},
+          "name": {"type": "string"},
+          "width": {"$ref": "common.schema.json#/$defs/length"},
+          "provenance": {"$ref": "common.schema.json#/$defs/provenance"}
+        },
+        "required": ["edge", "width", "provenance"],
+        "additionalProperties": false
+      }
+    },
+    "access_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "pattern": "^AP-[a-z0-9_-]+$"},
+          "kind": {"enum": ["pedestrian", "vehicle", "service", "shared"]},
+          "edge": {"type": "string"},
+          "point": {"$ref": "common.schema.json#/$defs/point"},
+          "width": {"$ref": "common.schema.json#/$defs/length"}
+        },
+        "required": ["id", "kind", "edge", "point"],
+        "additionalProperties": false
+      }
+    },
+    "trees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "point": {"$ref": "common.schema.json#/$defs/point"},
+          "canopy_radius": {"$ref": "common.schema.json#/$defs/length"},
+          "keep": {"type": "boolean"}
+        },
+        "required": ["id", "point", "canopy_radius", "keep"],
+        "additionalProperties": false
+      }
+    },
+    "neighbours": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "edge": {"type": "string"},
+          "use": {"type": "string"},
+          "height": {"$ref": "common.schema.json#/$defs/length"},
+          "note": {"type": "string"}
+        },
+        "required": ["edge", "use"],
+        "additionalProperties": false
+      }
+    },
+    "climate": {
+      "type": "object",
+      "properties": {
+        "zone": {"enum": ["tropical_humid", "tropical_monsoon", "hot_dry", "temperate", "cold"]},
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "hemisphere": {"enum": ["north", "south"]},
+        "prevailing_winds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "season": {"type": "string"},
+              "from_deg": {"type": "number", "minimum": 0, "exclusiveMaximum": 360, "description": "True bearing the wind blows FROM."}
+            },
+            "required": ["season", "from_deg"],
+            "additionalProperties": false
+          }
+        },
+        "strategies": {
+          "type": "array",
+          "items": {"enum": ["shading", "cross_ventilation", "deep_eaves", "thermal_mass", "insulation",
+                             "raised_floor", "minimise_west_glazing", "solar_gain", "stack_ventilation"]},
+          "uniqueItems": true
+        },
+        "provenance": {"$ref": "common.schema.json#/$defs/provenance"}
+      },
+      "required": ["zone", "hemisphere", "prevailing_winds", "strategies", "provenance"],
+      "additionalProperties": false
+    },
+    "assumptions": {"$ref": "common.schema.json#/$defs/assumption_list"}
+  },
+  "required": ["schema_version", "kind", "units", "id", "jurisdiction", "boundary", "north_deg", "edges", "access_points", "climate", "assumptions"],
+  "additionalProperties": false
+}

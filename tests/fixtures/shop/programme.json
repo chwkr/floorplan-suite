@@ -1,0 +1,43 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "programme",
+  "units": {"length": "m", "area": "m2", "angle": "deg"},
+  "project": {"name": "small-shop (test fixture)", "brief": "Test fixture: a 40 m2 corner shop with counter, store and staff WC."},
+  "building_type": "shop",
+  "storeys": 1,
+  "packs": {
+    "type": {"id": "shop", "version": "0.0.0"},
+    "code": {"id": "th-mr55", "version": "0.1.0"},
+    "benchmark": {"id": "benchmark", "version": "0.1.0"}
+  },
+  "checkpoint": {"status": "draft", "approved_by": null, "date": null},
+  "capacity": {"occupants": 8, "basis": "test fixture", "provenance": [{"key": "fixture", "pack": "user", "status": "user"}]},
+  "occupant_load": {"value": 8, "method": "brief", "provenance": [{"key": "fixture", "pack": "user", "status": "user"}]},
+  "rooms": [
+    {"id": "R-sales", "room_type": "sales_floor", "name": "Sales floor", "zone": "public", "required": true,
+     "area_net_m2": {"target": 28, "min": 20, "max": 34}, "min_dims": {"short_side": 3.0, "long_side": 3.6},
+     "required_blocks": {"display_shelf_1200": 4, "cash_counter_1800": 1}, "provenance": []},
+    {"id": "R-storage", "room_type": "storage", "name": "Store", "zone": "service", "required": true,
+     "area_net_m2": {"target": 6, "min": 4, "max": 8}, "min_dims": {"short_side": 1.5, "long_side": 2.4},
+     "required_blocks": {"storage_rack_1200": 2}, "provenance": []},
+    {"id": "R-staff-wc", "room_type": "staff_wc", "name": "Staff WC", "zone": "service", "required": true,
+     "area_net_m2": {"target": 2.5, "min": 1.8, "max": 3.5}, "min_dims": {"short_side": 1.2, "long_side": 1.5},
+     "required_blocks": {"wc": 1, "basin": 1}, "provenance": []},
+    {"id": "R-corridor", "room_type": "corridor", "name": "Back corridor", "zone": "service", "required": false,
+     "area_net_m2": {"target": 3, "min": 2, "max": 4}, "min_dims": {"short_side": 1.2, "long_side": 2.0},
+     "required_blocks": {}, "provenance": []}
+  ],
+  "circulation": {"allowance_pct": 5, "provenance": []},
+  "adjacency": {"must_touch": [["R-sales", "R-storage"]], "never_touch": [], "prefer_near": []},
+  "routes": {
+    "separate": [
+      {"name": "customer", "entry": "main", "reaches": ["R-sales"]},
+      {"name": "staff", "entry": "service", "reaches": ["R-storage", "R-staff-wc", "R-corridor", "R-sales"]}
+    ],
+    "must_not_cross": []
+  },
+  "sanitary": {"wc": 1, "basin": 1, "shower": 0, "required_min": {"wc": 1}, "provenance": []},
+  "egress": {"exits_min": 1, "exit_clear_width_min": 0.9, "provenance": []},
+  "totals": {"net_m2": 39.5, "net_with_circulation_m2": 41.5},
+  "assumptions": []
+}

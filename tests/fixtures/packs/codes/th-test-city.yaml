@@ -1,0 +1,16 @@
+# TEST FIXTURE ONLY: a city-level child pack that overrides exactly one rule.
+pack_kind: code
+pack_id: th-test-city
+pack_version: 0.0.1
+extends: th-mr55
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+rules:
+  planning.open_space.min_ratio.residential:
+    category: planning
+    applies_to: {building_types: [house, townhouse], room_types: ["*"]}
+    value: 40
+    unit: percent
+    source: test fixture (not a real regulation)
+    url: null
+    status: unverified

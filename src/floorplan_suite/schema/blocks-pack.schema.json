@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/blocks-pack.schema.json",
+  "title": "Block library (packs/blocks/*.yaml)",
+  "description": "Furniture and fixture blocks by programme: footprint plus clearance zone. Block local frame: w along X, d along Y, back at -Y, front (use side) at +Y. A block missing from every library becomes a dimensioned placeholder plus a warning.",
+  "type": "object",
+  "properties": {
+    "pack_kind": {"const": "blocks"},
+    "pack_id": {"$ref": "common.schema.json#/$defs/pack_id"},
+    "pack_version": {"$ref": "common.schema.json#/$defs/pack_version"},
+    "extends": {"anyOf": [{"$ref": "common.schema.json#/$defs/pack_id"}, {"type": "null"}]},
+    "description": {"type": "string"},
+    "researched": {"$ref": "common.schema.json#/$defs/date"},
+    "review": {"$ref": "common.schema.json#/$defs/review"},
+    "blocks": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/slug"},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "category": {"enum": ["bed", "storage", "seating", "table", "kitchen", "sanitary", "laundry", "vehicle",
+                                "display", "counter", "equipment", "partition"]},
+          "w": {"type": "number", "exclusiveMinimum": 0},
+          "d": {"type": "number", "exclusiveMinimum": 0},
+          "h": {"type": "number", "exclusiveMinimum": 0},
+          "clearance": {
+            "type": "object",
+            "properties": {
+              "front": {"$ref": "common.schema.json#/$defs/length"},
+              "back": {"$ref": "common.schema.json#/$defs/length"},
+              "left": {"$ref": "common.schema.json#/$defs/length"},
+              "right": {"$ref": "common.schema.json#/$defs/length"}
+            },
+            "required": ["front", "back", "left", "right"],
+            "additionalProperties": false
+          },
+          "applies_to": {"$ref": "common.schema.json#/$defs/applies_to"},
+          "source": {"type": "string", "minLength": 1},
+          "url": {"type": ["string", "null"]},
+          "status": {"$ref": "common.schema.json#/$defs/status_bench"}
+        },
+        "required": ["name", "category", "w", "d", "h", "clearance", "applies_to", "source", "url", "status"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["pack_kind", "pack_id", "pack_version", "extends", "researched", "review", "blocks"],
+  "additionalProperties": false
+}

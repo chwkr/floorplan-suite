@@ -1,0 +1,89 @@
+# floorplan-suite
+
+An open-source toolkit for architects and urban designers. It turns an architectural brief into a furnished 2D floor plan in four separate stages that you can re-run one at a time. You check, hand-edit or redraw each stage's output in CAD before the next stage runs.
+
+> **Status: foundation (v0.1 in progress).** Schemas, research packs and a worked example exist. The stage commands are stubs until the next phases. See [DISCLAIMER.md](DISCLAIMER.md): this is a design aid, not a permit compliance check.
+
+## The four stages
+
+| Stage | Command | Reads | Writes |
+|---|---|---|---|
+| 0 Programme | `fps programme` | brief + building-type pack + code pack | `programme.json`: rooms, net areas, adjacency, routes, capacity, occupant load, sanitary and exit counts, **every assumption listed** |
+| 1 Zoning | `fps zoning` | `programme.json` + `site.json` + code pack | `zoning.json`: buildable envelope, structural grid, zone polygons, entries, main spine, guest / family / service routes |
+| 2 Plan | `fps plan` | `zoning.json`, **or your own DXF** of closed zone polylines on layers `Z-<ROOMNAME>` | `plan.json` + `plan.dxf`: walls, doors, windows, circulation |
+| 3 Interior | `fps interior` | `plan.json` | `interior.json` + `interior.dxf`: furniture and fixtures |
+
+Other commands:
+- `fps import`: reads an edited `plan.dxf` back into `plan.json`, so your CAD edits survive reruns.
+- `fps check`: runs the gates for a stage and prints a plain-language report.
+- `fps migrate`: upgrades old files to the current schema.
+- `fps eval`: runs the regression set.
+- `fps pack`: lists and validates packs.
+
+**The programme is a checkpoint.** Zoning will not run until you set `checkpoint.status` to `approved` in `programme.json`. Wrong capacity or a missing room gets caught before any geometry is drawn.
+
+## Conventions
+
+- **Units.** Lengths are in metres to mm precision, areas in m², angles in degrees. DXF output is in millimetres at 1:100, uses AutoCAD `A-` layers and is saved as DXF R2018.
+- **Zone and room polygons are wall centrelines.** Programme areas are *net usable*. The plan reports both net (inside wall faces) and gross.
+- **Planning module.** Building geometry snaps to a 0.3 m module measured from the structural grid origin. Grid spans come from the type pack. The surveyed lot boundary is never snapped.
+- **Wall hierarchy.** Walls are external, internal or partition, each with a fixed thickness from the packs. Open edges, such as living to dining or the open sides of a carport, are `virtual` walls with zero thickness, so every room boundary stays closed.
+- **Stable ids.** Rooms are `R-…`, doors `D-…`, windows `G-…`, walls `W-…` and furniture `F-…`. Ids are written to DXF XDATA, so a moved wall stays the same wall. Doors and windows are DXF blocks with attributes.
+- **Climate.** `site.json` carries a climate profile (zone, prevailing winds, strategies such as shading and cross-ventilation). It drives orientation and window placement.
+- **Versioning.** Every JSON file has `schema_version` and every pack has `pack_version`.
+
+## Research packs
+
+A **type pack** (`packs/types/`) says what a building needs:
+- required and optional rooms;
+- area rules per room (per room, per occupant, per vehicle or as a ratio);
+- public, private and service zones;
+- `must_touch` and `never_touch` pairs;
+- separated routes and archetypes;
+- a block library and required furniture per room.
+
+`house` extends `residential` and lists only what differs. Precedents are added only by the pack-research step, with real sources.
+
+A **code pack** (`packs/codes/`) says what a jurisdiction allows. `th-mr55` (Thailand, default) and `ibc-2021` are included. Every rule has:
+- a value and a unit;
+- `applies_to: {building_types, room_types}`, so a house rule can never fire on a shop;
+- a source, a url and a status (`code | secondary | unverified`).
+
+`packs/base/benchmark.yaml` holds ergonomics, furniture clearances, wall thicknesses and **furniture-driven minimum room dimensions**, so stage 2 can tell whether a room is too small for its furniture. `packs/blocks/` holds furniture and fixture blocks with clearance zones. A missing block becomes a dimensioned placeholder plus a warning.
+
+Lookups run child pack, then parent pack, then benchmark. Reports name every value that came from a parent or the benchmark. **Unverified values are warnings, never pass or fail.** In v0.1 every code value is unverified: the packs were written without checking the official texts, so review them (or run pack-research) before relying on them.
+
+## Worked example
+
+`examples/house-3bed/` holds one hand-written file per stage for a single-storey 3-bedroom family house on a 15 × 20 m lot with the road on the south. It has:
+- living/dining;
+- a kitchen with a Thai wet kitchen behind it;
+- a master bedroom with en-suite, two more bedrooms and a shared bathroom;
+- a laundry with a service door;
+- a two-car carport.
+
+## Install
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/fps --help
+.venv/bin/python -m pytest
+```
+
+## Layout
+
+```
+src/floorplan_suite/   core: CLI, schemas, packs, geometry (works with no AI at all)
+packs/                 types/, codes/, base/benchmark.yaml, blocks/
+examples/              one file per stage, per building type
+skills/                thin SKILL.md files for agents (later phase)
+adapters/              AGENTS.md / MCP server (later phase)
+.claude-plugin/        Claude Code plugin manifest
+evals/                 regression briefs (later phase)
+tests/
+```
+
+v1 scope: single-storey, low-rise, orthogonal or simple angled geometry. Multi-storey is v2.
+
+License: MIT.

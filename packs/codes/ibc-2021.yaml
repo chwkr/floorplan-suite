@@ -1,0 +1,151 @@
+# International Building Code 2021 (ICC).
+#
+# Values and citations only; no code text is copied here (the IBC is copyrighted).
+# Written WITHOUT web research: every value is status "unverified" and every
+# url is null until pack-research checks it against the published code.
+# Citations name the chapter only; section numbers to be confirmed.
+# Note: in most US jurisdictions detached one- and two-family dwellings fall
+# under the IRC, not the IBC. House rules here are for reference only.
+# Imperial originals are converted to metres (rounded to the mm).
+
+pack_kind: code
+pack_id: ibc-2021
+pack_version: 0.1.0
+extends: null
+jurisdiction: US (model code; adopted locally with amendments)
+description: IBC 2021 model code values for low-rise buildings.
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+
+rules:
+  # ---------------------------------------------------------------- egress
+  egress.occupant_load_factor.residential:
+    category: egress
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 18.58
+    unit: m2_per_person
+    source: "IBC 2021 Chapter 10, occupant load factor table: residential 200 sq ft gross per occupant; section to confirm"
+    url: null
+    status: unverified
+  egress.occupant_load_factor.mercantile:
+    category: egress
+    applies_to: {building_types: [shop], room_types: [sales_floor]}
+    value: 5.57
+    unit: m2_per_person
+    source: "IBC 2021 Chapter 10, occupant load factor table: mercantile 60 sq ft gross per occupant; section to confirm"
+    url: null
+    status: unverified
+  egress.corridor.min_width.general:
+    category: egress
+    applies_to: {building_types: [shop, office, clinic, cafe, restaurant], room_types: [corridor]}
+    value: 1.118
+    unit: m
+    source: "IBC 2021 Chapter 10, minimum corridor width 44 in; section to confirm"
+    url: null
+    status: unverified
+  egress.corridor.min_width.small_load:
+    category: egress
+    applies_to: {building_types: [shop, office, clinic, cafe, restaurant], room_types: [corridor]}
+    value: 0.914
+    unit: m
+    source: "IBC 2021 Chapter 10, corridor width 36 in where occupant load served is under 50; section to confirm"
+    url: null
+    status: unverified
+    note: Use only when occupant load served < 50.
+  egress.corridor.min_width.dwelling_unit:
+    category: egress
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: [corridor]}
+    value: 0.914
+    unit: m
+    source: "IBC 2021 Chapter 10, corridor width 36 in within a dwelling unit; section to confirm"
+    url: null
+    status: unverified
+  egress.door.min_clear_width:
+    category: egress
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.813
+    unit: m
+    source: "IBC 2021 Chapter 10, egress door clear width 32 in; section to confirm"
+    url: null
+    status: unverified
+  egress.dead_end.max_length:
+    category: egress
+    applies_to: {building_types: [shop, office, clinic, cafe, restaurant], room_types: [corridor]}
+    value: 6.096
+    unit: m
+    source: "IBC 2021 Chapter 10, dead-end corridor limit 20 ft (longer limits apply with sprinklers in some groups); section to confirm"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- room minimums
+  room_minimums.habitable.min_area:
+    category: room_minimums
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: [living, dining, bedroom, bedroom_master, home_office]}
+    value: 6.5
+    unit: m2
+    source: "IBC 2021 Chapter 12 (interior environment), habitable room minimum 70 sq ft; section to confirm"
+    url: null
+    status: unverified
+  room_minimums.habitable.min_dimension:
+    category: room_minimums
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: [living, dining, bedroom, bedroom_master, home_office]}
+    value: 2.134
+    unit: m
+    source: "IBC 2021 Chapter 12 (interior environment), habitable room minimum plan dimension 7 ft; section to confirm"
+    url: null
+    status: unverified
+  room_minimums.ceiling_height.habitable:
+    category: room_minimums
+    applies_to: {building_types: ["*"], room_types: [living, dining, bedroom, bedroom_master, home_office, sales_floor]}
+    value: 2.286
+    unit: m
+    source: "IBC 2021 Chapter 12 (interior environment), minimum ceiling height 7 ft 6 in for occupiable spaces; section to confirm"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- sanitary
+  sanitary.dwelling.wc_min:
+    category: sanitary
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 1
+    unit: count
+    source: "IBC 2021 Chapter 29, minimum plumbing fixtures: one water closet per dwelling unit; section to confirm"
+    url: null
+    status: unverified
+  sanitary.dwelling.shower_min:
+    category: sanitary
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 1
+    unit: count
+    source: "IBC 2021 Chapter 29, minimum plumbing fixtures: one bathtub or shower per dwelling unit; section to confirm"
+    url: null
+    status: unverified
+  sanitary.mercantile.persons_per_wc:
+    category: sanitary
+    applies_to: {building_types: [shop], room_types: ["*"]}
+    value: 500
+    unit: persons_per_fixture
+    source: "IBC 2021 Chapter 29, minimum plumbing fixtures: mercantile 1 water closet per 500 occupants; section to confirm"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- accessibility
+  accessibility.ramp.max_slope:
+    category: accessibility
+    applies_to: {building_types: [shop, office, clinic, cafe, restaurant], room_types: ["*"]}
+    value: 0.0833
+    unit: ratio
+    source: "IBC 2021 Chapter 11 / ICC A117.1, ramp running slope not steeper than 1:12; section to confirm"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- planning
+  planning.fire_separation.no_openings_within:
+    category: planning
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.914
+    unit: m
+    source: "IBC 2021 Chapter 7, exterior wall openings not permitted at fire separation distance under 3 ft; section to confirm"
+    url: null
+    status: unverified
+    note: Lot setbacks are set by local zoning, not by the IBC.

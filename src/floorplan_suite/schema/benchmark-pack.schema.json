@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/benchmark-pack.schema.json",
+  "title": "Benchmark pack (packs/base/benchmark.yaml)",
+  "description": "Ergonomics, furniture clearances, construction defaults and furniture-driven room minimums. Last stop in every lookup (child code pack -> parent code pack -> benchmark). Every rule is scoped by applies_to.",
+  "type": "object",
+  "properties": {
+    "pack_kind": {"const": "benchmark"},
+    "pack_id": {"$ref": "common.schema.json#/$defs/pack_id"},
+    "pack_version": {"$ref": "common.schema.json#/$defs/pack_version"},
+    "extends": {"anyOf": [{"$ref": "common.schema.json#/$defs/pack_id"}, {"type": "null"}]},
+    "description": {"type": "string"},
+    "researched": {"$ref": "common.schema.json#/$defs/date"},
+    "review": {"$ref": "common.schema.json#/$defs/review"},
+    "rules": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/rule_key"},
+      "additionalProperties": {"$ref": "common.schema.json#/$defs/rule_bench"}
+    }
+  },
+  "required": ["pack_kind", "pack_id", "pack_version", "extends", "researched", "review", "rules"],
+  "additionalProperties": false
+}

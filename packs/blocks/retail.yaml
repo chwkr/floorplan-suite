@@ -1,0 +1,78 @@
+# Retail furniture and fixture blocks. Lengths in metres.
+# Local frame: w along X, d along Y; back at -Y, front (use side) at +Y.
+
+pack_kind: blocks
+pack_id: retail
+pack_version: 0.1.0
+extends: null
+description: Display, counter and back-of-house blocks for small shops.
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+
+blocks:
+  display_shelf_1200:
+    name: Wall display shelf 1200
+    category: display
+    w: 1.2
+    d: 0.45
+    h: 2.0
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [sales_floor]}
+    source: floorplan-suite v0.1 starter value; front = retail aisle
+    url: null
+    status: unverified
+  gondola_1200:
+    name: Double-sided gondola 1200
+    category: display
+    w: 1.2
+    d: 0.9
+    h: 1.5
+    clearance: {front: 0.9, back: 0.9, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [sales_floor]}
+    source: floorplan-suite v0.1 starter value
+    url: null
+    status: unverified
+  clothes_rail_1200:
+    name: Clothes rail 1200
+    category: display
+    w: 1.2
+    d: 0.5
+    h: 1.6
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [sales_floor]}
+    source: floorplan-suite v0.1 starter value
+    url: null
+    status: unverified
+  cash_counter_1800:
+    name: Cash counter 1800
+    category: counter
+    w: 1.8
+    d: 0.6
+    h: 1.0
+    clearance: {front: 1.2, back: 0.9, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [sales_floor, counter]}
+    source: floorplan-suite v0.1 starter value; front = customer queue, back = staff zone
+    url: null
+    status: unverified
+  fitting_room_1000:
+    name: Fitting room 1000 x 1000
+    category: partition
+    w: 1.0
+    d: 1.0
+    h: 2.1
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [sales_floor]}
+    source: floorplan-suite v0.1 starter value
+    url: null
+    status: unverified
+  storage_rack_1200:
+    name: Storage rack 1200
+    category: storage
+    w: 1.2
+    d: 0.5
+    h: 2.0
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [storage]}
+    source: floorplan-suite v0.1 starter value
+    url: null
+    status: unverified

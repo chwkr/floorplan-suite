@@ -1,0 +1,97 @@
+# Residential parent type pack. Abstract: house, condo_unit and townhouse extend it.
+# Areas are NET usable m2. Every value: source + status.
+# Starter values are marked unverified: they are reported as warnings until
+# pack-research or a reviewer replaces them with cited values.
+
+pack_kind: type
+pack_id: residential
+pack_version: 0.1.0
+extends: null
+abstract: true
+description: Shared needs of dwellings. Not used directly; extend it.
+building_types: [house, condo_unit, townhouse]
+researched: 2026-11-28
+review: {status: draft, by: null, date: null}
+
+room_types:
+  living:         {label: Living room, enclosed: true, habitable: true}
+  dining:         {label: Dining, enclosed: true, habitable: true}
+  kitchen:        {label: Kitchen, enclosed: true, habitable: false}
+  bedroom_master: {label: Master bedroom, enclosed: true, habitable: true}
+  bedroom:        {label: Bedroom, enclosed: true, habitable: true}
+  bathroom:       {label: Bathroom, enclosed: true, habitable: false}
+  ensuite:        {label: En-suite bathroom, enclosed: true, habitable: false}
+  laundry:        {label: Laundry, enclosed: true, habitable: false}
+  storage:        {label: Store, enclosed: true, habitable: false}
+  home_office:    {label: Home office, enclosed: true, habitable: true}
+  terrace:        {label: Terrace, enclosed: false, habitable: false}
+  corridor:       {label: Corridor, enclosed: true, habitable: false}
+
+programme:
+  required: [living, dining, kitchen, bedroom_master, bathroom]
+  optional: [bedroom, ensuite, laundry, storage, home_office, terrace]
+
+capacity:
+  bedroom_master: {value: 2, unit: persons, source: "floorplan-suite v0.1 starter value (one double room)", status: unverified}
+  bedroom:        {value: 1.5, unit: persons, source: "floorplan-suite v0.1 starter value (average of single/double use)", status: unverified}
+
+areas:
+  living:         {basis: per_occupant, value: 5.0, unit: m2_per_person, min_m2: 16.0, max_m2: 36.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  dining:         {basis: per_occupant, value: 2.2, unit: m2_per_person, min_m2: 9.0, max_m2: 18.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  kitchen:        {basis: per_room, value: 10.0, unit: m2, min_m2: 6.0, max_m2: 16.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  bedroom_master: {basis: per_room, value: 16.0, unit: m2, min_m2: 12.0, max_m2: 22.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  bedroom:        {basis: per_room, value: 12.0, unit: m2, min_m2: 9.0, max_m2: 16.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  bathroom:       {basis: per_room, value: 4.0, unit: m2, min_m2: 3.0, max_m2: 6.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  ensuite:        {basis: per_room, value: 4.0, unit: m2, min_m2: 3.0, max_m2: 6.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  laundry:        {basis: per_room, value: 5.0, unit: m2, min_m2: 3.0, max_m2: 8.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  storage:        {basis: per_room, value: 3.0, unit: m2, min_m2: 1.5, max_m2: 6.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  home_office:    {basis: per_room, value: 8.0, unit: m2, min_m2: 6.0, max_m2: 12.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  terrace:        {basis: ratio, of: living, value: 0.4, unit: ratio, min_m2: 4.0, max_m2: 20.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+
+adjacency:
+  must_touch:  [[kitchen, dining], [dining, living], [bedroom_master, ensuite]]
+  never_touch: [[kitchen, bathroom], [kitchen, ensuite]]
+  prefer_near: [[kitchen, laundry]]
+
+zones:
+  public:      [living, dining, terrace]
+  private:     [bedroom_master, bedroom, bathroom, ensuite, home_office]
+  service:     [kitchen, laundry, storage]
+  circulation: [corridor]
+
+routes:
+  separate: [guest, family, service]
+  entry: {guest: main, family: main, service: service}
+  reach:
+    guest:   [living, dining, terrace]
+    family:  ["*"]
+    service: [kitchen, laundry, storage]
+  must_not_cross: [[guest, service]]
+  no_access_through: [bedroom, bedroom_master, bathroom, ensuite]
+
+grid:
+  span_min:       {value: 3.0, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
+  span_max:       {value: 6.0, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
+  span_preferred: {value: 4.2, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
+
+archetypes:
+  - {id: linear, description: "Public zone at the entry side, private zone behind or beside it, service along one edge."}
+  - {id: l_shape, description: "Two wings around an outdoor space; public in one wing, private in the other."}
+  - {id: courtyard, description: "Rooms around a central open court for light and cross-ventilation."}
+
+precedents: []   # filled by pack-research with real, cited projects only
+
+blocks: [residential]
+
+furnishing:
+  living:         {required: {sofa_3: 1, coffee_table_1200: 1, tv_unit_1800: 1}, optional: {armchair: 2}}
+  dining:         {required: {dining_table_1800: 1, dining_chair: 6}, optional: {}}
+  kitchen:        {required: {kitchen_counter_2400: 1, fridge: 1}, optional: {}}
+  bedroom_master: {required: {bed_king_1800: 1, wardrobe_1800: 1, nightstand: 2}, optional: {tv_unit_1800: 1}}
+  bedroom:        {required: {bed_double_1500: 1, wardrobe_1800: 1}, optional: {desk_1200: 1, nightstand: 1}}
+  bathroom:       {required: {wc: 1, basin: 1, shower_900: 1}, optional: {}}
+  ensuite:        {required: {wc: 1, basin: 1, shower_900: 1}, optional: {}}
+  laundry:        {required: {washing_machine: 1, laundry_tub: 1}, optional: {drying_rack_1500: 1}}
+  home_office:    {required: {desk_1200: 1}, optional: {}}
+
+rules: {}

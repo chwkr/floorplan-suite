@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/programme.schema.json",
+  "title": "programme.json (stage 0 output)",
+  "description": "Rooms, net usable areas, adjacency, routes, capacity, occupant load, sanitary and egress counts, and every assumption. This is a checkpoint: stage 1 refuses a programme whose checkpoint.status is not 'approved'.",
+  "type": "object",
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "kind": {"const": "programme"},
+    "units": {"$ref": "common.schema.json#/$defs/units"},
+    "project": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "brief": {"type": "string", "description": "Path to, or short quote of, the brief."}
+      },
+      "required": ["name", "brief"],
+      "additionalProperties": false
+    },
+    "building_type": {"$ref": "common.schema.json#/$defs/slug"},
+    "storeys": {"const": 1, "description": "v1 scope is single-storey."},
+    "packs": {
+      "type": "object",
+      "properties": {
+        "type": {"$ref": "common.schema.json#/$defs/pack_ref"},
+        "code": {"$ref": "common.schema.json#/$defs/pack_ref"},
+        "benchmark": {"$ref": "common.schema.json#/$defs/pack_ref"}
+      },
+      "required": ["type", "code", "benchmark"],
+      "additionalProperties": false
+    },
+    "checkpoint": {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["draft", "approved"]},
+        "approved_by": {"type": ["string", "null"]},
+        "date": {"anyOf": [{"$ref": "common.schema.json#/$defs/date"}, {"type": "null"}]},
+        "note": {"type": "string"}
+      },
+      "required": ["status", "approved_by", "date"],
+      "additionalProperties": false
+    },
+    "capacity": {
+      "type": "object",
+      "properties": {
+        "occupants": {"type": "integer", "minimum": 1},
+        "vehicles": {"type": "integer", "minimum": 0},
+        "basis": {"type": "string"},
+        "provenance": {"$ref": "common.schema.json#/$defs/provenance_list"}
+      },
+      "required": ["occupants", "basis", "provenance"],
+      "additionalProperties": false
+    },
+    "occupant_load": {
+      "type": "object",
+      "properties": {
+        "value": {"type": "integer", "minimum": 1},
+        "method": {"enum": ["bedroom_capacity", "area_factor", "seats", "brief"]},
+        "provenance": {"$ref": "common.schema.json#/$defs/provenance_list"}
+      },
+      "required": ["value", "method", "provenance"],
+      "additionalProperties": false
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/room_id"},
+          "room_type": {"$ref": "common.schema.json#/$defs/slug"},
+          "name": {"type": "string"},
+          "zone": {"enum": ["public", "private", "service"]},
+          "required": {"type": "boolean", "description": "True when the type pack lists this room type as required."},
+          "area_net_m2": {
+            "type": "object",
+            "properties": {
+              "target": {"$ref": "common.schema.json#/$defs/area_m2"},
+              "min": {"$ref": "common.schema.json#/$defs/area_m2"},
+              "max": {"$ref": "common.schema.json#/$defs/area_m2"}
+            },
+            "required": ["target", "min", "max"],
+            "additionalProperties": false
+          },
+          "min_dims": {
+            "description": "Furniture-driven minimum clear dimensions (net, inside wall faces).",
+            "type": "object",
+            "properties": {
+              "short_side": {"$ref": "common.schema.json#/$defs/length"},
+              "long_side": {"$ref": "common.schema.json#/$defs/length"}
+            },
+            "required": ["short_side", "long_side"],
+            "additionalProperties": false
+          },
+          "required_blocks": {
+            "type": "object",
+            "description": "block_id -> count",
+            "additionalProperties": {"type": "integer", "minimum": 1}
+          },
+          "provenance": {"$ref": "common.schema.json#/$defs/provenance_list"}
+        },
+        "required": ["id", "room_type", "name", "zone", "required", "area_net_m2", "min_dims", "required_blocks", "provenance"],
+        "additionalProperties": false
+      }
+    },
+    "circulation": {
+      "type": "object",
+      "properties": {
+        "allowance_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "provenance": {"$ref": "common.schema.json#/$defs/provenance_list"}
+      },
+      "required": ["allowance_pct", "provenance"],
+      "additionalProperties": false
+    },
+    "adjacency": {
+      "type": "object",
+      "properties": {
+        "must_touch": {"$ref": "#/$defs/pairs"},
+        "never_touch": {"$ref": "#/$defs/pairs"},
+        "prefer_near": {"$ref": "#/$defs/pairs"}
+      },
+      "required": ["must_touch", "never_touch", "prefer_near"],
+      "additionalProperties": false
+    },
+    "routes": {
+      "type": "object",
+      "properties": {
+        "separate": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"enum": ["guest", "family", "service", "staff", "customer", "delivery"]},
+              "entry": {"enum": ["main", "vehicle", "service"]},
+              "reaches": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/room_id"}}
+            },
+            "required": ["name", "entry", "reaches"],
+            "additionalProperties": false
+          }
+        },
+        "must_not_cross": {
+          "type": "array",
+          "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}
+        }
+      },
+      "required": ["separate", "must_not_cross"],
+      "additionalProperties": false
+    },
+    "sanitary": {
+      "type": "object",
+      "properties": {
+        "wc": {"type": "integer", "minimum": 0},
+        "basin": {"type": "integer", "minimum": 0},
+        "shower": {"type": "integer", "minimum": 0},
+        "required_min": {
+          "type": "object",
+          "properties": {
+            "wc": {"type": "integer", "minimum": 0},
+            "basin": {"type": "integer", "minimum": 0},
+            "shower": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "provenance": {"$ref": "common.schema.json#/$defs/provenance_list"}
+      },
+      "required": ["wc", "basin", "shower", "required_min", "provenance"],
+      "additionalProperties": false
+    },
+    "egress": {
+      "type": "object",
+      "properties": {
+        "exits_min": {"type": "integer", "minimum": 1},
+        "exit_clear_width_min": {"$ref": "common.schema.json#/$defs/length"},
+        "provenance": {"$ref": "common.schema.json#/$defs/provenance_list"}
+      },
+      "required": ["exits_min", "exit_clear_width_min", "provenance"],
+      "additionalProperties": false
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "net_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "net_with_circulation_m2": {"$ref": "common.schema.json#/$defs/area_m2"}
+      },
+      "required": ["net_m2", "net_with_circulation_m2"],
+      "additionalProperties": false
+    },
+    "assumptions": {"$ref": "common.schema.json#/$defs/assumption_list"}
+  },
+  "required": ["schema_version", "kind", "units", "project", "building_type", "storeys", "packs", "checkpoint",
+               "capacity", "occupant_load", "rooms", "circulation", "adjacency", "routes", "sanitary", "egress",
+               "totals", "assumptions"],
+  "additionalProperties": false,
+  "$defs": {
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {"$ref": "common.schema.json#/$defs/room_id"},
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  }
+}

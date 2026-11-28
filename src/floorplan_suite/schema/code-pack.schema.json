@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/code-pack.schema.json",
+  "title": "Code pack (packs/codes/*.yaml)",
+  "description": "What a jurisdiction allows. Stores values and citations only, never copied code text. Each rule is keyed and scoped by applies_to (building_type x room_type). A child pack lists only the rules it changes; a changed rule is replaced whole, so value and citation never drift apart.",
+  "type": "object",
+  "properties": {
+    "pack_kind": {"const": "code"},
+    "pack_id": {"$ref": "common.schema.json#/$defs/pack_id"},
+    "pack_version": {"$ref": "common.schema.json#/$defs/pack_version"},
+    "extends": {"anyOf": [{"$ref": "common.schema.json#/$defs/pack_id"}, {"type": "null"}]},
+    "jurisdiction": {"type": "string"},
+    "description": {"type": "string"},
+    "researched": {"$ref": "common.schema.json#/$defs/date"},
+    "review": {"$ref": "common.schema.json#/$defs/review"},
+    "climate_default": {
+      "type": "object",
+      "properties": {
+        "zone": {"enum": ["tropical_humid", "tropical_monsoon", "hot_dry", "temperate", "cold"]},
+        "source": {"type": "string"},
+        "status": {"$ref": "common.schema.json#/$defs/status_code"}
+      },
+      "required": ["zone", "source", "status"],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/rule_key"},
+      "additionalProperties": {"$ref": "common.schema.json#/$defs/rule_code"}
+    }
+  },
+  "required": ["pack_kind", "pack_id", "pack_version", "extends", "researched", "review", "rules"],
+  "if": {"properties": {"extends": {"type": "null"}}},
+  "then": {"required": ["jurisdiction", "description"]},
+  "additionalProperties": false
+}
