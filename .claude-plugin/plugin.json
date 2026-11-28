@@ -4,6 +4,5 @@
   "description": "Brief -> programme -> zoning -> plan -> furnished 2D floor plan, in four re-runnable stages backed by reviewed building-type and code packs. Requires the `fps` CLI (pip install -e .).",
   "author": {"name": "floorplan-suite contributors"},
   "license": "MIT",
-  "keywords": ["architecture", "floor plan", "space planning", "DXF", "building code"],
-  "skills": "./skills/"
+  "keywords": ["architecture", "floor plan", "space planning", "DXF", "building code"]
 }
