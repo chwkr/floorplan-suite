@@ -27,6 +27,14 @@ rules:
     source: floorplan-suite convention (planning module, all geometry snaps to it)
     url: null
     status: benchmark
+  construction.module_snap_tolerance:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.05
+    unit: m
+    source: floorplan-suite convention (largest move an automatic snap-to-module fix may make; larger offsets are reported, not moved)
+    url: null
+    status: benchmark
   construction.wall.external.thickness:
     category: construction
     applies_to: {building_types: ["*"], room_types: ["*"]}

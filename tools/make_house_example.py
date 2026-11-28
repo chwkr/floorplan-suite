@@ -22,6 +22,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from floorplan_suite import SCHEMA_VERSION
+from floorplan_suite.geometry import plan_areas, wall_bands
 from floorplan_suite.packs import Resolver, load_blocks, load_pack
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -226,24 +227,12 @@ for n, (room, pt, kind, width, sill, head) in enumerate(WINDOWS, 1):
     windows.append({"id": f"G-{n:02d}", "wall_id": w["id"], "kind": kind, "offset": offset(w, pt), "width": width,
                     "sill": sill, "head": head, "room_id": room})
 
-# ----------------------------------------------------------------- areas
-def band(w):
-    if w["thickness"] <= 0:
-        return Polygon()
-    return LineString([w["a"], w["b"]]).buffer(w["thickness"] / 2, cap_style="flat", join_style="mitre")
-
-
-all_bands = unary_union([band(w) for w in walls])
-net = {k: polys[k].difference(all_bands).area for k in polys}
-gross_room = {k: polys[k].area for k in polys}
+# ----------------------------------------------------------------- areas (same function the tests and dxf_io use)
+_areas = plan_areas({"walls": walls, "rooms": [{"id": k, "polygon": v[2], "enclosed": v[3]} for k, v in ROOMS.items()]})
+net = {k: v["net"] for k, v in _areas["rooms"].items()}
+gross_room = {k: v["gross"] for k, v in _areas["rooms"].items()}
 enclosed = [k for k, v in ROOMS.items() if v[3]]
-house_union = unary_union([polys[k] for k in enclosed] + [band(w) for w in walls if w["type"] != "virtual"
-                                                          and ("R-carport" not in (w["left"], w["right"]) or True)])
-# gross floor area: enclosed rooms + all walls around them, to outer face of external walls
-house_gross = unary_union([polys[k] for k in enclosed] +
-                          [band(w) for w in walls if w["type"] != "virtual"]).difference(polys["R-carport"]).area
-# add the half of the house/carport wall that sits on the carport side
-covered = unary_union([polys[k] for k in polys] + [band(w) for w in walls]).area
+all_bands = unary_union(list(wall_bands(walls).values()))
 
 
 def shift(ring):
@@ -467,7 +456,6 @@ for rid, (rt, name, ring, enc) in ROOMS.items():
                          "programme_room": None if rt == "corridor" else rid,
                          "zone_id": "Z-" + rid[2:], "polygon": shift(ring), "enclosed": enc,
                          "area_net_m2": r(net[rid]), "area_gross_m2": r(gross_room[rid])})
-net_total = r(sum(net[k] for k in enclosed))
 wt_prov = lambda t: prov(f"construction.wall.{t}.thickness")
 plan = {
     "schema_version": SV, "kind": "plan", "units": UNITS,
@@ -479,8 +467,7 @@ plan = {
                    "virtual": {"thickness": 0.0, "provenance": {"key": "plan.wall.virtual", "pack": "floorplan-suite", "status": "benchmark"}}},
     "walls": walls_abs, "rooms": room_entries, "doors": doors, "windows": windows,
     "circulation": [{"id": "C-corridor", "kind": "corridor", "room_id": "R-corridor", "clear_width": 1.05}],
-    "totals": {"net_m2": net_total, "gross_m2": r(house_gross), "covered_m2": r(covered),
-               "net_to_gross": round(net_total / house_gross, 3)},
+    "totals": {k: _areas[k] for k in ("net_m2", "gross_m2", "covered_m2", "net_to_gross")},
     "assumptions": [
         {"id": "A-01", "text": "Shared bathroom has no external wall; mechanical exhaust assumed.", "source": "layout", "status": "to_confirm"},
         {"id": "A-02", "text": "Carport has no walls on its road and west sides (virtual edges); roof on posts.", "source": "layout", "status": "to_confirm"},
@@ -532,7 +519,7 @@ for name, doc in [("site", site), ("programme", programme), ("zoning", zoning), 
     (OUT / f"{name}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 print(f"walls {len(walls)} doors {len(doors)} windows {len(windows)} items {len(items)}")
-print(f"net {net_total}  gross {r(house_gross)}  covered {r(covered)}  n/g {plan['totals']['net_to_gross']}")
+print("totals", plan["totals"])
 for k in ROOMS:
     print(f"  {k:16s} gross {gross_room[k]:6.2f}  net {net[k]:6.2f}")
 # self-checks: items inside room net polygons, no overlaps

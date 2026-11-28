@@ -2,7 +2,7 @@
 
 An open-source toolkit for architects and urban designers. It turns an architectural brief into a furnished 2D floor plan in four separate stages that you can re-run one at a time. You check, hand-edit or redraw each stage's output in CAD before the next stage runs.
 
-> **Status: foundation (v0.1 in progress).** Schemas, research packs and a worked example exist. The stage commands are stubs until the next phases. See [DISCLAIMER.md](DISCLAIMER.md): this is a design aid, not a permit compliance check.
+> **Status: foundation (v0.1 in progress).** Schemas, research packs, a worked example, DXF read/write, previews, gate checks and migration exist. The four stage commands are stubs until the next phase. See [DISCLAIMER.md](DISCLAIMER.md): this is a design aid, not a permit compliance check.
 
 ## The four stages
 
@@ -14,9 +14,14 @@ An open-source toolkit for architects and urban designers. It turns an architect
 | 3 Interior | `fps interior` | `plan.json` | `interior.json` + `interior.dxf`: furniture and fixtures |
 
 Other commands:
+- `fps check <file.json> [--fix]`: runs the gates for a stage and prints a short plain-language report (works now).
+  - **pass / fail** for checks against geometry or verified values;
+  - **warn** for checks against an *unverified* value, phrased "would pass" or "would fail";
+  - **fixable** for safe automatic fixes (mm rounding, snapping a vertex less than 5 cm off the module). Nothing changes until you add `--fix`.
+  - The report lists every value that came from a parent pack or the benchmark.
+- `fps preview <file.json> [--format svg|png] [-o folder]`: draws any stage file, loading the files it refers to (works now).
+- `fps migrate <file.json> [--write]`: upgrades old files to the current schema; dry run unless `--write` (works now; no steps yet, 0.1.0 is the first schema).
 - `fps import`: reads an edited `plan.dxf` back into `plan.json`, so your CAD edits survive reruns.
-- `fps check`: runs the gates for a stage and prints a plain-language report.
-- `fps migrate`: upgrades old files to the current schema.
 - `fps eval`: runs the regression set.
 - `fps pack`: lists and validates packs.
 
@@ -31,6 +36,20 @@ Other commands:
 - **Stable ids.** Rooms are `R-…`, doors `D-…`, windows `G-…`, walls `W-…` and furniture `F-…`. Ids are written to DXF XDATA, so a moved wall stays the same wall. Doors and windows are DXF blocks with attributes.
 - **Climate.** `site.json` carries a climate profile (zone, prevailing winds, strategies such as shading and cross-ventilation). It drives orientation and window placement.
 - **Versioning.** Every JSON file has `schema_version` and every pack has `pack_version`.
+
+## Editing the DXF
+
+| Layer | Holds | Edit it? |
+|---|---|---|
+| `A-WALL-CNTR-EXTR` / `-INTR` / `-PRTN` / `-VIRT` | wall **centrelines** (one LINE per wall); the layer is the wall type | **Yes.** Move a line to move the wall; move it to another layer to change its type and thickness. These lines don't print. |
+| `A-WALL`, `A-WALL-PATT` | wall outlines and solid hatch | No: redrawn from the centrelines on every export, ignored on import |
+| `A-DOOR`, `A-GLAZ` | door and window blocks with attributes (ID, KIND, WIDTH, HEIGHT or SILL/HEAD, WALL) | **Yes.** Slide them along their wall; MIRROR a door to change its hinge side or swing |
+| `A-AREA`, `A-AREA-IDEN` | room boundaries (on the wall centrelines, not printed) and room name + net area | Boundaries yes; labels are redrawn |
+| `A-FURN`, `A-FLOR-FIXT`, `A-FURN-PLHD` | furniture, plumbing and kitchen fixtures, placeholders for missing blocks | Yes |
+| `Z-<ZONE>` (e.g. `Z-LIVING`) | zone polylines in a zoning drawing; also how you sketch your own zones | Yes |
+| `S-GRID`, `C-PROP`, `A-SITE-ENVL`, `A-ANNO-ROUT` | grid, lot boundary, buildable envelope, routes | Reference only |
+
+Drawings are in millimetres, DXF R2018, with text sized for 1:100. File-level data such as refs, wall types and assumptions is kept in the DXF, so a round trip loses nothing.
 
 ## Research packs
 
@@ -71,12 +90,16 @@ python -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 .venv/bin/fps --help
 .venv/bin/python -m pytest
+
+# try it on the worked example
+.venv/bin/fps check examples/house-3bed/*.json
+.venv/bin/fps preview examples/house-3bed/*.json -o out/previews
 ```
 
 ## Layout
 
 ```
-src/floorplan_suite/   core: CLI, schemas, packs, geometry (works with no AI at all)
+src/floorplan_suite/   core: CLI, schemas, packs, geometry, dxf_io, preview, gates, migrate (works with no AI at all)
 packs/                 types/, codes/, base/benchmark.yaml, blocks/
 examples/              one file per stage, per building type
 skills/                thin SKILL.md files for agents (later phase)
@@ -84,6 +107,7 @@ adapters/              AGENTS.md / MCP server (later phase)
 .claude-plugin/        Claude Code plugin manifest
 evals/                 regression briefs (later phase)
 tools/                 maintenance scripts (example generator)
+out/                   your previews and exports (not committed)
 tests/
 ```
 

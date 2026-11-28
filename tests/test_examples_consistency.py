@@ -167,11 +167,11 @@ def test_plan_rooms_match_zoning(house):
 
 def test_plan_areas_net_and_gross(house):
     plan = house["plan"]
-    walls = [(w["a"], w["b"], w["thickness"]) for w in plan["walls"]]
     prog = {r["id"]: r for r in house["programme"]["rooms"]}
+    computed = g.plan_areas(plan)
     for room in plan["rooms"]:
         gross = g.area(room["polygon"])
-        net = g.net_polygon(room["polygon"], walls).area
+        net = g.room_net(plan, room).area
         assert math.isclose(room["area_gross_m2"], gross, abs_tol=TOL), room["id"]
         assert math.isclose(room["area_net_m2"], net, abs_tol=TOL), room["id"]
         assert room["area_net_m2"] < room["area_gross_m2"]
@@ -183,6 +183,8 @@ def test_plan_areas_net_and_gross(house):
     assert math.isclose(t["net_m2"], enclosed_net, abs_tol=0.01)
     assert t["net_m2"] < t["gross_m2"] < t["covered_m2"]
     assert math.isclose(t["net_to_gross"], t["net_m2"] / t["gross_m2"], abs_tol=0.001)
+    for k in ("net_m2", "gross_m2", "covered_m2", "net_to_gross"):
+        assert math.isclose(t[k], computed[k], abs_tol=TOL), k
 
 
 # ---------------------------------------------------------------- walls / openings
@@ -250,12 +252,11 @@ def test_every_room_is_reachable(house):
 def test_interior_items_inside_rooms_no_overlap(house):
     plan, interior = house["plan"], house["interior"]
     rooms = {r["id"]: r for r in plan["rooms"]}
-    walls = [(w["a"], w["b"], w["thickness"]) for w in plan["walls"]]
     feet = []
     for it in interior["items"]:
         assert it["room_id"] in rooms
         fp = g.rect_footprint(it["insert"], it["w"], it["d"], it["rotation_deg"])
-        net = g.net_polygon(rooms[it["room_id"]]["polygon"], walls)
+        net = g.room_net(plan, rooms[it["room_id"]])
         assert g.contains(net, fp), it["id"]
         feet.append((it["id"], fp))
     for i in range(len(feet)):

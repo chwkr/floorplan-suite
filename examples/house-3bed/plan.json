@@ -727,7 +727,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 8.218,
+      "area_net_m2": 8.207,
       "area_gross_m2": 9.36
     },
     {
@@ -811,7 +811,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 5.664,
+      "area_net_m2": 5.663,
       "area_gross_m2": 6.48
     },
     {
@@ -875,7 +875,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 12.678,
+      "area_net_m2": 12.675,
       "area_gross_m2": 14.04
     },
     {
@@ -939,7 +939,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 12.808,
+      "area_net_m2": 12.806,
       "area_gross_m2": 14.04
     },
     {
@@ -967,7 +967,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 17.953,
+      "area_net_m2": 17.952,
       "area_gross_m2": 19.44
     },
     {
@@ -1253,9 +1253,9 @@
     }
   ],
   "totals": {
-    "net_m2": 121.467,
-    "gross_m2": 136.92,
-    "covered_m2": 166.08,
+    "net_m2": 121.448,
+    "gross_m2": 136.97,
+    "covered_m2": 166.13,
     "net_to_gross": 0.887
   },
   "assumptions": [

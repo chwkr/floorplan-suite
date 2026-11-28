@@ -1,0 +1,418 @@
+"""Gate framework: checks run on a stage file, with automatic fixes where they are safe.
+
+Each gate returns findings with one of these outcomes:
+
+    pass     the check holds
+    fail     the check does not hold, against a value that is pure geometry or has status code/secondary/benchmark
+    warn     the check depends on an *unverified* pack value: reported as "would pass" / "would fail", never pass/fail
+    fixable  a safe automatic fix exists; run with fix=True (``fps check --fix``) to apply it
+    fixed    the fix was applied (fix=True)
+    info     something to know that is not a check result
+    skipped  the gate could not run (missing context file, invalid file)
+
+Fixes are dry-run by default: nothing changes unless fix=True. Every pack value a gate
+uses is recorded, and the report names each one that came from a parent pack or the benchmark.
+"""
+
+from __future__ import annotations
+
+import copy
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Iterable
+
+from shapely.ops import unary_union
+
+from . import geometry as g
+from .packs import PackError, Resolved, Resolver, load_pack
+from .schema import validate_stage
+from .stagefiles import load_context, load_json, write_json
+
+OUTCOMES = ("fail", "warn", "fixable", "fixed", "info", "skipped", "pass")
+
+
+UNIT_TEXT = {"percent": " %", "m2": " m²", "m": " m", "deg": "°", "ratio": "", "count": ""}
+
+
+def _unit(unit: str) -> str:
+    return UNIT_TEXT.get(unit, f" {unit}" if unit else "")
+
+
+@dataclass
+class Finding:
+    gate: str
+    outcome: str
+    message: str
+    refs: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Report:
+    stage: str
+    findings: list[Finding]
+    values: list[dict]          # provenance of every pack value the gates used
+    changed: bool = False       # fixes were applied to the document
+
+    def count(self, outcome: str) -> int:
+        return sum(1 for f in self.findings if f.outcome == outcome)
+
+    @property
+    def ok(self) -> bool:
+        return self.count("fail") == 0
+
+    @property
+    def fallbacks(self) -> list[dict]:
+        return [v for v in self.values if v.get("fallback")]
+
+    def lines(self, name: str | None = None) -> list[str]:
+        """Short plain-language report."""
+        counts = ", ".join(f"{self.count(o)} {o}" for o in ("fail", "warn", "fixable", "fixed") if self.count(o))
+        out = [f"{name or self.stage} ({self.stage}): {counts or 'all gates pass'}"]
+        for o in OUTCOMES:
+            if o == "pass":
+                continue
+            for f in self.findings:
+                if f.outcome == o:
+                    out.append(f"  {o.upper():8s} {f.gate}: {f.message}")
+        passed = [f.gate for f in self.findings if f.outcome == "pass"]
+        if passed:
+            out.append(f"  PASS     {', '.join(dict.fromkeys(passed))}")
+        if self.fallbacks:
+            out.append("  Fallback values: " + "; ".join(
+                f"{v['key']} = {v['value']:g}{_unit(v.get('unit', ''))} from {v['pack']} ({v['status']})"
+                for v in self.fallbacks))
+        return out
+
+
+@dataclass
+class Context:
+    doc: dict
+    stage: str
+    others: dict[str, dict]
+    fix: bool = False
+    dirs: list[Path] | None = None
+    values: list[dict] = field(default_factory=list)
+    changed: bool = False
+    _resolver: Resolver | None = None
+
+    def programme(self) -> dict | None:
+        return self.doc if self.stage == "programme" else self.others.get("programme")
+
+    def building_type(self) -> str | None:
+        for d in (self.doc, self.others.get("plan"), self.others.get("zoning"), self.programme()):
+            if d and d.get("building_type"):
+                return d["building_type"]
+        return None
+
+    def resolver(self) -> Resolver | None:
+        """Resolver for the packs named in the programme (None if no programme is reachable)."""
+        if self._resolver is None:
+            prog = self.programme()
+            if not prog:
+                return None
+            p = prog["packs"]
+            try:
+                self._resolver = Resolver(load_pack("code", p["code"]["id"], self.dirs),
+                                          load_pack("benchmark", p["benchmark"]["id"], self.dirs),
+                                          load_pack("type", p["type"]["id"], self.dirs))
+            except PackError:
+                return None
+        return self._resolver
+
+    def use(self, rule: Resolved) -> Resolved:
+        rec = {**rule.provenance(), "value": rule.value, "unit": rule.unit}
+        if rec not in self.values:
+            self.values.append(rec)
+        return rule
+
+    def lookup(self, key: str, room_type: str | None = None) -> Resolved | None:
+        r = self.resolver()
+        bt = self.building_type()
+        if r is None or bt is None:
+            return None
+        found = r.lookup(key, bt, room_type)
+        return self.use(found) if found else None
+
+    def judge(self, gate: str, ok: bool, what: str, rule: Resolved, refs: Iterable[str] = ()) -> Finding:
+        """pass/fail against a verified value; warn ("would pass/fail") against an unverified one."""
+        cite = f"{rule.key} = {rule.value:g}{_unit(rule.unit)} from {rule.pack}"
+        if rule.unverified:
+            return Finding(gate, "warn", f"{what} — would {'pass' if ok else 'fail'} against unverified {cite}", list(refs))
+        return Finding(gate, "pass" if ok else "fail", f"{what} ({cite}, {rule.status})", list(refs))
+
+
+Gate = Callable[[Context], Iterable[Finding]]
+GATES: list[tuple[tuple[str, ...], str, Gate]] = []
+
+
+def gate(*stages: str):
+    """Register a gate for the given stages (in order of registration)."""
+    def wrap(fn: Gate) -> Gate:
+        GATES.append((stages, fn.__name__, fn))
+        return fn
+    return wrap
+
+
+# --------------------------------------------------------------------------- running
+
+
+def run(doc: dict, stage: str | None = None, context: dict[str, dict] | None = None, *,
+        fix: bool = False, dirs: list[Path] | None = None) -> Report:
+    """Run every gate for the stage. With fix=True, safe fixes are applied to a copy (Report.changed)."""
+    stage = stage or doc.get("kind", "?")
+    ctx = Context(doc=copy.deepcopy(doc) if fix else doc, stage=stage, others=context or {}, fix=fix, dirs=dirs)
+    findings: list[Finding] = []
+    errors = validate_stage(doc, stage)
+    if errors:
+        more = f" (+{len(errors) - 3} more)" if len(errors) > 3 else ""
+        findings.append(Finding("schema", "fail", "; ".join(errors[:3]) + more))
+        findings.append(Finding("gates", "skipped", "other gates run once the file is valid"))
+        return Report(stage, findings, [])
+    findings.append(Finding("schema", "pass", f"valid {stage} file"))
+    for stages, name, fn in GATES:
+        if stage in stages:
+            findings.extend(fn(ctx))
+    if ctx.changed:
+        errors = validate_stage(ctx.doc, stage)
+        if errors:  # a fix must never break the file
+            raise AssertionError(f"auto-fix produced an invalid file: {errors[:3]}")
+    report = Report(stage, findings, ctx.values, changed=ctx.changed)
+    report.doc = ctx.doc  # type: ignore[attr-defined]
+    return report
+
+
+def check_file(path: str | Path, *, fix: bool = False, dirs: list[Path] | None = None) -> Report:
+    """Run the gates on a stage file (loading the files it refers to). With fix=True, writes the fixed file."""
+    path = Path(path)
+    doc = load_json(path)
+    report = run(doc, context=load_context(doc, path.parent), fix=fix, dirs=dirs)
+    if fix and report.changed:
+        write_json(report.doc, path)  # type: ignore[attr-defined]
+    return report
+
+
+# --------------------------------------------------------------------------- gates: every stage
+
+NON_LENGTH_KEYS = {"latitude", "longitude", "net_to_gross", "allowance_pct", "schema_version"}
+
+
+def _numbers(node, path=()):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in NON_LENGTH_KEYS or k.endswith("_deg"):
+                continue
+            yield from _numbers(v, path + (k,))
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _numbers(v, path + (i,))
+    elif isinstance(node, float):
+        yield path, node
+
+
+def _set(doc, path, value):
+    for p in path[:-1]:
+        doc = doc[p]
+    doc[path[-1]] = value
+
+
+@gate("site", "programme", "zoning", "plan", "interior")
+def mm_precision(ctx: Context):
+    """Lengths and areas carry at most 3 decimals (1 mm, 0.001 m2)."""
+    bad = [(p, v) for p, v in _numbers(ctx.doc) if abs(v - round(v, 3)) > 1e-9]
+    if not bad:
+        return [Finding("mm_precision", "pass", "all values at mm precision")]
+    where = ", ".join(".".join(map(str, p)) for p, _ in bad[:3]) + (" ..." if len(bad) > 3 else "")
+    if ctx.fix:
+        for p, v in bad:
+            _set(ctx.doc, p, round(v, 3))
+        ctx.changed = True
+        return [Finding("mm_precision", "fixed", f"rounded {len(bad)} value(s) to the mm: {where}")]
+    return [Finding("mm_precision", "fixable", f"{len(bad)} value(s) finer than 1 mm: {where}")]
+
+
+# --------------------------------------------------------------------------- gates: programme
+
+
+@gate("programme")
+def checkpoint(ctx: Context):
+    cp = ctx.doc["checkpoint"]
+    if cp["status"] == "approved":
+        return [Finding("checkpoint", "info", f"approved by {cp['approved_by']} on {cp['date']}; zoning may run")]
+    n = sum(1 for a in ctx.doc.get("assumptions", []) if a["status"] == "to_confirm")
+    return [Finding("checkpoint", "info",
+                    f"status {cp['status']}: review rooms, capacity and {n} assumption(s) to confirm, "
+                    f"then set checkpoint.status to approved — zoning will not run before that")]
+
+
+# --------------------------------------------------------------------------- gates: zoning and plan
+
+
+def _building_points(ctx: Context) -> list[tuple[str, list[float]]]:
+    """(label, point) for every building vertex. The site boundary, envelope and routes are never included."""
+    pts = []
+    if ctx.stage == "zoning":
+        for z in ctx.doc["zones"]:
+            pts += [(z["id"], p) for p in z["polygon"]]
+    else:
+        for r in ctx.doc["rooms"]:
+            pts += [(r["id"], p) for p in r["polygon"]]
+        for w in ctx.doc["walls"]:
+            pts += [(w["id"], w["a"]), (w["id"], w["b"])]
+    return pts
+
+
+@gate("zoning", "plan")
+def module(ctx: Context):
+    """Building geometry sits on the planning module, measured from the grid origin."""
+    zoning = ctx.doc if ctx.stage == "zoning" else ctx.others.get("zoning")
+    if not zoning:
+        return [Finding("module", "skipped", "needs zoning.json for the grid origin and module")]
+    mod, origin = zoning["module"]["value"], zoning["grid"]["origin"]
+    tol_rule = ctx.lookup("construction.module_snap_tolerance")
+    mod_rule = ctx.lookup("construction.module")
+    if mod_rule is None:
+        ctx.values.append({**zoning["module"]["provenance"], "value": mod, "unit": "m"})
+    off = []
+    for label, p in _building_points(ctx):
+        sx, sy = g.snap(p[0], mod, origin[0]), g.snap(p[1], mod, origin[1])
+        d = math.dist(p, (sx, sy))
+        if d > g.EPS:
+            off.append((label, p, (sx, sy), d))
+    if not off:
+        return [Finding("module", "pass", f"all building vertices on the {mod:g} m module")]
+    tol = tol_rule.value if tol_rule else 0.0
+    far = [o for o in off if o[3] > tol]
+    out = []
+    if far:
+        worst = max(far, key=lambda o: o[3])
+        limit = f"the {tol:g} m snap tolerance" if tol_rule else "0 (snap tolerance unknown: needs programme.json for the packs)"
+        out.append(Finding("module", "fail",
+                           f"{len(far)} vertex(es) off the {mod:g} m module by more than {limit} "
+                           f"(worst {worst[0]} at {worst[1]}, {worst[3]:.3f} m off); move them in CAD or the zoning",
+                           sorted({o[0] for o in far})))
+    near = [o for o in off if o[3] <= tol]
+    if near:
+        if ctx.fix:
+            _snap_building(ctx, mod, origin)
+            out.append(Finding("module", "fixed", f"snapped {len(near)} vertex(es) to the module "
+                                                  f"(moves of {max(o[3] for o in near):.3f} m or less)"))
+        else:
+            out.append(Finding("module", "fixable", f"{len(near)} vertex(es) within {tol:g} m of the module",
+                               sorted({o[0] for o in near})))
+    return out
+
+
+def _snap_building(ctx: Context, mod: float, origin) -> None:
+    tol = ctx.lookup("construction.module_snap_tolerance").value
+
+    def snap(p):
+        q = [g.snap(p[0], mod, origin[0]), g.snap(p[1], mod, origin[1])]
+        return q if math.dist(p, q) <= tol else p
+
+    doc = ctx.doc
+    if ctx.stage == "zoning":
+        for z in doc["zones"]:
+            z["polygon"] = [snap(p) for p in z["polygon"]]
+            z["area_m2"] = g.mm(g.area(z["polygon"]))
+    else:
+        for w in doc["walls"]:
+            a0 = w["a"]
+            w["a"], w["b"] = snap(w["a"]), snap(w["b"])
+            _, u, _, _ = g.wall_frame(w)
+            shift = (w["a"][0] - a0[0]) * u[0] + (w["a"][1] - a0[1]) * u[1]
+            for o in [*doc["doors"], *doc["windows"]]:  # keep openings where they were
+                if o["wall_id"] == w["id"]:
+                    o["offset"] = g.mm(o["offset"] - shift)
+        for r in doc["rooms"]:
+            r["polygon"] = [snap(p) for p in r["polygon"]]
+        areas = g.plan_areas(doc)
+        for r in doc["rooms"]:
+            r["area_net_m2"], r["area_gross_m2"] = areas["rooms"][r["id"]]["net"], areas["rooms"][r["id"]]["gross"]
+        doc["totals"] = {k: areas[k] for k in ("net_m2", "gross_m2", "covered_m2", "net_to_gross")}
+    ctx.changed = True
+
+
+@gate("zoning", "plan")
+def open_space(ctx: Context):
+    """Unroofed share of the lot against the code pack's open-space rule."""
+    site = ctx.others.get("site")
+    if not site:
+        return [Finding("open_space", "skipped", "needs site.json")]
+    r, bt = ctx.resolver(), ctx.building_type()
+    if r is None or bt is None:
+        return [Finding("open_space", "skipped", "needs programme.json to know the packs")]
+    rules = [x for x in r.applicable(bt, category="planning") if x.key.startswith("planning.open_space.min_ratio")]
+    if not rules:
+        return [Finding("open_space", "info", f"no open-space rule for {bt} in {r.code.ref}")]
+    lot = g.polygon(site["boundary"]).area
+    if ctx.stage == "plan":
+        covered, how = ctx.doc["totals"]["covered_m2"], "covered area"
+    else:
+        covered, how = unary_union([g.polygon(z["polygon"]) for z in ctx.doc["zones"]]).area, "zones (wall centrelines)"
+    pct = 100 * (lot - covered) / lot
+    out = []
+    for rule in rules:
+        ctx.use(rule)
+        out.append(ctx.judge("open_space", pct >= rule.value,
+                             f"open space {pct:.1f} % of the {lot:.0f} m² lot ({how} {covered:.1f} m²)", rule))
+    return out
+
+
+@gate("plan")
+def reachability(ctx: Context):
+    """Every room can be reached from outside through doors and open (virtual) edges."""
+    plan = ctx.doc
+    walls = {w["id"]: w for w in plan["walls"]}
+    links = [(walls[d["wall_id"]]["left"], walls[d["wall_id"]]["right"]) for d in plan["doors"] if d["wall_id"] in walls]
+    links += [(w["left"], w["right"]) for w in plan["walls"] if w["type"] == "virtual"]
+    seen, todo = {"outside"}, ["outside"]
+    while todo:
+        cur = todo.pop()
+        for a, b in links:
+            for x, y in ((a, b), (b, a)):
+                if x == cur and y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+    lost = [r["id"] for r in plan["rooms"] if r["id"] not in seen]
+    if lost:
+        return [Finding("reachability", "fail", f"no door path from outside to {', '.join(lost)}", lost)]
+    return [Finding("reachability", "pass", f"all {len(plan['rooms'])} rooms reachable from outside")]
+
+
+# --------------------------------------------------------------------------- gates: interior
+
+
+@gate("interior")
+def furniture_fit(ctx: Context):
+    """Every item sits inside its room's net floor, and no two items overlap."""
+    plan = ctx.others.get("plan")
+    if not plan:
+        return [Finding("furniture_fit", "skipped", "needs plan.json")]
+    rooms = {r["id"]: r for r in plan["rooms"]}
+    nets = {rid: g.room_net(plan, r) for rid, r in rooms.items()}
+    out, feet = [], []
+    for it in ctx.doc["items"]:
+        if it["room_id"] not in rooms:
+            out.append(Finding("furniture_fit", "fail", f"{it['id']} is in unknown room {it['room_id']}", [it["id"]]))
+            continue
+        fp = g.rect_footprint(it["insert"], it["w"], it["d"], it["rotation_deg"])
+        if not g.contains(nets[it["room_id"]], fp):
+            out.append(Finding("furniture_fit", "fail", f"{it['id']} ({it['block']}) crosses the walls of {it['room_id']}",
+                               [it["id"]]))
+        feet.append((it, fp))
+    for i in range(len(feet)):
+        for j in range(i + 1, len(feet)):
+            if feet[i][1].intersection(feet[j][1]).area > 1e-6:
+                a, b = feet[i][0], feet[j][0]
+                out.append(Finding("furniture_fit", "fail", f"{a['id']} ({a['block']}) overlaps {b['id']} ({b['block']})",
+                                   [a["id"], b["id"]]))
+    placeholders = [it for it in ctx.doc["items"] if it["placeholder"]]
+    if placeholders:
+        out.append(Finding("furniture_fit", "warn",
+                           f"{len(placeholders)} placeholder(s) for blocks missing from the libraries: "
+                           + ", ".join(f"{it['block']} ({it['id']})" for it in placeholders),
+                           [it["id"] for it in placeholders]))
+    if not [f for f in out if f.outcome == "fail"]:
+        out.append(Finding("furniture_fit", "pass", f"{len(feet)} items inside their rooms, no overlaps"))
+    return out
