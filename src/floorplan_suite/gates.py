@@ -4,7 +4,8 @@ Each gate returns findings with one of these outcomes:
 
     pass     the check holds
     fail     the check does not hold, against a value that is pure geometry or has status code/secondary/benchmark
-    warn     the check depends on an *unverified* pack value: reported as "would pass" / "would fail", never pass/fail
+    warn     the check depends on an *unverified* pack value ("would pass" / "would fail", never pass/fail),
+             or something needs the architect's attention without being wrong (e.g. a placeholder block)
     fixable  a safe automatic fix exists; run with fix=True (``fps check --fix``) to apply it
     fixed    the fix was applied (fix=True)
     info     something to know that is not a check result

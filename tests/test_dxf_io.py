@@ -169,6 +169,30 @@ def test_every_hinge_and_swing_combination(house, tmp_path):
     test_door_symbol_geometry_matches_the_json({"plan": plan})
 
 
+@pytest.mark.parametrize("kind", ["swing", "double_swing", "sliding", "pocket", "opening"])
+def test_every_door_kind_round_trips(house, tmp_path, kind):
+    plan = copy.deepcopy(house["plan"])
+    for d in plan["doors"]:
+        d["kind"] = kind
+        d["hinge"] = "a" if kind == "swing" else None
+    path = dx.write_plan(plan, tmp_path / f"{kind}.dxf")
+    assert dx.audit(path) == []
+    back, issues = dx.read_plan(path)
+    assert issues == [] and back["doors"] == plan["doors"]
+    if kind == "double_swing":  # both leaves open into the room named in the JSON
+        rooms = {r["id"]: g.polygon(r["polygon"]) for r in plan["rooms"]}
+        inserts = _door_inserts(ezdxf.readfile(path))
+        for d in plan["doors"]:
+            if d["opens_into"] == "outside":
+                continue
+            arcs = [e for e in inserts[d["id"]].virtual_entities() if e.dxftype() == "ARC"]
+            assert len(arcs) == 2
+            for arc in arcs:
+                pts = list(arc.flattening(10))
+                mid = pts[len(pts) // 2]
+                assert rooms[d["opens_into"]].contains(Point(mid.x / 1000, mid.y / 1000)), d["id"]
+
+
 def test_door_symbol_geometry_matches_the_json(house):
     """The geometry used by previews, checked the same way."""
     plan = house["plan"]

@@ -62,9 +62,10 @@ def render(doc: dict, out: str | Path, context: dict[str, dict] | None = None) -
     if kind != "programme":
         _north(ax, _north_deg(doc, context))
         _scale_bar(ax)
-    fig.suptitle(title, fontsize=12, fontweight="bold", x=0.02, ha="left")
-    ax.set_title(subtitle, fontsize=8, loc="left", color="#555555", pad=14)
-    fig.tight_layout()
+    h = fig.get_size_inches()[1]
+    fig.text(0.02, 1 - 0.3 / h, title, fontsize=12, fontweight="bold", ha="left", va="top")
+    fig.text(0.02, 1 - 0.62 / h, subtitle, fontsize=8, color="#555555", ha="left", va="top")
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.85 / h))
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=150, metadata={"Date": None} if out.suffix == ".svg" else None)
