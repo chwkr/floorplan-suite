@@ -22,7 +22,8 @@
         "properties": {
           "label": {"type": "string"},
           "enclosed": {"type": "boolean"},
-          "habitable": {"type": "boolean"}
+          "habitable": {"type": "boolean"},
+          "sanitary": {"type": "boolean", "description": "Room with WC/shower fixtures; its walls to other rooms are partitions (plumbing walls). Default false."}
         },
         "required": ["label", "enclosed", "habitable"],
         "additionalProperties": false
@@ -52,9 +53,11 @@
       "properties": {
         "must_touch": {"$ref": "#/$defs/type_pairs"},
         "never_touch": {"$ref": "#/$defs/type_pairs"},
-        "prefer_near": {"$ref": "#/$defs/type_pairs"}
+        "prefer_near": {"$ref": "#/$defs/type_pairs"},
+        "open_plan": {"$ref": "#/$defs/type_pairs",
+                      "description": "Room-type pairs joined without a wall (a virtual edge), e.g. living and dining."}
       },
-      "required": ["must_touch", "never_touch", "prefer_near"],
+      "required": ["must_touch", "never_touch", "prefer_near", "open_plan"],
       "additionalProperties": false
     },
     "zones": {

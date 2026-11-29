@@ -1,0 +1,742 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "programme",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "house-3bed",
+    "brief": "Single-storey 3-bedroom family house: living/dining, kitchen plus Thai wet kitchen at the back, master bedroom with bathroom, 2 bedrooms, shared bathroom, laundry, carport for 2 cars, 15x20 m lot, road on the south."
+  },
+  "building_type": "house",
+  "storeys": 1,
+  "packs": {
+    "type": {
+      "id": "house",
+      "version": "0.2.0"
+    },
+    "code": {
+      "id": "th-mr55",
+      "version": "0.1.0"
+    },
+    "benchmark": {
+      "id": "benchmark",
+      "version": "0.2.0"
+    }
+  },
+  "checkpoint": {
+    "status": "approved",
+    "approved_by": "tools/make_pipeline_example.py",
+    "date": "2026-11-29",
+    "note": "Approved by script so the later stages can run. Not reviewed by an architect."
+  },
+  "capacity": {
+    "occupants": 5,
+    "vehicles": 2,
+    "basis": "Bedroom capacity 2 + 2 x 1.5 = 5 persons",
+    "provenance": [
+      {
+        "key": "capacity.bedroom_master",
+        "pack": "residential@0.3.0",
+        "status": "unverified",
+        "fallback": true
+      },
+      {
+        "key": "capacity.bedroom",
+        "pack": "residential@0.3.0",
+        "status": "unverified",
+        "fallback": true
+      },
+      {
+        "key": "brief.vehicles",
+        "pack": "brief",
+        "status": "user"
+      }
+    ]
+  },
+  "occupant_load": {
+    "value": 5,
+    "method": "bedroom_capacity",
+    "provenance": [
+      {
+        "key": "capacity.bedroom_master",
+        "pack": "residential@0.3.0",
+        "status": "unverified",
+        "fallback": true
+      },
+      {
+        "key": "capacity.bedroom",
+        "pack": "residential@0.3.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "id": "R-living",
+      "room_type": "living",
+      "name": "Living",
+      "zone": "public",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 25.0,
+        "min": 16.0,
+        "max": 36.0
+      },
+      "min_dims": {
+        "short_side": 3.0,
+        "long_side": 3.6
+      },
+      "required_blocks": {
+        "sofa_3": 1,
+        "coffee_table_1200": 1,
+        "tv_unit_1800": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.living",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.living.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.living.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-dining",
+      "room_type": "dining",
+      "name": "Dining",
+      "zone": "public",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 11.0,
+        "min": 9.0,
+        "max": 18.0
+      },
+      "min_dims": {
+        "short_side": 2.7,
+        "long_side": 3.6
+      },
+      "required_blocks": {
+        "dining_table_1800": 1,
+        "dining_chair": 6
+      },
+      "provenance": [
+        {
+          "key": "areas.dining",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.dining.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.dining.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-kitchen",
+      "room_type": "kitchen",
+      "name": "Kitchen",
+      "zone": "service",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 10.0,
+        "min": 6.0,
+        "max": 16.0
+      },
+      "min_dims": {
+        "short_side": 1.8,
+        "long_side": 2.4
+      },
+      "required_blocks": {
+        "kitchen_counter_2400": 1,
+        "fridge": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.kitchen",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.kitchen.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.kitchen.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-thai-kitchen",
+      "room_type": "thai_kitchen",
+      "name": "Thai wet kitchen",
+      "zone": "service",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 6.0,
+        "min": 4.0,
+        "max": 10.0
+      },
+      "min_dims": {
+        "short_side": 1.5,
+        "long_side": 2.1
+      },
+      "required_blocks": {
+        "thai_counter_1800": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.thai_kitchen",
+          "pack": "house@0.2.0",
+          "status": "unverified",
+          "fallback": false
+        },
+        {
+          "key": "furniture_minimums.thai_kitchen.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.thai_kitchen.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-laundry",
+      "room_type": "laundry",
+      "name": "Laundry",
+      "zone": "service",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 5.0,
+        "min": 3.0,
+        "max": 8.0
+      },
+      "min_dims": {
+        "short_side": 1.5,
+        "long_side": 1.8
+      },
+      "required_blocks": {
+        "washing_machine": 1,
+        "laundry_tub": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.laundry",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.laundry.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.laundry.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-master",
+      "room_type": "bedroom_master",
+      "name": "Master bedroom",
+      "zone": "private",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 16.0,
+        "min": 12.0,
+        "max": 22.0
+      },
+      "min_dims": {
+        "short_side": 3.0,
+        "long_side": 3.3
+      },
+      "required_blocks": {
+        "bed_king_1800": 1,
+        "wardrobe_1800": 1,
+        "nightstand": 2
+      },
+      "provenance": [
+        {
+          "key": "areas.bedroom_master",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bedroom_master.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bedroom_master.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-ensuite",
+      "room_type": "ensuite",
+      "name": "En-suite",
+      "zone": "private",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 4.0,
+        "min": 3.0,
+        "max": 6.0
+      },
+      "min_dims": {
+        "short_side": 1.5,
+        "long_side": 2.1
+      },
+      "required_blocks": {
+        "wc": 1,
+        "basin": 1,
+        "shower_900": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.ensuite",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bathroom.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bathroom.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-bed2",
+      "room_type": "bedroom",
+      "name": "Bedroom 2",
+      "zone": "private",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 12.0,
+        "min": 9.0,
+        "max": 16.0
+      },
+      "min_dims": {
+        "short_side": 2.7,
+        "long_side": 3.3
+      },
+      "required_blocks": {
+        "bed_double_1500": 1,
+        "wardrobe_1800": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.bedroom",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bedroom.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bedroom.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-bed3",
+      "room_type": "bedroom",
+      "name": "Bedroom 3",
+      "zone": "private",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 12.0,
+        "min": 9.0,
+        "max": 16.0
+      },
+      "min_dims": {
+        "short_side": 2.7,
+        "long_side": 3.3
+      },
+      "required_blocks": {
+        "bed_double_1500": 1,
+        "wardrobe_1800": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.bedroom",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bedroom.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bedroom.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-bathroom",
+      "room_type": "bathroom",
+      "name": "Shared bathroom",
+      "zone": "private",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 4.0,
+        "min": 3.0,
+        "max": 6.0
+      },
+      "min_dims": {
+        "short_side": 1.5,
+        "long_side": 2.1
+      },
+      "required_blocks": {
+        "wc": 1,
+        "basin": 1,
+        "shower_900": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.bathroom",
+          "pack": "residential@0.3.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bathroom.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bathroom.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-carport",
+      "room_type": "carport",
+      "name": "Carport (2 cars)",
+      "zone": "service",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 28.0,
+        "min": 25.0,
+        "max": 40.0
+      },
+      "min_dims": {
+        "short_side": 5.4,
+        "long_side": 5.1
+      },
+      "required_blocks": {
+        "car_sedan": 2
+      },
+      "provenance": [
+        {
+          "key": "areas.carport",
+          "pack": "house@0.2.0",
+          "status": "unverified",
+          "fallback": false
+        },
+        {
+          "key": "furniture_minimums.carport.short_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true,
+          "note": "x 2 bays"
+        },
+        {
+          "key": "furniture_minimums.carport.long_side",
+          "pack": "benchmark@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    }
+  ],
+  "circulation": {
+    "allowance_pct": 10,
+    "provenance": [
+      {
+        "key": "layout.circulation_allowance.dwelling",
+        "pack": "benchmark@0.2.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "adjacency": {
+    "must_touch": [
+      [
+        "R-kitchen",
+        "R-dining"
+      ],
+      [
+        "R-dining",
+        "R-living"
+      ],
+      [
+        "R-master",
+        "R-ensuite"
+      ],
+      [
+        "R-kitchen",
+        "R-thai-kitchen"
+      ],
+      [
+        "R-thai-kitchen",
+        "R-laundry"
+      ]
+    ],
+    "never_touch": [
+      [
+        "R-kitchen",
+        "R-bathroom"
+      ],
+      [
+        "R-kitchen",
+        "R-ensuite"
+      ],
+      [
+        "R-master",
+        "R-carport"
+      ],
+      [
+        "R-thai-kitchen",
+        "R-living"
+      ]
+    ],
+    "prefer_near": [
+      [
+        "R-kitchen",
+        "R-carport"
+      ],
+      [
+        "R-laundry",
+        "R-thai-kitchen"
+      ]
+    ],
+    "open_plan": [
+      [
+        "R-living",
+        "R-dining"
+      ]
+    ]
+  },
+  "routes": {
+    "separate": [
+      {
+        "name": "guest",
+        "entry": "main",
+        "reaches": [
+          "R-living",
+          "R-dining"
+        ]
+      },
+      {
+        "name": "family",
+        "entry": "vehicle",
+        "reaches": [
+          "R-living",
+          "R-dining",
+          "R-kitchen",
+          "R-thai-kitchen",
+          "R-laundry",
+          "R-master",
+          "R-ensuite",
+          "R-bed2",
+          "R-bed3",
+          "R-bathroom",
+          "R-carport"
+        ]
+      },
+      {
+        "name": "service",
+        "entry": "service",
+        "reaches": [
+          "R-kitchen",
+          "R-thai-kitchen",
+          "R-laundry"
+        ]
+      }
+    ],
+    "must_not_cross": [
+      [
+        "guest",
+        "service"
+      ]
+    ]
+  },
+  "sanitary": {
+    "wc": 2,
+    "basin": 2,
+    "shower": 2,
+    "required_min": {
+      "wc": 1,
+      "shower": 1
+    },
+    "provenance": [
+      {
+        "key": "sanitary.dwelling.wc_min",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      },
+      {
+        "key": "sanitary.dwelling.shower_min",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    ]
+  },
+  "egress": {
+    "exits_min": 1,
+    "exit_clear_width_min": 0.8,
+    "provenance": [
+      {
+        "key": "egress.exits_min",
+        "pack": "assumption",
+        "status": "assumption"
+      },
+      {
+        "key": "ergonomics.door.min_clear_width.room",
+        "pack": "benchmark@0.2.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "totals": {
+    "net_m2": 105.0,
+    "net_with_circulation_m2": 115.5
+  },
+  "assumptions": [
+    {
+      "id": "A-01",
+      "text": "Occupancy 5 persons from bedroom capacity (2 + 2 x 1.5).",
+      "source": "residential@0.3.0 capacity",
+      "status": "to_confirm",
+      "value": 5
+    },
+    {
+      "id": "A-02",
+      "text": "One exit assumed: th-mr55@0.1.0 has no exit-count rule for a house.",
+      "source": "assumption",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-03",
+      "text": "No altar room.",
+      "source": "brief (not requested)",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-04",
+      "text": "No maid's room.",
+      "source": "brief (not requested)",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-05",
+      "text": "No home office.",
+      "source": "brief (not requested)",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-06",
+      "text": "Area targets for bathroom, bedroom, bedroom_master, carport, dining, ensuite, kitchen, laundry, living, thai_kitchen are unverified starter values from the type pack.",
+      "source": "house@0.2.0",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-07",
+      "text": "Living and dining are one open space (no wall between them).",
+      "source": "brief: living/dining",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-08",
+      "text": "Thai wet kitchen sits behind the kitchen, opening to the service side.",
+      "source": "brief",
+      "status": "confirmed"
+    },
+    {
+      "id": "A-09",
+      "text": "Laundry is an enclosed room with a service door to the side yard, not an open yard.",
+      "source": "assumption",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-10",
+      "text": "Carport is roofed but open-sided; it is not counted as enclosed floor area.",
+      "source": "assumption",
+      "status": "to_confirm"
+    }
+  ]
+}

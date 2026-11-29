@@ -3,15 +3,13 @@
 When a schema changes, add one step here that turns a file of the previous version into
 the next one, e.g.:
 
-    @step("0.1.0", "0.2.0", "programme rooms: `required` -> `requested_by`", kinds=("programme",))
-    def _0_1_0_to_0_2_0(doc):
-        for room in doc["rooms"]:
-            room["requested_by"] = "type_pack" if room.pop("required") else "brief"
+    @step("0.2.0", "0.3.0", "plan doors: `swing` -> `hinge`", kinds=("plan",))
+    def _0_2_0_to_0_3_0(doc):
+        ...
         return doc
 
 migrate() chains steps from the file's version to SCHEMA_VERSION. It never guesses:
 a file newer than this fps, or a version with no path forward, is an error.
-v0.1 has no steps yet: 0.1.0 is the first schema.
 """
 
 from __future__ import annotations
@@ -86,3 +84,24 @@ def migrate(doc: dict, target: str = SCHEMA_VERSION) -> tuple[dict, list[Step]]:
         if errors and out["schema_version"] == SCHEMA_VERSION:
             raise MigrationError(f"migrated file is not valid: {'; '.join(errors[:3])}")
     return out, steps
+
+
+# --------------------------------------------------------------------------- steps
+
+
+@step("0.1.0", "0.2.0",
+      "programme: adjacency.open_plan added (empty: walls everywhere; add room pairs to keep them open); "
+      "interior: block library `residential` renamed `residential-blocks`; "
+      "zoning: optional `placement`; new input kind `brief`",
+      kinds=("programme", "interior"))
+def _0_1_0_to_0_2_0(doc: dict) -> dict:
+    if doc["kind"] == "programme":
+        doc["adjacency"].setdefault("open_plan", [])
+    elif doc["kind"] == "interior":
+        for lib in doc.get("block_libraries", []):
+            if lib["id"] == "residential":
+                lib["id"] = "residential-blocks"
+        for it in doc.get("items", []):
+            if it.get("library") == "residential":
+                it["library"] = "residential-blocks"
+    return doc

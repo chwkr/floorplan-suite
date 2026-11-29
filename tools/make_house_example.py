@@ -24,6 +24,12 @@ from shapely.ops import unary_union
 from floorplan_suite import SCHEMA_VERSION
 from floorplan_suite.geometry import plan_areas, wall_bands
 from floorplan_suite.packs import Resolver, load_blocks, load_pack
+from floorplan_suite.programme import area_band as programme_area_band
+from floorplan_suite.programme import min_dim_rule as _min_dim_rule
+from floorplan_suite.programme import min_dims as _min_dims
+from floorplan_suite.programme import required_blocks
+from floorplan_suite.walls import derive_walls, offset_on
+from floorplan_suite.walls import find_wall as _find_wall
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "examples" / "house-3bed"
@@ -92,100 +98,28 @@ ROOMS = {
 ZONE_CLASS = {"living": "public", "dining": "public", "corridor": "circulation", "kitchen": "service",
               "thai_kitchen": "service", "laundry": "service", "carport": "service", "bedroom": "private",
               "bathroom": "private", "ensuite": "private", "bedroom_master": "private"}
-VIRTUAL_PAIRS = {frozenset({"R-living", "R-dining"}), frozenset({"R-living", "R-corridor"})}
-WET = {"R-bathroom", "R-ensuite"}
+OPEN_PAIRS = {frozenset(p) for p in TYPE.data["adjacency"]["open_plan"]}
+SANITARY = {rt for rt, spec in TYPE.data["room_types"].items() if spec.get("sanitary")}
 THICK = {t: rule(f"construction.wall.{t}.thickness").value for t in ("external", "internal", "partition")}
-THICK["virtual"] = 0.0  # schema convention: open edge, no wall
 polys = {k: Polygon(v[2]) for k, v in ROOMS.items()}
 for k, p in polys.items():
     assert p.is_valid and p.exterior.is_ccw, k
 
 
-def room_at(pt):
-    for k, p in polys.items():
-        if p.contains(Point(pt)):
-            return k
-    return "outside"
-
-
-# ----------------------------------------------------------------- walls
-verts = sorted({(round(x, 3), round(y, 3)) for v in ROOMS.values() for x, y in v[2]})
-atoms = set()
-for k, v in ROOMS.items():
-    ring = v[2]
-    for i in range(len(ring)):
-        a, b = ring[i], ring[(i + 1) % len(ring)]
-        line = LineString([a, b])
-        cuts = sorted({0.0, line.length, *[line.project(Point(p)) for p in verts if line.distance(Point(p)) < 1e-6]})
-        for t0, t1 in zip(cuts, cuts[1:]):
-            if t1 - t0 < 1e-6:
-                continue
-            p0, p1 = line.interpolate(t0), line.interpolate(t1)
-            s = tuple(sorted([(round(p0.x, 3), round(p0.y, 3)), (round(p1.x, 3), round(p1.y, 3))]))
-            atoms.add(s)
-
-
-def sides(a, b):
-    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    L = math.hypot(dx, dy)
-    nx, ny = -dy / L * 0.01, dx / L * 0.01  # left normal
-    return room_at((mx + nx, my + ny)), room_at((mx - nx, my - ny))
-
-
-def wtype(left, right):
-    pair = {left, right}
-    if "outside" in pair and "R-carport" in pair:
-        return "virtual"                    # open carport edge
-    if frozenset(pair) in VIRTUAL_PAIRS:
-        return "virtual"
-    if "outside" in pair or "R-carport" in pair:
-        return "external"
-    if pair & WET:
-        return "partition"
-    return "internal"
-
-
-segs = []
-for a, b in atoms:
-    left, right = sides(a, b)
-    segs.append([a, b, left, right])
-# merge collinear consecutive segments with same sides
-merged = True
-while merged:
-    merged = False
-    for i in range(len(segs)):
-        for j in range(len(segs)):
-            if i == j:
-                continue
-            a1, b1, l1, r1 = segs[i]
-            a2, b2, l2, r2 = segs[j]
-            if b1 == a2 and (l1, r1) == (l2, r2):
-                d1 = (b1[0] - a1[0], b1[1] - a1[1])
-                d2 = (b2[0] - a2[0], b2[1] - a2[1])
-                if abs(d1[0] * d2[1] - d1[1] * d2[0]) < 1e-9:
-                    segs[i] = [a1, b2, l1, r1]
-                    segs.pop(j)
-                    merged = True
-                    break
-        if merged:
-            break
-segs.sort(key=lambda s: (s[0][1], s[0][0], s[1][1], s[1][0]))
-walls = []
-for n, (a, b, left, right) in enumerate(segs, 1):
-    t = wtype(left, right)
-    walls.append({"id": f"W-{n:03d}", "type": t, "a": a, "b": b, "thickness": THICK[t], "left": left, "right": right})
+# ----------------------------------------------------------------- walls (same code fps plan uses)
+walls = derive_walls(
+    [{"id": k, "polygon": v[2], "enclosed": v[3]} for k, v in ROOMS.items()], THICK,
+    open_pairs=[(a, b) for a in ROOMS for b in ROOMS if a < b and frozenset({ROOMS[a][0], ROOMS[b][0]}) in OPEN_PAIRS],
+    sanitary=[k for k, v in ROOMS.items() if v[0] in SANITARY])
+walls = [{**w, "a": tuple(w["a"]), "b": tuple(w["b"])} for w in walls]
 
 
 def find_wall(r1, r2, pt):
-    for w in walls:
-        if {w["left"], w["right"]} == {r1, r2} and LineString([w["a"], w["b"]]).distance(Point(pt)) < 1e-6:
-            return w
-    raise KeyError((r1, r2, pt))
+    return _find_wall(walls, r1, r2, pt)
 
 
 def offset(w, pt):
-    return r(math.dist(w["a"], pt))
+    return offset_on(w, pt)
 
 
 # ----------------------------------------------------------------- doors / windows (relative points on centreline)
@@ -300,34 +234,20 @@ VEHICLES = 2  # from the brief
 
 
 def area_band(rt):
-    a = TYPE.data["areas"][rt]
-    count = {"per_room": 1, "per_occupant": OCCUPANTS, "per_vehicle": VEHICLES}[a["basis"]]
-    lo = max(a["min_m2"], a.get("min_m2_per_vehicle", 0) * VEHICLES)
-    assert lo <= a["max_m2"], f"{rt}: minimum {lo} exceeds max_m2 {a['max_m2']}"
-    target = min(max(a["value"] * count, lo), a["max_m2"])
-    return {"target": r(target), "min": r(lo), "max": a["max_m2"]}
+    return programme_area_band(TYPE, rt, occupants=OCCUPANTS, vehicles=VEHICLES)
 
 
 def min_dim_rule(rt, side):
     """The furniture-minimum rule that applies to this room type (e.g. ensuite uses the bathroom rule)."""
-    hits = [x for x in RES.applicable(BT, [rt], category="furniture_minimums") if x.key.endswith("." + side)]
-    if len(hits) != 1:
-        raise KeyError(f"expected one furniture_minimums.*.{side} rule for {rt}, found {[h.key for h in hits]}")
-    return hits[0]
+    return _min_dim_rule(RES, BT, rt, side)
 
 
 def min_dims(rt):
-    s, l = min_dim_rule(rt, "short_side").value, min_dim_rule(rt, "long_side").value
-    if rt == "carport":  # one bay per vehicle, side by side
-        s = s * VEHICLES
-    return {"short_side": r(s), "long_side": r(l)}
+    return _min_dims(RES, TYPE, BT, rt, vehicles=VEHICLES)
 
 
 def furnishing(rt):
-    req = dict(TYPE.data["furnishing"][rt]["required"])
-    if TYPE.data["areas"][rt]["basis"] == "per_vehicle":
-        req = {k: v * VEHICLES for k, v in req.items()}
-    return req
+    return required_blocks(TYPE, rt, vehicles=VEHICLES)
 
 
 P_ROOMS = [  # id, room type, name, requested_by (every room here is asked for in the brief)
@@ -379,6 +299,7 @@ programme = {
         "never_touch": [["R-kitchen", "R-bathroom"], ["R-kitchen", "R-ensuite"], ["R-master", "R-carport"],
                         ["R-thai-kitchen", "R-living"]],
         "prefer_near": [["R-kitchen", "R-carport"], ["R-laundry", "R-thai-kitchen"]],
+        "open_plan": [["R-living", "R-dining"]],
     },
     "routes": {
         "separate": [

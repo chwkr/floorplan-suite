@@ -66,6 +66,26 @@
       "additionalProperties": false
     },
     "archetype": {"type": "string"},
+    "placement": {
+      "description": "The agent's choices (archetype, sides) and the solved footprint. Written by fps zoning; optional on hand-drawn zoning.",
+      "type": "object",
+      "properties": {
+        "front": {"enum": ["north", "east", "south", "west"], "description": "Side facing the road."},
+        "private_side": {"enum": ["north", "east", "south", "west"]},
+        "service_side": {"enum": ["north", "east", "south", "west"]},
+        "option": {"type": "integer", "minimum": 1},
+        "options": {"type": "integer", "minimum": 1},
+        "score": {"type": "number", "minimum": 0, "description": "Lower is closer to the programme areas."},
+        "footprint": {
+          "type": "object",
+          "properties": {"width": {"$ref": "common.schema.json#/$defs/length"}, "depth": {"$ref": "common.schema.json#/$defs/length"}},
+          "required": ["width", "depth"], "additionalProperties": false
+        },
+        "wings": {"type": "object", "additionalProperties": {"$ref": "common.schema.json#/$defs/length"}}
+      },
+      "required": ["front", "private_side", "service_side", "option", "options", "footprint"],
+      "additionalProperties": false
+    },
     "zones": {
       "type": "array",
       "minItems": 1,

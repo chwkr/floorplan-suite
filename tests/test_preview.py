@@ -1,5 +1,6 @@
 """Previews render for every stage of every example, as SVG and PNG."""
 
+import json
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -9,7 +10,7 @@ from floorplan_suite.stagefiles import load_context, load_json
 
 from conftest import EXAMPLES, FIXTURES, STAGES
 
-EXAMPLE_FILES = sorted(p for d in EXAMPLES.iterdir() if d.is_dir() for p in d.glob("*.json"))
+EXAMPLE_FILES = sorted(p for d in EXAMPLES.iterdir() if d.is_dir() for p in d.glob("*.json") if p.name != "brief.json")  # brief is an input, not drawn
 
 
 @pytest.mark.parametrize("path", EXAMPLE_FILES, ids=lambda p: f"{p.parent.name}/{p.stem}")
@@ -23,7 +24,8 @@ def test_every_example_renders(path, fmt, tmp_path):
     else:
         root = ET.fromstring(data)
         assert root.tag.endswith("svg")
-        assert path.stem.capitalize() in data.decode("utf-8")  # the stage title is in the drawing
+        kind = json.loads(path.read_text())["kind"]
+        assert kind.capitalize() in data.decode("utf-8")  # the stage title is in the drawing
 
 
 def test_every_stage_is_covered():

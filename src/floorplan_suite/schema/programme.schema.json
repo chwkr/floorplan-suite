@@ -117,9 +117,10 @@
       "properties": {
         "must_touch": {"$ref": "#/$defs/pairs"},
         "never_touch": {"$ref": "#/$defs/pairs"},
-        "prefer_near": {"$ref": "#/$defs/pairs"}
+        "prefer_near": {"$ref": "#/$defs/pairs"},
+        "open_plan": {"$ref": "#/$defs/pairs", "description": "Room pairs joined without a wall (virtual edge). Remove a pair to get a wall."}
       },
-      "required": ["must_touch", "never_touch", "prefer_near"],
+      "required": ["must_touch", "never_touch", "prefer_near", "open_plan"],
       "additionalProperties": false
     },
     "routes": {

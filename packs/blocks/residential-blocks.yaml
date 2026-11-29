@@ -4,7 +4,7 @@
 
 pack_kind: blocks
 pack_id: residential-blocks
-pack_version: 0.2.0
+pack_version: 0.3.0
 extends: null
 description: Furniture and fixtures for dwellings.
 researched: 2026-11-28
@@ -212,6 +212,7 @@ blocks:
   wc:
     name: WC pan
     category: sanitary
+    fixture: wc
     w: 0.4
     d: 0.7
     h: 0.8
@@ -223,6 +224,7 @@ blocks:
   basin:
     name: Wash basin
     category: sanitary
+    fixture: basin
     w: 0.5
     d: 0.45
     h: 0.85
@@ -234,6 +236,7 @@ blocks:
   shower_900:
     name: Shower 900 x 900
     category: sanitary
+    fixture: shower
     w: 0.9
     d: 0.9
     h: 2.0

@@ -1,0 +1,669 @@
+"""Stage 1: programme.json + site.json -> zoning.json.
+
+The agent chooses the archetype and the relative placement (which side the private wing
+takes); this module solves exact zone polygons on the planning module.
+
+v0.1 thin slice: one archetype, ``linear``, on a rectangular, axis-aligned buildable envelope.
+
+    linear (local frame: u along the road frontage, v from the road into the lot)
+
+        v ^
+          |  private | corr | service      private wing (A): bedrooms stacked front to back,
+          |  rooms   | idor | rooms        sanitary rooms nested in the corridor-side corner
+          |          |      | (kitchen,    of a bedroom, the master bedroom at the back
+          |          |      |  laundry)    corridor (C): from the living room to the master door
+          |  carport |  living + dining    public/service wing (B): living at the front, then
+          +---------------------------> u  rooms chained by must_touch (dining, kitchen, ...)
+              road
+
+Every dimension comes from the packs (module, wall thicknesses, corridor width, door sizes)
+or from the programme (areas and minimum dimensions). Zone polygons are wall centrelines,
+so rooms are sized as net area plus a wall allowance.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+from shapely.geometry import Polygon, box
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+
+from . import geometry as g
+from .packs import Resolver, load_pack
+
+ARCHETYPES = ("linear",)
+COMPASS = ("north", "east", "south", "west")
+
+
+class ZoningError(Exception):
+    """The programme cannot be zoned on this site with the chosen archetype."""
+
+
+# --------------------------------------------------------------------------- frames
+
+
+def bearing(vec, north_deg: float) -> float:
+    """True bearing (deg clockwise from north) of a drawing-frame direction."""
+    return (math.degrees(math.atan2(vec[0], vec[1])) - north_deg) % 360
+
+
+def compass(vec, north_deg: float) -> str:
+    return COMPASS[int(((bearing(vec, north_deg) + 45) % 360) // 90)]
+
+
+@dataclass
+class Frame:
+    """Local (u, v) -> world: P = origin + u*eu + v*ev, eu and ev axis-aligned unit vectors."""
+    origin: tuple[float, float]
+    eu: tuple[int, int]
+    ev: tuple[int, int]
+
+    def pt(self, u: float, v: float) -> list[float]:
+        return [g.mm(self.origin[0] + u * self.eu[0] + v * self.ev[0]),
+                g.mm(self.origin[1] + u * self.eu[1] + v * self.ev[1])]
+
+    def poly(self, geom) -> list[list[float]]:
+        ring = [tuple(self.pt(u, v)) for u, v in list(geom.exterior.coords)[:-1]]
+        return g.ring_of(orient(Polygon(ring).simplify(0), 1.0))
+
+
+def _axis(vec) -> tuple[int, int]:
+    x, y = vec
+    if abs(x) < 1e-9 and abs(y) > 1e-9:
+        return (0, 1 if y > 0 else -1)
+    if abs(y) < 1e-9 and abs(x) > 1e-9:
+        return (1 if x > 0 else -1, 0)
+    raise ZoningError("v0.1 zoning needs axis-aligned lot edges (rotate the site so the road edge is horizontal or vertical)")
+
+
+# --------------------------------------------------------------------------- inputs
+
+
+@dataclass
+class Inputs:
+    prog: dict
+    site: dict
+    res: Resolver
+    type_pack: object
+    bt: str
+    module: float
+    t_ext: float
+    t_int: float
+    corridor_clear: float
+    door_zone: float
+    rooms: dict[str, dict]
+    used: list[dict] = field(default_factory=list)
+
+    @property
+    def allow(self) -> float:
+        """Centreline-to-net allowance for one room dimension: half a wall each side."""
+        return (self.t_ext + self.t_int) / 2
+
+    def up(self, x: float) -> float:
+        return g.mm(math.ceil(x / self.module - 1e-9) * self.module)
+
+    def near(self, x: float) -> float:
+        return g.mm(max(1, round(x / self.module)) * self.module)
+
+
+def _rule(res: Resolver, bt: str, key: str, used: list, room_type: str | None = None):
+    r = res.lookup(key, bt, room_type)
+    if r is None:
+        raise ZoningError(f"no applicable pack value {key} for {bt}")
+    if r.provenance() not in used:
+        used.append(r.provenance())
+    return r
+
+
+def load_inputs(prog: dict, site: dict, dirs=None) -> Inputs:
+    p = prog["packs"]
+    tp = load_pack("type", p["type"]["id"], dirs)
+    res = Resolver(load_pack("code", p["code"]["id"], dirs), load_pack("benchmark", p["benchmark"]["id"], dirs), tp)
+    bt = prog["building_type"]
+    used: list[dict] = []
+    module = _rule(res, bt, "construction.module", used).value
+    t_ext = _rule(res, bt, "construction.wall.external.thickness", used).value
+    t_int = _rule(res, bt, "construction.wall.internal.thickness", used).value
+    corr = [x for x in res.applicable(bt, ["corridor"], category="ergonomics") if x.key.startswith("ergonomics.corridor.min_clear_width")]
+    if not corr:
+        raise ZoningError(f"no ergonomics.corridor.min_clear_width.* rule for {bt}")
+    used.append(corr[0].provenance())
+    leaf = _rule(res, bt, "construction.door.leaf_width.room", used).value
+    jamb = _rule(res, bt, "construction.door.jamb", used).value
+    inp = Inputs(prog=prog, site=site, res=res, type_pack=tp, bt=bt, module=module, t_ext=t_ext, t_int=t_int,
+                 corridor_clear=corr[0].value, door_zone=0.0, rooms={r["id"]: r for r in prog["rooms"]}, used=used)
+    inp.door_zone = inp.up(leaf + 2 * jamb)
+    return inp
+
+
+def envelope(site: dict) -> tuple[Polygon, list[float], list[dict]]:
+    """Buildable envelope (setbacks applied), setbacks per boundary edge, setbacks_applied."""
+    n = len(site["boundary"])
+    by_index = {}
+    for e in site["edges"]:
+        if (e["a"] + 1) % n != e["b"]:
+            raise ZoningError(f"site edge {e['id']} must run from vertex i to i+1 (boundary order)")
+        by_index[e["a"]] = e
+    if len(by_index) != n:
+        raise ZoningError("every boundary edge needs an entry in site.edges")
+    setbacks = [by_index[i]["setback"] for i in range(n)]
+    env = g.setback_envelope(site["boundary"], setbacks)
+    applied = [{"edge": by_index[i]["id"], "distance": setbacks[i]} for i in range(n)]
+    return env, setbacks, applied
+
+
+# --------------------------------------------------------------------------- layout (local frame)
+
+
+@dataclass
+class Layout:
+    W: float
+    D: float
+    wa: float
+    wc: float
+    wb: float
+    rects: dict[str, Polygon]          # room id / "corridor" -> local polygon
+    v_end: float
+    stacks: dict[str, list[float]]     # boundaries for the grid
+    notes: list[str]
+    score: float = 0.0
+
+
+def _est_net(poly: Polygon, allow: float) -> float:
+    return poly.buffer(-allow / 2, join_style=2).area
+
+
+def _need_side(inp: Inputs, rid: str) -> float:
+    return inp.rooms[rid]["min_dims"]["short_side"]
+
+
+def _allow_for(inp: Inputs, rid: str) -> float:
+    """Wall allowance of a room: half a wall each side; an open room (carport) has walls on one side only."""
+    enclosed = inp.type_pack.data["room_types"][inp.rooms[rid]["room_type"]]["enclosed"]
+    return inp.allow if enclosed else inp.t_ext / 2
+
+
+def _fits_depth(inp: Inputs, rid: str, width: float) -> float | None:
+    """Smallest net depth that, with net width, fits the room's min_dims either way round (None: too narrow)."""
+    md = inp.rooms[rid]["min_dims"]
+    w_net = width - _allow_for(inp, rid)
+    opts = []
+    if w_net + 1e-9 >= md["short_side"]:
+        opts.append(md["long_side"])
+    if w_net + 1e-9 >= md["long_side"]:
+        opts.append(md["short_side"])
+    return min(opts) if opts else None
+
+
+def _depths(inp: Inputs, rid: str, width: float, extra_area: float = 0.0) -> tuple[float, float]:
+    """(target, floor) centreline depth of a room `width` wide holding its net area (plus extra centreline area).
+
+    floor = the smallest depth that still meets the area minimum and the minimum dimensions.
+    """
+    a = inp.rooms[rid]["area_net_m2"]
+    al = _allow_for(inp, rid)
+    w_net = max(width - al, 0.3)
+    along = _fits_depth(inp, rid, width)
+    if along is None:
+        raise ZoningError(f"{rid}: {width:g} m wide is too narrow for its minimum dimensions")
+    floor = max(inp.up(a["min"] / w_net + al + extra_area / width), inp.up(along + al))
+    target = max(inp.near(a["target"] / w_net + al + extra_area / width), floor)
+    return target, floor
+
+
+def _depth(inp: Inputs, rid: str, width: float, extra_area: float = 0.0) -> float:
+    return _depths(inp, rid, width, extra_area)[0]
+
+
+def _classify(inp: Inputs, host_pick: int = 0):
+    prog = inp.prog
+    tp = inp.type_pack.data
+    rt_spec = tp["room_types"]
+    rooms = prog["rooms"]
+    must = {frozenset(p) for p in prog["adjacency"]["must_touch"]}
+    sanitary = {r["id"] for r in rooms if rt_spec.get(r["room_type"], {}).get("sanitary")}
+    front_open = [r["id"] for r in rooms if not rt_spec[r["room_type"]]["enclosed"] and r["zone"] == "service"]
+    other_open = [r["id"] for r in rooms if not rt_spec[r["room_type"]]["enclosed"] and r["id"] not in front_open]
+    if other_open:
+        raise ZoningError(f"linear archetype (v0.1) cannot place open rooms {other_open} yet; drop them or zone by hand")
+    if len(front_open) > 1:
+        raise ZoningError(f"linear archetype (v0.1) takes one open front room (carport), got {front_open}")
+    public = [r for r in rooms if r["zone"] == "public" and r["id"] not in front_open]
+    if not public:
+        raise ZoningError("linear archetype needs a public room (living) at the front")
+    lead = next((r["id"] for r in public if r["room_type"] == "living"),
+                max(public, key=lambda r: r["area_net_m2"]["target"])["id"])
+    private = [r["id"] for r in rooms if r["zone"] == "private"]
+    # nest sanitary private rooms: ensuite -> its must_touch partner, shared bathroom -> a bedroom
+    nests: dict[str, str] = {}
+    hosts_free = [x for x in private if x not in sanitary]
+    for s in [x for x in private if x in sanitary]:
+        partner = next((h for h in hosts_free if frozenset({s, h}) in must and h not in nests.values()), None)
+        if partner is None:  # a shared bathroom: host_pick chooses which ordinary bedroom takes it
+            free = [h for h in hosts_free if h not in nests.values()
+                    and not any(frozenset({h, o}) in must for o in private if o in sanitary)]
+            partner = free[host_pick % len(free)] if free else None
+        if partner is None:
+            partner = next((h for h in hosts_free if h not in nests.values()), None)
+        if partner is not None:
+            nests[s] = partner
+    a_rows = [x for x in private if x not in nests]
+    # quiet end: rooms hosting a must_touch nest (master + ensuite) go to the back
+    a_rows.sort(key=lambda h: (any(frozenset({s, h}) in must for s, hh in nests.items() if hh == h),
+                               private.index(h)))
+    # wing B: other public rooms, then enclosed service rooms, chained by must_touch
+    zone_order = {rt: i for i, rt in enumerate(tp["zones"]["public"] + tp["zones"]["service"])}
+    b_pool = [r["id"] for r in public if r["id"] != lead] + \
+             [r["id"] for r in rooms if r["zone"] == "service" and r["id"] not in front_open]
+    seq, last = [], lead
+    while b_pool:
+        nxt = next((x for x in b_pool if frozenset({last, x}) in must), None) or \
+            next((x for x in b_pool if any(frozenset({y, x}) in must for y in seq + [lead])), None) or \
+            min(b_pool, key=lambda x: (inp.rooms[x]["zone"] != "public", zone_order.get(inp.rooms[x]["room_type"], 99)))
+        seq.append(nxt)
+        b_pool.remove(nxt)
+        last = nxt
+    return lead, (front_open[0] if front_open else None), a_rows, nests, seq
+
+
+def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pick: int = 0) -> Layout:
+    lead, carport, a_rows, nests, b_seq = _classify(inp, host_pick)
+    m, allow = inp.module, inp.allow
+    notes: list[str] = []
+    need_a = [_need_side(inp, x) + allow for x in a_rows]
+    if carport:
+        need_a.append(_need_side(inp, carport) + _allow_for(inp, carport))
+    wa = inp.up(max(need_a)) + extra_wa * m
+    wc = inp.up(inp.corridor_clear + inp.t_int)
+    wb = g.mm(W - wa - wc)
+    need_b = max([_need_side(inp, x) + allow for x in b_seq] or [0])
+    if wb + 1e-9 < inp.up(need_b):
+        raise ZoningError(f"footprint {W:g} m wide leaves {wb:g} m for the {', '.join(b_seq)} wing; "
+                          f"it needs {inp.up(need_b):g} m (private wing {wa:g} m + corridor {wc:g} m)")
+    # nests: orientation that needs the least depth in the host row
+    nest_dims = {}
+    for s, host in nests.items():
+        best = None
+        for wn in sorted({inp.up(_need_side(inp, s) + allow),
+                          inp.up(inp.rooms[s]["min_dims"]["long_side"] + allow)}):
+            if wn > wa - inp.up(inp.door_zone) + 1e-9:
+                continue
+            dn = _depth(inp, s, wn)
+            if best is None or dn < best[1]:
+                best = (wn, dn)
+        if best is None:
+            raise ZoningError(f"{s} does not fit beside {host} in a {wa:g} m private wing")
+        nest_dims[s] = best
+    # wing A depths (target, floor)
+    floors: dict[str, float] = {}
+    dc = 0.0
+    if carport:
+        dc, floors[carport] = _depths(inp, carport, wa)
+    a_depth = {}
+    extras: dict[str, float] = {}
+    for h in a_rows:
+        extra = extras[h] = sum(wn * dn for s, (wn, dn) in nest_dims.items() if nests[s] == h)
+        d, fl = _depths(inp, h, wa, extra_area=extra)
+        for s, (wn, dn) in nest_dims.items():
+            if nests[s] == h:
+                fl = max(fl, g.mm(dn + inp.door_zone))
+        a_depth[h], floors[h] = max(d, fl), fl
+    # wing B depths
+    dl, floors[lead] = _depths(inp, lead, wc + wb)
+    b_depth = {}
+    for x in b_seq:
+        b_depth[x], floors[x] = _depths(inp, x, wb)
+
+    def ends():
+        a_end = dc + sum(a_depth.values())
+        b_end = dl + sum(b_depth.values())
+        last_start = a_end - a_depth[a_rows[-1]] if a_rows else dc
+        return g.mm(a_end), g.mm(b_end), g.mm(max(last_start, dl) + inp.door_zone)
+
+    def shrink(depths: dict[str, float], width_of, over: float):
+        """Take modules from the rooms furthest above their targets until the stack is `over` shorter."""
+        for _ in range(int(round(over / m))):
+            def surplus(x):
+                net = (width_of(x) - allow) * (depths[x] - allow) - extras.get(x, 0.0)
+                return net - inp.rooms[x]["area_net_m2"]["target"]
+            ok = [x for x in depths if depths[x] - m >= floors[x] - 1e-9]
+            if not ok:
+                return
+            best = max(ok, key=surplus)
+            depths[best] = g.mm(depths[best] - m)
+
+    # the first private room must reach past the living room far enough for its door
+    if a_rows and dc + a_depth[a_rows[0]] < dl + inp.door_zone:
+        floors[a_rows[0]] = a_depth[a_rows[0]] = g.mm(dl + inp.door_zone - dc)
+    a_end, b_end, v_end = ends()
+    if a_end > D_max + 1e-9:
+        shrink(a_depth, lambda x: wa, a_end - D_max)
+    if b_end > D_max + 1e-9:
+        shrink(b_depth, lambda x: wb, b_end - D_max)
+    a_end, b_end, v_end = ends()
+    D = max(a_end, b_end, v_end)
+
+    def pad(depths: dict[str, float], width_of, short: float):
+        """Add modules to the rooms with the most area headroom until the stack is `short` longer."""
+        steps = int(round(short / m))
+        for _ in range(steps):
+            def headroom(x):
+                net = (width_of(x) - allow) * (depths[x] + m - allow) - extras.get(x, 0.0)
+                return inp.rooms[x]["area_net_m2"]["max"] - net
+            best = max(depths, key=headroom)
+            depths[best] = g.mm(depths[best] + m)
+
+    if a_end < D and a_rows:
+        pad(a_depth, lambda x: wa, D - a_end)
+    if b_end < D:
+        if b_seq:
+            pad(b_depth, lambda x: wb, D - b_end)
+        else:
+            dl = g.mm(dl + D - b_end)
+    a_end, b_end, v_end = ends()
+    D = max(a_end, b_end)
+    if D > D_max + 1e-9:
+        raise ZoningError(f"the programme needs a {D:g} m deep footprint; the envelope allows {D_max:g} m "
+                          f"(try a wider private wing with --variants, or reduce the programme)")
+
+    rects: dict[str, Polygon] = {}
+    stacks = {"a": [0.0], "b": [0.0]}
+    if carport:
+        rects[carport] = box(0, 0, wa, dc)
+    v = dc
+    stacks["a"].append(dc)
+    for h in a_rows:
+        d = a_depth[h]
+        host = box(0, v, wa, v + d)
+        for s, (wn, dn) in nest_dims.items():
+            if nests[s] == h:
+                nest = box(wa - wn, v + d - dn, wa, v + d)
+                rects[s] = nest
+                host = host.difference(nest)
+        rects[h] = host
+        v = g.mm(v + d)
+        stacks["a"].append(v)
+    rects[lead] = box(wa, 0, W, dl)
+    v = dl
+    stacks["b"].append(dl)
+    corridor = box(wa, dl, wa + wc, v_end)
+    for x in b_seq:
+        d = b_depth[x]
+        r = box(wa + wc, v, W, v + d)
+        if v + d > v_end + 1e-9:  # take the corridor strip behind the corridor's end
+            r = unary_union([r, box(wa, max(v, v_end), wa + wc, v + d)])
+        rects[x] = r
+        v = g.mm(v + d)
+        stacks["b"].append(v)
+    if not b_seq and v_end < D:
+        notes.append("corridor strip behind the master door is left to the private wing")
+        last = a_rows[-1]
+        rects[last] = unary_union([rects[last], box(wa, v_end, wa + wc, D)])
+    rects["corridor"] = corridor
+    for k, p in rects.items():
+        if p.geom_type != "Polygon":
+            raise ZoningError(f"zone {k} came out as {p.geom_type}; adjust the programme or zone by hand")
+    lay = Layout(W=W, D=D, wa=wa, wc=wc, wb=wb, rects=rects, v_end=v_end, stacks=stacks, notes=notes)
+    lay.host_pick = host_pick  # type: ignore[attr-defined]
+    # score: relative miss on net targets, heavy penalty under min / over max
+    score = 0.0
+    for rid, poly in rects.items():
+        if rid == "corridor":
+            continue
+        a = inp.rooms[rid]["area_net_m2"]
+        net = _est_net(poly, allow)
+        score += abs(net - a["target"]) / a["target"]
+        if net < a["min"] - 1e-6 or net > a["max"] + 1e-6:
+            score += 1.0
+    lay.score = round(score + 0.02 * corridor.area, 3)
+    return lay
+
+
+# --------------------------------------------------------------------------- zoning.json
+
+
+def _grid_lines(cands: list[float], span_min: float, span_max: float, total: float) -> list[float]:
+    """Greedy structural lines from 0 to total, using candidate cuts with spans in [min, max] where possible."""
+    cands = sorted({round(c, 3) for c in cands if 0 < c < total} | {round(total, 3)})
+    lines, cur = [0.0], 0.0
+    while cur < total - 1e-6:
+        ok = [c for c in cands if span_min - 1e-6 <= c - cur <= span_max + 1e-6]
+        if ok:
+            nxt = max(ok)
+        else:
+            beyond = [c for c in cands if c > cur + 1e-6]
+            nxt = min(beyond, key=lambda c: abs((c - cur) - span_max))
+        if total - nxt < span_min - 1e-6 and nxt < total:  # avoid a stub span at the end
+            longer = [c for c in cands if c > nxt and c - cur <= span_max + 1e-6]
+            nxt = max(longer) if longer else nxt
+        lines.append(nxt)
+        cur = nxt
+    return lines
+
+
+def _labels(n: int, letters: bool) -> list[str]:
+    return [chr(65 + i) if letters else str(i + 1) for i in range(n)]
+
+
+def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_side: str = "auto",
+                 variants: int = 1, dirs=None, refs: dict | None = None) -> list[tuple[dict, list[str]]]:
+    """Zoning options, best first: [(zoning, notes)]."""
+    from . import SCHEMA_VERSION
+
+    if prog["checkpoint"]["status"] != "approved":
+        raise ZoningError("programme checkpoint is not approved: review programme.json and set checkpoint.status "
+                          "to approved first")
+    if archetype not in ARCHETYPES:
+        raise ZoningError(f"archetype {archetype!r} is not implemented (v0.1: {', '.join(ARCHETYPES)})")
+    inp = load_inputs(prog, site, dirs)
+    env, _setbacks, applied = envelope(site)
+    minx, miny, maxx, maxy = env.bounds
+    if abs(env.area - (maxx - minx) * (maxy - miny)) > 1e-3:
+        raise ZoningError("v0.1 zoning needs a rectangular, axis-aligned buildable envelope")
+    north = site["north_deg"]
+    roads = [e for e in site["edges"] if e["kind"] == "road"]
+    if not roads:
+        raise ZoningError("site has no road edge: mark the street edge kind road")
+    road = roads[0]
+    b = site["boundary"]
+    along = _axis((b[road["b"]][0] - b[road["a"]][0], b[road["b"]][1] - b[road["a"]][1]))
+    ev = (-along[1], along[0])  # inward normal of a CCW boundary edge
+    perp = [(ev[1], -ev[0]), (-ev[1], ev[0])]
+    corners = {(1, 0): maxx, (-1, 0): minx, (0, 1): maxy, (0, -1): miny}
+
+    def side_of(vec):
+        return compass(vec, north)
+
+    centre = env.centroid
+    if private_side == "auto":
+        ap = next((a for a in site["access_points"] if a["kind"] == "vehicle"), None) or \
+            next((a for a in site["access_points"] if a["kind"] in ("pedestrian", "shared")), None)
+        if ap:
+            dvec = (ap["point"][0] - centre.x, ap["point"][1] - centre.y)
+            perp.sort(key=lambda p: -(p[0] * dvec[0] + p[1] * dvec[1]))
+        sides = [(perp[0], 0.0), (perp[1], 0.5)]  # the side away from the vehicle access costs a little
+    else:
+        hits = [p for p in perp if side_of(p) == private_side]
+        if not hits:
+            raise ZoningError(f"private side must be one of {[side_of(p) for p in perp]} (perpendicular to the road)")
+        sides = [(hits[0], 0.0)]
+    m = inp.module
+    n_free = 2  # shared-bathroom host choices to try
+
+    layouts, errors = [], []
+    for pv, penalty in sides:
+        eu = (-pv[0], -pv[1])  # u runs away from the private side
+        # origin: envelope corner on the road side and the private side
+        ox = corners[(1, 0)] if (ev[0] == -1 or pv[0] == 1) else minx
+        oy = corners[(0, 1)] if (ev[1] == -1 or pv[1] == 1) else miny
+        frame = Frame(origin=(g.mm(ox), g.mm(oy)), eu=eu, ev=ev)
+        extent_u = (maxx - minx) if eu[0] else (maxy - miny)
+        extent_v = (maxx - minx) if ev[0] else (maxy - miny)
+        W_max = g.mm(math.floor(extent_u / m + 1e-9) * m)
+        D_max = g.mm(math.floor(extent_v / m + 1e-9) * m)
+        for extra in range(0, 4):
+            for W in (W_max, g.mm(W_max - m)):
+                for host in range(n_free):
+                    try:
+                        lay = solve_linear(inp, W, D_max, extra, host)
+                    except ZoningError as e:
+                        errors.append(str(e))
+                        continue
+                    lay.score = round(lay.score + penalty, 3)
+                    sig = (pv, lay.W, lay.wa, tuple(sorted((k, tuple(v.bounds)) for k, v in lay.rects.items())))
+                    if all(sig != o[3] for o in layouts):
+                        layouts.append((lay, frame, pv, sig))
+    if not layouts:
+        raise ZoningError(errors[0] if errors else "no layout found")
+    layouts.sort(key=lambda o: o[0].score)
+    layouts = layouts[:max(1, variants)]
+
+    out = []
+    for n, (lay, frame, pv, _sig) in enumerate(layouts, 1):
+        eu = frame.eu
+        out.append(_zoning_doc(inp, site, frame, lay, n, len(layouts), applied, env, archetype,
+                               side_of(pv), side_of(eu), side_of((-ev[0], -ev[1])), refs, SCHEMA_VERSION))
+    return out
+
+
+def _zoning_doc(inp: Inputs, site, frame: Frame, lay: Layout, n: int, of: int, applied, env, archetype,
+                private_side, service_side, front, refs, schema_version) -> tuple[dict, list[str]]:
+    prog, rooms = inp.prog, inp.rooms
+    res, bt = inp.res, inp.bt
+    used = list(inp.used)
+    notes = list(lay.notes)
+    zones = []
+    zone_of = {}
+    for rid, poly in lay.rects.items():
+        if rid == "corridor":
+            zid = "Z-corridor"
+            zones.append({"id": zid, "kind": "circulation", "zone_class": "circulation", "room_ids": [],
+                          "polygon": frame.poly(poly), "area_m2": g.mm(poly.area), "enclosed": True})
+            continue
+        r = rooms[rid]
+        enclosed = inp.type_pack.data["room_types"][r["room_type"]]["enclosed"]
+        zid = "Z-" + rid[2:]
+        zone_of[rid] = zid
+        zones.append({"id": zid, "kind": "room", "zone_class": r["zone"], "room_ids": [rid],
+                      "polygon": frame.poly(poly), "area_m2": g.mm(poly.area), "enclosed": enclosed})
+    lead, carport, a_rows, nests, b_seq = _classify(inp, getattr(lay, "host_pick", 0))
+
+    # entries
+    entries = [{"id": "E-main", "kind": "main", "zone_id": zone_of[lead],
+                "point": frame.pt(g.mm(lay.wa + (lay.wc + lay.wb) / 2), 0.0)}]
+    kinds_needed = {r["entry"] for r in prog["routes"]["separate"]}
+    if "vehicle" in kinds_needed:
+        if carport:
+            entries.append({"id": "E-vehicle", "kind": "vehicle", "zone_id": zone_of[carport],
+                            "point": frame.pt(g.mm(lay.wa / 2), 0.0)})
+        else:
+            notes.append("no carport: the family route uses the main entry")
+    service_room = None
+    if "service" in kinds_needed:
+        reach = next((r["reaches"] for r in prog["routes"]["separate"] if r["entry"] == "service"), [])
+        cands = [x for x in b_seq if x in reach]
+        if cands:
+            service_room = cands[-1]
+            poly = lay.rects[service_room]
+            _, v0, _, v1 = poly.bounds
+            entries.append({"id": "E-service", "kind": "service", "zone_id": zone_of[service_room],
+                            "point": frame.pt(lay.W, g.mm(v0 + (v1 - v0) / 2))})
+        else:
+            notes.append("no service room on the outer edge for the service entry")
+    entry_by_kind = {e["kind"]: e for e in entries}
+
+    # routes from site access points
+    ap_for = {"main": ("pedestrian", "shared"), "vehicle": ("vehicle", "shared"), "service": ("service", "shared")}
+    routes = []
+    for r in prog["routes"]["separate"]:
+        e = entry_by_kind.get(r["entry"]) or entry_by_kind["main"]
+        ap = next((a for k in ap_for[r["entry"]] for a in site["access_points"] if a["kind"] == k), None) or \
+            next((a for a in site["access_points"]), None)
+        if ap is None:
+            notes.append(f"{r['name']} route: site has no access point")
+            continue
+        p0, p1 = ap["point"], e["point"]
+        if e["kind"] == "service":
+            # walk in along the side yard, then to the door
+            ev = frame.ev
+            depth = (p1[0] - p0[0]) * ev[0] + (p1[1] - p0[1]) * ev[1]
+            mid = [g.mm(p0[0] + ev[0] * depth), g.mm(p0[1] + ev[1] * depth)]
+            line = [list(p0), mid, list(p1)]
+        else:
+            line = [list(p0), list(p1)]
+        routes.append({"name": r["name"], "from": ap["id"], "to": e["id"], "polyline": line,
+                       "zones": [zone_of[x] for x in r["reaches"] if x in zone_of]})
+
+    # spine: main door -> through the living room -> corridor to its end
+    uc = g.mm(lay.wa + lay.wc / 2)
+    u_main = g.mm(lay.wa + (lay.wc + lay.wb) / 2)
+    dl = min(v for v in lay.stacks["b"] if v > 0)
+    spine = {"polyline": [frame.pt(u_main, 0.0), frame.pt(u_main, g.mm(dl / 2)), frame.pt(uc, g.mm(dl / 2)),
+                          frame.pt(uc, lay.v_end)],
+             "width": g.mm(lay.wc - inp.t_int), "zones": [zone_of[lead], "Z-corridor"]}
+
+    # grid: lines on the wing boundaries (u) and room boundaries (v)
+    tp = inp.type_pack
+    gr = tp.data["grid"]
+    gprov = [{"key": f"grid.{k}", "pack": tp.origin_of("grid", k), "status": gr[k]["status"],
+              "fallback": tp.is_inherited("grid", k)} for k in ("span_min", "span_max", "span_preferred")]
+    us = _grid_lines([lay.wa, lay.wa + lay.wc], gr["span_min"]["value"], gr["span_max"]["value"], lay.W)
+    vs = _grid_lines(lay.stacks["a"] + lay.stacks["b"], gr["span_min"]["value"], gr["span_max"]["value"], lay.D)
+    pts = [frame.pt(u, v) for u in us for v in vs]
+    xs = sorted({p[0] for p in pts})
+    ys = sorted({p[1] for p in pts})
+    grid = {"origin": [xs[0], ys[0]], "angle_deg": 0,
+            "x_spans": [g.mm(b - a) for a, b in zip(xs, xs[1:])], "y_spans": [g.mm(b - a) for a, b in zip(ys, ys[1:])],
+            "x_labels": _labels(len(xs), True), "y_labels": _labels(len(ys), False), "provenance": gprov}
+    # module is measured from the grid origin: the footprint corner
+    grid["origin"] = [min(p[0] for z in zones for p in z["polygon"]), min(p[1] for z in zones for p in z["polygon"])]
+
+    # envelope
+    lot = g.polygon(site["boundary"]).area
+    env_prov = []
+    for e in site["edges"]:
+        p = e["setback_provenance"]
+        if p not in env_prov:
+            env_prov.append(p)
+    envelope_doc = {"polygon": g.ring_of(env), "area_m2": g.mm(env.area), "provenance": env_prov}
+    os_rules = [x for x in res.applicable(bt, category="planning") if x.key.startswith("planning.open_space.min_ratio")]
+    if os_rules:
+        envelope_doc["max_coverage_m2"] = g.mm(lot * (1 - os_rules[0].value / 100))
+        env_prov.append(os_rules[0].provenance())
+
+    mod_rule = res.lookup("construction.module", bt)
+    assumptions = [
+        {"id": "A-01", "text": f"{archetype.capitalize()} archetype: public front ({front}, road side), private wing "
+                               f"{private_side}, service rooms {service_side} behind the public rooms.",
+         "source": "agent choice (fps zoning --archetype)", "status": "to_confirm"},
+        {"id": "A-02", "text": f"Footprint {lay.W:g} x {lay.D:g} m on the {inp.module:g} m module; rooms sized as net "
+                               f"target + {inp.allow:g} m wall allowance per side pair.",
+         "source": "fps zoning", "status": "to_confirm"},
+    ]
+    if of > 1:
+        assumptions.append({"id": "A-03", "text": f"Option {n} of {of} (private wing {lay.wa:g} m, corridor {lay.wc:g} m, "
+                                                  f"public/service wing {lay.wb:g} m).",
+                            "source": "fps zoning --variants", "status": "to_confirm"})
+    doc = {
+        "schema_version": schema_version, "kind": "zoning", "units": prog["units"],
+        "refs": refs or {"programme": "programme.json", "site": "site.json"},
+        "building_type": bt, "north_deg": site["north_deg"],
+        "module": {"value": inp.module, "provenance": mod_rule.provenance()},
+        "setbacks_applied": applied,
+        "envelope": envelope_doc,
+        "grid": grid,
+        "archetype": archetype,
+        "placement": {"front": front, "private_side": private_side, "service_side": service_side,
+                      "option": n, "options": of, "score": lay.score,
+                      "footprint": {"width": lay.W, "depth": lay.D},
+                      "wings": {"private": lay.wa, "corridor": lay.wc, "public_service": lay.wb}},
+        "zones": zones,
+        "entries": entries,
+        "spine": spine,
+        "routes": routes,
+        "leftover": [],
+        "assumptions": assumptions,
+    }
+    return doc, notes

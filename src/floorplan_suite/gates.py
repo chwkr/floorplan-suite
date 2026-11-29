@@ -417,3 +417,131 @@ def furniture_fit(ctx: Context):
     if not [f for f in out if f.outcome == "fail"]:
         out.append(Finding("furniture_fit", "pass", f"{len(feet)} items inside their rooms, no overlaps"))
     return out
+
+
+# --------------------------------------------------------------------------- gates: phase 2 basics
+
+
+def _type_pack(ctx: Context):
+    r = ctx.resolver()
+    return r.type_pack if r is not None else None
+
+
+@gate("programme")
+def required_rooms(ctx: Context):
+    """Every room type the type pack requires is in the programme."""
+    tp = _type_pack(ctx)
+    if tp is None:
+        return [Finding("required_rooms", "skipped", "type pack not found")]
+    have = {r["room_type"] for r in ctx.doc["rooms"]}
+    missing = [rt for rt in tp.data["programme"]["required"] if rt not in have]
+    if missing:
+        return [Finding("required_rooms", "fail", f"missing required room(s) from {tp.ref}: {', '.join(missing)}")]
+    return [Finding("required_rooms", "pass", f"all {len(tp.data['programme']['required'])} required room types present")]
+
+
+def _shapes(ctx: Context) -> dict[str, object] | None:
+    """programme room id -> polygon, from zoning zones or plan rooms."""
+    if ctx.stage == "zoning":
+        return {rid: g.polygon(z["polygon"]) for z in ctx.doc["zones"] for rid in z["room_ids"]}
+    return {r["programme_room"]: g.polygon(r["polygon"]) for r in ctx.doc["rooms"] if r.get("programme_room")}
+
+
+@gate("zoning")
+def zones_in_envelope(ctx: Context):
+    env = g.polygon(ctx.doc["envelope"]["polygon"]).buffer(g.EPS)
+    out = [z["id"] for z in ctx.doc["zones"] if not env.contains(g.polygon(z["polygon"]))]
+    if out:
+        return [Finding("zones_in_envelope", "fail", f"outside the buildable envelope: {', '.join(out)}", out)]
+    return [Finding("zones_in_envelope", "pass", f"all {len(ctx.doc['zones'])} zones inside the envelope")]
+
+
+@gate("zoning", "plan")
+def room_areas(ctx: Context):
+    """Net room areas inside the programme's band (zoning: estimated from the centreline polygon)."""
+    prog, tp = ctx.programme(), _type_pack(ctx)
+    if not prog or tp is None:
+        return [Finding("room_areas", "skipped", "needs programme.json")]
+    rooms = {r["id"]: r for r in prog["rooms"]}
+    if ctx.stage == "zoning":
+        t_ext = ctx.lookup("construction.wall.external.thickness")
+        t_int = ctx.lookup("construction.wall.internal.thickness")
+        if not t_ext or not t_int:
+            return [Finding("room_areas", "skipped", "wall thickness rules not found")]
+        allow = (t_ext.value + t_int.value) / 2
+        nets = {rid: g.polygon(z["polygon"]).buffer(-allow / 2, join_style=2).area
+                for z in ctx.doc["zones"] for rid in z["room_ids"]}
+        how = "estimated net"
+    else:
+        nets = {r["programme_room"]: r["area_net_m2"] for r in ctx.doc["rooms"] if r.get("programme_room")}
+        how = "net"
+    bad, unverified, missing = [], False, []
+    for rid, r in rooms.items():
+        if rid not in nets:
+            missing.append(rid)
+            continue
+        band = r["area_net_m2"]
+        rule = tp.data["areas"].get(r["room_type"], {})
+        unverified |= rule.get("status") == "unverified"
+        if not band["min"] - g.EPS <= nets[rid] <= band["max"] + g.EPS:
+            bad.append(f"{rid} {nets[rid]:.1f} m² (range {band['min']:g}–{band['max']:g})")
+    out = []
+    if missing:
+        out.append(Finding("room_areas", "fail", f"programme rooms with no zone/room: {', '.join(missing)}", missing))
+    what = f"{how} areas of {len(nets)} rooms"
+    if unverified:
+        msg = f"{what} — would {'fail: ' + '; '.join(bad) if bad else 'pass'} against unverified area rules of {tp.ref}"
+        out.append(Finding("room_areas", "warn", msg))
+    else:
+        out.append(Finding("room_areas", "fail" if bad else "pass", f"{what}: " + ("; ".join(bad) if bad else "in range")))
+    return out
+
+
+@gate("zoning", "plan")
+def adjacency(ctx: Context):
+    """must_touch pairs share a wall; never_touch pairs do not."""
+    prog = ctx.programme()
+    shapes = _shapes(ctx)
+    if not prog or shapes is None:
+        return [Finding("adjacency", "skipped", "needs programme.json")]
+    out = []
+
+    def shared(a, b):
+        if a not in shapes or b not in shapes:
+            return None
+        return shapes[a].boundary.intersection(shapes[b].boundary).length
+
+    apart = [f"{a}/{b}" for a, b in prog["adjacency"]["must_touch"] if (shared(a, b) or 0) < g.EPS]
+    touching = [f"{a}/{b}" for a, b in prog["adjacency"]["never_touch"] if (shared(a, b) or 0) >= g.EPS]
+    if apart:
+        out.append(Finding("adjacency", "fail", f"must touch but do not: {', '.join(apart)}"))
+    if touching:
+        out.append(Finding("adjacency", "fail", f"must not touch but do: {', '.join(touching)}"))
+    if not out:
+        out.append(Finding("adjacency", "pass", f"{len(prog['adjacency']['must_touch'])} must_touch and "
+                                                f"{len(prog['adjacency']['never_touch'])} never_touch pairs hold"))
+    return out
+
+
+@gate("interior")
+def required_blocks(ctx: Context):
+    """Every block the programme requires in a room is placed there."""
+    plan = ctx.others.get("plan")
+    prog = ctx.others.get("programme")
+    if not plan or not prog:
+        return [Finding("required_blocks", "skipped", "needs plan.json and programme.json")]
+    by_room = {r["programme_room"]: r["id"] for r in plan["rooms"] if r.get("programme_room")}
+    placed: dict[tuple[str, str], int] = {}
+    for it in ctx.doc["items"]:
+        placed[(it["room_id"], it["block"])] = placed.get((it["room_id"], it["block"]), 0) + 1
+    short = []
+    for r in prog["rooms"]:
+        rid = by_room.get(r["id"])
+        for blk, n in r["required_blocks"].items():
+            have = placed.get((rid, blk), 0)
+            if have < n:
+                short.append(f"{r['id']}: {blk} {have}/{n}")
+    if short:
+        return [Finding("required_blocks", "fail", "required items missing — " + "; ".join(short))]
+    total = sum(sum(r["required_blocks"].values()) for r in prog["rooms"])
+    return [Finding("required_blocks", "pass", f"all {total} required items placed")]

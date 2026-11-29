@@ -5,7 +5,7 @@
 
 pack_kind: type
 pack_id: residential
-pack_version: 0.2.0
+pack_version: 0.3.0
 extends: null
 abstract: true
 description: Shared needs of dwellings. Not used directly; extend it.
@@ -19,8 +19,8 @@ room_types:
   kitchen:        {label: Kitchen, enclosed: true, habitable: false}
   bedroom_master: {label: Master bedroom, enclosed: true, habitable: true}
   bedroom:        {label: Bedroom, enclosed: true, habitable: true}
-  bathroom:       {label: Bathroom, enclosed: true, habitable: false}
-  ensuite:        {label: En-suite bathroom, enclosed: true, habitable: false}
+  bathroom:       {label: Bathroom, enclosed: true, habitable: false, sanitary: true}
+  ensuite:        {label: En-suite bathroom, enclosed: true, habitable: false, sanitary: true}
   laundry:        {label: Laundry, enclosed: true, habitable: false}
   storage:        {label: Store, enclosed: true, habitable: false}
   home_office:    {label: Home office, enclosed: true, habitable: true}
@@ -52,6 +52,7 @@ adjacency:
   must_touch:  [[kitchen, dining], [dining, living], [bedroom_master, ensuite]]
   never_touch: [[kitchen, bathroom], [kitchen, ensuite]]
   prefer_near: [[kitchen, laundry]]
+  open_plan:   [[living, dining], [living, corridor]]
 
 zones:
   public:      [living, dining, terrace]

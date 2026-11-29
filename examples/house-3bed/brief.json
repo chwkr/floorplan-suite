@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "brief",
+  "units": {"length": "m", "area": "m2", "angle": "deg"},
+  "project": {
+    "name": "house-3bed",
+    "text": "Single-storey 3-bedroom family house: living/dining, kitchen plus Thai wet kitchen at the back, master bedroom with bathroom, 2 bedrooms, shared bathroom, laundry, carport for 2 cars, 15x20 m lot, road on the south."
+  },
+  "building_type": "house",
+  "packs": {"type": "house", "code": "th-mr55", "benchmark": "benchmark"},
+  "rooms": [
+    {"room_type": "living", "count": 1, "ids": ["R-living"], "names": ["Living"]},
+    {"room_type": "dining", "count": 1, "ids": ["R-dining"], "names": ["Dining"]},
+    {"room_type": "kitchen", "count": 1, "ids": ["R-kitchen"], "names": ["Kitchen"]},
+    {"room_type": "thai_kitchen", "count": 1, "ids": ["R-thai-kitchen"], "names": ["Thai wet kitchen"]},
+    {"room_type": "laundry", "count": 1, "ids": ["R-laundry"], "names": ["Laundry"]},
+    {"room_type": "bedroom_master", "count": 1, "ids": ["R-master"], "names": ["Master bedroom"]},
+    {"room_type": "ensuite", "count": 1, "ids": ["R-ensuite"], "names": ["En-suite"]},
+    {"room_type": "bedroom", "count": 2, "ids": ["R-bed2", "R-bed3"], "names": ["Bedroom 2", "Bedroom 3"]},
+    {"room_type": "bathroom", "count": 1, "ids": ["R-bathroom"], "names": ["Shared bathroom"]},
+    {"room_type": "carport", "count": 1, "ids": ["R-carport"], "names": ["Carport (2 cars)"]}
+  ],
+  "excluded": ["altar_room", "maid_room", "home_office"],
+  "capacity": {"occupants": null, "vehicles": 2},
+  "notes": [
+    {"text": "Living and dining are one open space (no wall between them).", "source": "brief: living/dining", "status": "to_confirm"},
+    {"text": "Thai wet kitchen sits behind the kitchen, opening to the service side.", "source": "brief", "status": "confirmed"},
+    {"text": "Laundry is an enclosed room with a service door to the side yard, not an open yard.", "source": "assumption", "status": "to_confirm"},
+    {"text": "Carport is roofed but open-sided; it is not counted as enclosed floor area.", "source": "assumption", "status": "to_confirm"}
+  ]
+}

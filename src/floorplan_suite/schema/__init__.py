@@ -14,6 +14,7 @@ BASE_URI = "https://floorplan-suite.org/schema/"
 
 #: stage JSON kinds -> schema file
 STAGE_SCHEMAS = {
+    "brief": "brief.schema.json",
     "site": "site.schema.json",
     "programme": "programme.schema.json",
     "zoning": "zoning.schema.json",

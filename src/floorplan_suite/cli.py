@@ -10,10 +10,6 @@ from . import SCHEMA_VERSION, __version__
 
 # subcommand -> (help, phase that implements it)
 STUBS = {
-    "programme": ("brief + type pack -> programme.json (stage 0)", "phase 2"),
-    "zoning": ("programme.json + site.json + code pack -> zoning.json (stage 1)", "phase 2"),
-    "plan": ("zoning.json or Z-<ROOM> DXF -> plan.json + plan.dxf (stage 2)", "phase 2"),
-    "interior": ("plan.json -> interior.json + interior.dxf (stage 3)", "phase 2"),
     "import": ("edited plan.dxf -> plan.json (ids matched via XDATA)", "phase 3"),
     "eval": ("run the eval set and print pass rates", "phase 3"),
     "pack": ("list / validate / show packs", "phase 5"),
@@ -60,10 +56,142 @@ def _migrate(ns) -> int:
 
 def _preview(ns) -> int:
     from .preview import render_file
+    status = 0
     for f in ns.files:
         out = Path(ns.out_dir) / (Path(f).stem + "." + ns.format) if ns.out_dir else Path(f).with_suffix("." + ns.format)
-        print(f"{Path(f).name} -> {render_file(f, out)}")
-    return 0
+        try:
+            print(f"{Path(f).name} -> {render_file(f, out)}")
+        except ValueError as e:
+            print(f"{Path(f).name}: {e}", file=sys.stderr)
+            status = 1
+    return status
+
+
+def _rel(target: Path, out_dir: Path) -> str:
+    import os
+    return os.path.relpath(Path(target).resolve(), Path(out_dir).resolve())
+
+
+def _gate_lines(doc: dict, out: Path) -> tuple[list[str], bool]:
+    from .gates import run
+    from .stagefiles import load_context
+    report = run(doc, context=load_context(doc, out.parent))
+    return report.lines(out.name), report.ok
+
+
+def _stage_errors(fn):
+    """Turn the stage modules' own errors into a one-line message and exit code 1."""
+    def wrap(ns):
+        from .packs import PackError
+        from .plan import PlanError
+        from .programme import BriefError
+        from .zoning import ZoningError
+        try:
+            return fn(ns)
+        except (BriefError, ZoningError, PlanError, PackError) as e:
+            print(f"fps {ns.command}: {e}", file=sys.stderr)
+            return 1
+    return wrap
+
+
+@_stage_errors
+def _programme(ns) -> int:
+    from .programme import build_programme
+    from .stagefiles import load_json, write_json
+    brief = load_json(ns.brief)
+    out = Path(ns.output or Path(ns.brief).with_name("programme.json"))
+    prog, notes = build_programme(brief)
+    write_json(prog, out)
+    added = [r["id"] for r in prog["rooms"] if r["requested_by"] != "brief"]
+    todo = sum(1 for a in prog["assumptions"] if a["status"] == "to_confirm")
+    print(f"{out}: {len(prog['rooms'])} rooms, net {prog['totals']['net_m2']:g} m² "
+          f"({prog['totals']['net_with_circulation_m2']:g} m² with {prog['circulation']['allowance_pct']:g} % circulation), "
+          f"{prog['capacity']['occupants']} occupants")
+    if added:
+        print(f"  added by the type pack: {', '.join(added)}")
+    for n in notes:
+        print(f"  note: {n}")
+    print(f"  checkpoint: draft — review rooms and {todo} assumption(s), then set checkpoint.status to approved")
+    lines, ok = _gate_lines(prog, out)
+    print("\n".join(lines[1:]))
+    return 0 if ok else 1
+
+
+@_stage_errors
+def _zoning(ns) -> int:
+    from .stagefiles import load_json, write_json
+    from .zoning import build_zoning
+    prog, site = load_json(ns.programme), load_json(ns.site)
+    out = Path(ns.output or Path(ns.programme).with_name("zoning.json"))
+    refs = {"programme": _rel(ns.programme, out.parent), "site": _rel(ns.site, out.parent)}
+    options = build_zoning(prog, site, archetype=ns.archetype, private_side=ns.private_side,
+                           variants=ns.variants, refs=refs)
+    status = 0
+    for n, (doc, notes) in enumerate(options, 1):
+        path = out if n == 1 else out.with_name(f"{out.stem}-option-{n}{out.suffix}")
+        write_json(doc, path)
+        pl = doc["placement"]
+        print(f"option {n}: {path.name} — private wing {pl['private_side']}, footprint "
+              f"{pl['footprint']['width']:g} x {pl['footprint']['depth']:g} m, score {pl['score']:g}")
+        for note in notes:
+            print(f"  note: {note}")
+        lines, ok = _gate_lines(doc, path)
+        shown = lines[1:] if n == 1 else [lines[0].split(": ", 1)[-1]]  # full report for option 1 only
+        print("\n".join("  " + l for l in shown))
+        status = status or (0 if ok else 1)
+    if len(options) > 1:
+        print(f"{out.name} is option 1 (lowest score). To use another, copy it over {out.name}.")
+    return status
+
+
+@_stage_errors
+def _plan(ns) -> int:
+    from . import dxf_io
+    from .plan import build_plan
+    from .stagefiles import load_context, load_json, write_json
+    zoning = load_json(ns.zoning)
+    ctx = load_context(zoning, Path(ns.zoning).parent)
+    if "programme" not in ctx or "site" not in ctx:
+        print("fps plan: zoning.json must refer to programme.json and site.json (refs)", file=sys.stderr)
+        return 1
+    out = Path(ns.output or Path(ns.zoning).with_name("plan.json"))
+    zref = Path(ns.zoning).parent
+    refs = {"zoning": _rel(ns.zoning, out.parent), "source_dxf": None,
+            "programme": _rel(zref / zoning["refs"]["programme"], out.parent),
+            "site": _rel(zref / zoning["refs"]["site"], out.parent)}
+    plan, notes = build_plan(zoning, ctx["programme"], ctx["site"], refs=refs)
+    write_json(plan, out)
+    dxf = dxf_io.write_plan(plan, out.with_suffix(".dxf"))
+    t = plan["totals"]
+    print(f"{out}: {len(plan['rooms'])} rooms, {len(plan['walls'])} walls, {len(plan['doors'])} doors, "
+          f"{len(plan['windows'])} windows; net {t['net_m2']:g} m², gross {t['gross_m2']:g} m² -> {dxf.name}")
+    for n in notes:
+        print(f"  note: {n}")
+    lines, ok = _gate_lines(plan, out)
+    print("\n".join(lines[1:]))
+    return 0 if ok else 1
+
+
+@_stage_errors
+def _interior(ns) -> int:
+    from . import dxf_io
+    from .interior import build_interior
+    from .stagefiles import load_context, load_json, write_json
+    plan = load_json(ns.plan)
+    ctx = load_context(plan, Path(ns.plan).parent)
+    if "programme" not in ctx:
+        print("fps interior: plan.json must refer to programme.json (refs)", file=sys.stderr)
+        return 1
+    out = Path(ns.output or Path(ns.plan).with_name("interior.json"))
+    interior, notes = build_interior(plan, ctx["programme"], refs={"plan": _rel(ns.plan, out.parent)})
+    write_json(interior, out)
+    dxf = dxf_io.write_interior(interior, plan, out.with_suffix(".dxf"))
+    print(f"{out}: {len(interior['items'])} items, {len(interior['warnings'])} warning(s) -> {dxf.name} (furnished plan)")
+    for w in interior["warnings"]:
+        print(f"  {w['code']}: {w['message']}")
+    lines, ok = _gate_lines(interior, out)
+    print("\n".join(lines[1:]))
+    return 0 if ok else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -74,6 +202,31 @@ def build_parser() -> argparse.ArgumentParser:
     for name, (help_, _phase) in STUBS.items():
         sp = sub.add_parser(name, help=help_)
         sp.add_argument("args", nargs="*", help="arguments (not implemented yet)")
+
+    sp = sub.add_parser("programme", help="brief.json + type pack -> programme.json (stage 0, checkpoint draft)")
+    sp.add_argument("brief")
+    sp.add_argument("-o", "--output", help="default: programme.json next to the brief")
+    sp.set_defaults(func=_programme)
+
+    sp = sub.add_parser("zoning", help="programme.json + site.json -> zoning.json (stage 1)")
+    sp.add_argument("programme")
+    sp.add_argument("site")
+    sp.add_argument("--archetype", default="linear", help="layout archetype (v0.1: linear)")
+    sp.add_argument("--private-side", default="auto", choices=["auto", "north", "east", "south", "west"],
+                    help="side of the private wing, across the road frontage (default: the vehicle-access side)")
+    sp.add_argument("--variants", type=int, default=1, help="write up to N options, best first")
+    sp.add_argument("-o", "--output", help="default: zoning.json next to the programme")
+    sp.set_defaults(func=_zoning)
+
+    sp = sub.add_parser("plan", help="zoning.json -> plan.json + plan.dxf (stage 2)")
+    sp.add_argument("zoning")
+    sp.add_argument("-o", "--output", help="default: plan.json next to the zoning")
+    sp.set_defaults(func=_plan)
+
+    sp = sub.add_parser("interior", help="plan.json -> interior.json + interior.dxf, the furnished plan (stage 3)")
+    sp.add_argument("plan")
+    sp.add_argument("-o", "--output", help="default: interior.json next to the plan")
+    sp.set_defaults(func=_interior)
 
     sp = sub.add_parser("check", help="run the gates on stage files and print a short report")
     sp.add_argument("files", nargs="+", help="stage JSON files (site, programme, zoning, plan, interior)")

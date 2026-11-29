@@ -2,16 +2,16 @@
 
 An open-source toolkit for architects and urban designers. It turns an architectural brief into a furnished 2D floor plan in four separate stages that you can re-run one at a time. You check, hand-edit or redraw each stage's output in CAD before the next stage runs.
 
-> **Status: foundation (v0.1 in progress).** Schemas, research packs, a worked example, DXF read/write, previews, gate checks and migration exist. The four stage commands are stubs until the next phase. See [DISCLAIMER.md](DISCLAIMER.md): this is a design aid, not a permit compliance check.
+> **Status: thin slice (v0.1 in progress).** The four stage commands run end to end for single-storey houses, with one zoning archetype (`linear`) on rectangular lots. Schemas, research packs, DXF read/write, previews, gate checks and migration exist. CAD import, evals and more building types come next. See [DISCLAIMER.md](DISCLAIMER.md): this is a design aid, not a permit compliance check.
 
 ## The four stages
 
 | Stage | Command | Reads | Writes |
 |---|---|---|---|
-| 0 Programme | `fps programme` | brief + building-type pack + code pack | `programme.json`: rooms, net areas, adjacency, routes, capacity, occupant load, sanitary and exit counts, **every assumption listed** |
-| 1 Zoning | `fps zoning` | `programme.json` + `site.json` + code pack | `zoning.json`: buildable envelope, structural grid, zone polygons, entries, main spine, guest / family / service routes |
-| 2 Plan | `fps plan` | `zoning.json`, **or your own DXF** of closed zone polylines on layers `Z-<ROOMNAME>` | `plan.json` + `plan.dxf`: walls, doors, windows, circulation |
-| 3 Interior | `fps interior` | `plan.json` | `interior.json` + `interior.dxf`: furniture and fixtures |
+| 0 Programme | `fps programme brief.json` | `brief.json` (the brief in structured form) + building-type pack + code pack | `programme.json`: rooms, net areas, adjacency, routes, capacity, occupant load, sanitary and exit counts, **every assumption listed** |
+| 1 Zoning | `fps zoning programme.json site.json [--private-side west] [--variants 3]` | `programme.json` + `site.json` + code pack | `zoning.json`: buildable envelope, structural grid, zone polygons, entries, main spine, guest / family / service routes |
+| 2 Plan | `fps plan zoning.json` | `zoning.json` (your own zoning DXF on `Z-<ROOMNAME>` layers comes with `fps import`) | `plan.json` + `plan.dxf`: walls, doors, windows, circulation |
+| 3 Interior | `fps interior plan.json` | `plan.json` | `interior.json` + `interior.dxf`: the **furnished plan** (walls, openings, furniture and fixtures) |
 
 Other commands:
 - `fps check <file.json> [--fix]`: runs the gates for a stage and prints a short plain-language report (works now).
@@ -24,6 +24,10 @@ Other commands:
 - `fps import`: reads an edited `plan.dxf` back into `plan.json`, so your CAD edits survive reruns.
 - `fps eval`: runs the regression set.
 - `fps pack`: lists and validates packs.
+
+Each stage command writes its file, prints a short summary and runs that stage's gates. The agent's part (in `skills/`) is judgement: reading the brief into `brief.json`, choosing the archetype and which side the private wing takes, and explaining the reports.
+
+**v0.1 limits.** Zoning has one archetype, `linear`: public rooms at the road front, a private wing behind on one side, service rooms behind the public rooms on the other side, and a corridor between them. It needs a rectangular, axis-aligned buildable envelope and at most one open room (a carport). Everything else is refused with a message, never guessed.
 
 **The programme is a checkpoint.** Zoning will not run until you set `checkpoint.status` to `approved` in `programme.json`. Wrong capacity or a missing room gets caught before any geometry is drawn.
 
@@ -72,9 +76,12 @@ A **code pack** (`packs/codes/`) says what a jurisdiction allows. `th-mr55` (Tha
 
 Lookups run child pack, then parent pack, then benchmark. Reports name every value that came from a parent or the benchmark. **Unverified values are warnings, never pass or fail.** In v0.1 almost every value is unverified: every code value, and every benchmark and block value except the 0.3 m planning module. A value becomes `benchmark` only when its citation is filled in, and a derived value is never stronger than its inputs. Review the packs (or run pack-research) before relying on them.
 
-## Worked example
+## Worked examples
 
-`examples/house-3bed/` holds one hand-written file per stage for a single-storey 3-bedroom family house on a 15 × 20 m lot with the road on the south. It has:
+`examples/house-3bed-pipeline/` is what the four commands produce from `examples/house-3bed/brief.json` and `site.json` (re-run with `.venv/bin/python tools/make_pipeline_example.py`). It includes `plan.dxf`, the furnished `interior.dxf` and three zoning options. Its programme was approved by the script, not reviewed. Two wardrobes do not fit in the bedrooms the zoning shrank to their minimum depth, and `fps check` reports that as a fail.
+
+
+`examples/house-3bed/` holds the brief plus one hand-written file per stage for a single-storey 3-bedroom family house on a 15 × 20 m lot with the road on the south. It has:
 - living/dining;
 - a kitchen with a Thai wet kitchen behind it;
 - a master bedroom with en-suite, two more bedrooms and a shared bathroom;
@@ -93,7 +100,14 @@ python -m venv .venv
 
 # try it on the worked example
 .venv/bin/fps check examples/house-3bed/*.json
-.venv/bin/fps preview examples/house-3bed/*.json -o out/previews
+.venv/bin/fps preview examples/house-3bed-pipeline/*.json -o out/previews
+
+# or run the pipeline yourself
+.venv/bin/fps programme examples/house-3bed/brief.json -o work/programme.json
+#   ...review work/programme.json, set checkpoint.status to "approved"...
+.venv/bin/fps zoning work/programme.json examples/house-3bed/site.json --variants 3
+.venv/bin/fps plan work/zoning.json
+.venv/bin/fps interior work/plan.json
 ```
 
 ## Layout
@@ -102,7 +116,7 @@ python -m venv .venv
 src/floorplan_suite/   core: CLI, schemas, packs, geometry, dxf_io, preview, gates, migrate (works with no AI at all)
 packs/                 types/, codes/, base/benchmark.yaml, blocks/
 examples/              one file per stage, per building type
-skills/                thin SKILL.md files for agents (later phase)
+skills/                thin SKILL.md files for agents: a router plus one per stage
 adapters/              AGENTS.md / MCP server (later phase)
 .claude-plugin/        Claude Code plugin manifest
 evals/                 regression briefs (later phase)

@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "kind": "plan",
   "units": {
     "length": "m",
@@ -18,7 +18,7 @@
       "thickness": 0.2,
       "provenance": {
         "key": "construction.wall.external.thickness",
-        "pack": "benchmark@0.1.0",
+        "pack": "benchmark@0.2.0",
         "status": "unverified",
         "fallback": true
       }
@@ -27,7 +27,7 @@
       "thickness": 0.15,
       "provenance": {
         "key": "construction.wall.internal.thickness",
-        "pack": "benchmark@0.1.0",
+        "pack": "benchmark@0.2.0",
         "status": "unverified",
         "fallback": true
       }
@@ -36,7 +36,7 @@
       "thickness": 0.1,
       "provenance": {
         "key": "construction.wall.partition.thickness",
-        "pack": "benchmark@0.1.0",
+        "pack": "benchmark@0.2.0",
         "status": "unverified",
         "fallback": true
       }

@@ -24,6 +24,7 @@
           "w": {"type": "number", "exclusiveMinimum": 0},
           "d": {"type": "number", "exclusiveMinimum": 0},
           "h": {"type": "number", "exclusiveMinimum": 0},
+          "fixture": {"enum": ["wc", "basin", "shower"], "description": "Sanitary fixture this block counts as."},
           "clearance": {
             "type": "object",
             "properties": {

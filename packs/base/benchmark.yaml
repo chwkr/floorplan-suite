@@ -11,7 +11,7 @@
 
 pack_kind: benchmark
 pack_id: benchmark
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: null
 description: Ergonomic and construction defaults shared by every building type.
 researched: 2026-11-28
@@ -57,6 +57,104 @@ rules:
     value: 0.1
     unit: m
     source: floorplan-suite v0.1 starter value (light partition / thin masonry); confirm per construction system
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- openings (stage 2)
+  construction.door.leaf_width.entry:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 1.0
+    unit: m
+    source: floorplan-suite v0.1 starter value (common main entrance leaf width); citation to add at review
+    url: null
+    status: unverified
+  construction.door.leaf_width.room:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.9
+    unit: m
+    source: floorplan-suite v0.1 starter value (common internal door leaf for habitable and service rooms); citation to add at review
+    url: null
+    status: unverified
+  construction.door.leaf_width.sanitary:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.8
+    unit: m
+    source: floorplan-suite v0.1 starter value (common bathroom door leaf); citation to add at review
+    url: null
+    status: unverified
+  construction.door.height:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 2.1
+    unit: m
+    source: floorplan-suite v0.1 starter value (common door height); citation to add at review
+    url: null
+    status: unverified
+  construction.door.jamb:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.15
+    unit: m
+    source: floorplan-suite v0.1 starter value (wall left between a door opening and a corner (jamb and frame)); citation to add at review
+    url: null
+    status: unverified
+  construction.window.width.habitable:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 1.5
+    unit: m
+    source: floorplan-suite v0.1 starter value (common window width for bedrooms and living rooms); citation to add at review
+    url: null
+    status: unverified
+  construction.window.width.service:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 1.2
+    unit: m
+    source: floorplan-suite v0.1 starter value (common window width for kitchens and laundries); citation to add at review
+    url: null
+    status: unverified
+  construction.window.width.sanitary:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.6
+    unit: m
+    source: floorplan-suite v0.1 starter value (common high window width for bathrooms); citation to add at review
+    url: null
+    status: unverified
+  construction.window.sill.habitable:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.9
+    unit: m
+    source: floorplan-suite v0.1 starter value (common sill height for habitable rooms); citation to add at review
+    url: null
+    status: unverified
+  construction.window.sill.service:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 1.1
+    unit: m
+    source: floorplan-suite v0.1 starter value (common sill height above a counter); citation to add at review
+    url: null
+    status: unverified
+  construction.window.sill.sanitary:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 1.6
+    unit: m
+    source: floorplan-suite v0.1 starter value (common high sill for bathroom privacy); citation to add at review
+    url: null
+    status: unverified
+  construction.window.head:
+    category: construction
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 2.1
+    unit: m
+    source: floorplan-suite v0.1 starter value (common window head height, aligned with door heads); citation to add at review
     url: null
     status: unverified
 
@@ -342,5 +440,23 @@ rules:
     value: 3.6
     unit: m
     source: "floorplan-suite v0.1 starter value"
+    url: null
+    status: unverified
+
+  # ---------------------------------------------------------------- layout
+  layout.circulation_allowance.dwelling:
+    category: layout
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: ["*"]}
+    value: 10
+    unit: percent
+    source: floorplan-suite v0.1 starter value (corridor and hall share added to the net room areas); citation to add at review
+    url: null
+    status: unverified
+  layout.placeholder_block.side:
+    category: layout
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.6
+    unit: m
+    source: floorplan-suite v0.1 starter value (square placeholder drawn for a block missing from every library)
     url: null
     status: unverified

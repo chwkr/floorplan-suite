@@ -81,3 +81,20 @@ def test_cli_dry_run_then_write(house, fake_steps, tmp_path, capsys):
     assert json.loads(f.read_text())["schema_version"] == "0.0.9"
     assert main(["migrate", "--write", str(f)]) == 0
     assert json.loads(f.read_text())["schema_version"] == SCHEMA_VERSION
+
+
+@pytest.mark.parametrize("stage", ["site", "programme", "zoning", "plan", "interior"])
+def test_real_0_1_0_files_migrate_to_valid_current(stage):
+    """Files written by fps 0.1.0 (commit 46c17f3) migrate to valid current-schema files."""
+    from conftest import FIXTURES, load_json
+    from floorplan_suite.schema import validate_stage
+    old = load_json(FIXTURES / "v0.1.0" / f"{stage}.json")
+    assert old["schema_version"] == "0.1.0"
+    new, steps = m.migrate(old)
+    assert [s.source for s in steps] == ["0.1.0"] and new["schema_version"] == SCHEMA_VERSION
+    assert validate_stage(new) == []
+    if stage == "programme":
+        assert new["adjacency"]["open_plan"] == []
+    if stage == "interior":
+        assert {it["library"] for it in new["items"]} == {"residential-blocks", None}
+        assert [b["id"] for b in new["block_libraries"]] == ["residential-blocks"]

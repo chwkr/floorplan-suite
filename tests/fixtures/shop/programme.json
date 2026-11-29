@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "kind": "programme",
   "units": {"length": "m", "area": "m2", "angle": "deg"},
   "project": {"name": "small-shop (test fixture)", "brief": "Test fixture: a 40 m2 corner shop with counter, store and staff WC."},
@@ -28,7 +28,7 @@
      "required_blocks": {}, "provenance": []}
   ],
   "circulation": {"allowance_pct": 5, "provenance": []},
-  "adjacency": {"must_touch": [["R-sales", "R-storage"]], "never_touch": [], "prefer_near": []},
+  "adjacency": {"must_touch": [["R-sales", "R-storage"]], "never_touch": [], "prefer_near": [], "open_plan": []},
   "routes": {
     "separate": [
       {"name": "customer", "entry": "main", "reaches": ["R-sales"]},

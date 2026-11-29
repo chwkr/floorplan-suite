@@ -52,10 +52,11 @@ def _leaf(pack, key):
     return node, pack.origin_of(*parts)
 
 
-@pytest.mark.parametrize("stage", STAGES)
-def test_example_provenance_matches_packs(stage):
+@pytest.mark.parametrize("folder, stage", [("house-3bed", s) for s in STAGES] +
+                         [("house-3bed-pipeline", s) for s in ("programme", "zoning", "plan", "interior")])
+def test_example_provenance_matches_packs(folder, stage):
     packs = _packs_by_id()
-    doc = load_json(EXAMPLES / "house-3bed" / f"{stage}.json")
+    doc = load_json(EXAMPLES / folder / f"{stage}.json")
     checked = 0
     for where, p in _provenance(doc):
         if "@" not in p["pack"]:

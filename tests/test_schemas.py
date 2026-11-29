@@ -12,7 +12,7 @@ from floorplan_suite.schema import PACK_SCHEMAS, STAGE_SCHEMAS, validate_pack, v
 from conftest import EXAMPLES, FIXTURES, PACKS, load_json
 
 SCHEMA_DIR = PACKS.parent / "src" / "floorplan_suite" / "schema"
-EXAMPLE_FILES = sorted(EXAMPLES.glob("*/*.json")) + sorted(FIXTURES.glob("*/*.json"))
+EXAMPLE_FILES = sorted(EXAMPLES.glob("*/*.json")) + sorted(p for p in FIXTURES.glob("*/*.json") if p.parent.name != "v0.1.0")
 PACK_FILES = sorted(p for sub in KIND_DIRS.values() for p in (PACKS / sub).glob("*.yaml"))
 
 

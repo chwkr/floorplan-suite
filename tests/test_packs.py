@@ -36,18 +36,18 @@ def test_type_child_overrides_one_value_and_inherits_the_rest(fixture_dirs):
     assert wide.data["grid"]["span_max"]["value"] == 7.2
     assert wide.origin_of("grid", "span_max") == "house-wide-span@0.0.1"
     assert wide.data["grid"]["span_min"] == house.data["grid"]["span_min"]
-    assert wide.origin_of("grid", "span_min") == "residential@0.2.0"
+    assert wide.origin_of("grid", "span_min") == "residential@0.3.0"
     for section in ("programme", "areas", "adjacency", "zones", "routes", "furnishing", "room_types", "blocks"):
         assert wide.data[section] == house.data[section], section
 
 
 def test_house_inherits_residential():
     house = load_pack("type", "house", [PACKS])
-    assert house.chain == ["house@0.2.0", "residential@0.2.0"]
+    assert house.chain == ["house@0.2.0", "residential@0.3.0"]
     assert house.data["abstract"] is False
     # inherited untouched
     assert house.data["areas"]["bedroom"]["value"] == 12.0
-    assert house.origin_of("areas", "bedroom") == "residential@0.2.0"
+    assert house.origin_of("areas", "bedroom") == "residential@0.3.0"
     assert house.data["routes"]["separate"] == ["guest", "family", "service"]
     # added by the child
     assert house.origin_of("areas", "carport") == "house@0.2.0"
@@ -89,8 +89,8 @@ def test_lookup_reports_fallbacks(fixture_dirs):
     parent = r.lookup("planning.setback.wall_with_openings.low_rise", "house")
     assert parent.pack == "th-mr55@0.1.0" and parent.fallback
     bench = r.lookup("ergonomics.corridor.min_clear_width.dwelling", "house", "corridor")
-    assert bench.pack == "benchmark@0.1.0" and bench.fallback
-    assert bench.provenance() == {"key": bench.key, "pack": "benchmark@0.1.0", "status": "unverified", "fallback": True}
+    assert bench.pack == "benchmark@0.2.0" and bench.fallback
+    assert bench.provenance() == {"key": bench.key, "pack": "benchmark@0.2.0", "status": "unverified", "fallback": True}
 
 
 def test_unverified_values_are_flagged():

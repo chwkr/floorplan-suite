@@ -4,6 +4,7 @@ import sys
 
 import pytest
 
+from floorplan_suite import SCHEMA_VERSION
 from floorplan_suite.cli import STUBS, main
 
 from conftest import EXAMPLES
@@ -13,7 +14,7 @@ def test_version(capsys):
     with pytest.raises(SystemExit) as e:
         main(["--version"])
     assert e.value.code == 0
-    assert "schema 0.1.0" in capsys.readouterr().out
+    assert f"schema {SCHEMA_VERSION}" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("cmd", sorted(STUBS))

@@ -1,0 +1,656 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "zoning",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "refs": {
+    "programme": "programme.json",
+    "site": "../house-3bed/site.json"
+  },
+  "building_type": "house",
+  "north_deg": 0,
+  "module": {
+    "value": 0.3,
+    "provenance": {
+      "key": "construction.module",
+      "pack": "benchmark@0.2.0",
+      "status": "benchmark",
+      "fallback": true
+    }
+  },
+  "setbacks_applied": [
+    {
+      "edge": "S",
+      "distance": 3.0
+    },
+    {
+      "edge": "E",
+      "distance": 2.2
+    },
+    {
+      "edge": "N",
+      "distance": 2.0
+    },
+    {
+      "edge": "W",
+      "distance": 2.0
+    }
+  ],
+  "envelope": {
+    "polygon": [
+      [
+        2.0,
+        3.0
+      ],
+      [
+        12.8,
+        3.0
+      ],
+      [
+        12.8,
+        18.0
+      ],
+      [
+        2.0,
+        18.0
+      ]
+    ],
+    "area_m2": 162.0,
+    "provenance": [
+      {
+        "key": "site.setback.front",
+        "pack": "user",
+        "status": "assumption"
+      },
+      {
+        "key": "planning.setback.wall_with_openings.low_rise",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      },
+      {
+        "key": "planning.open_space.min_ratio.residential",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    ],
+    "max_coverage_m2": 210.0
+  },
+  "grid": {
+    "origin": [
+      2.0,
+      3.0
+    ],
+    "angle_deg": 0,
+    "x_spans": [
+      5.7,
+      5.1
+    ],
+    "y_spans": [
+      5.4,
+      6.0,
+      3.6
+    ],
+    "x_labels": [
+      "A",
+      "B",
+      "C"
+    ],
+    "y_labels": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "provenance": [
+      {
+        "key": "grid.span_min",
+        "pack": "residential@0.3.0",
+        "status": "unverified",
+        "fallback": true
+      },
+      {
+        "key": "grid.span_max",
+        "pack": "house@0.2.0",
+        "status": "unverified",
+        "fallback": false
+      },
+      {
+        "key": "grid.span_preferred",
+        "pack": "residential@0.3.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "archetype": "linear",
+  "placement": {
+    "front": "south",
+    "private_side": "west",
+    "service_side": "east",
+    "option": 2,
+    "options": 3,
+    "score": 2.667,
+    "footprint": {
+      "width": 10.8,
+      "depth": 15.0
+    },
+    "wings": {
+      "private": 5.7,
+      "corridor": 1.2,
+      "public_service": 3.9
+    }
+  },
+  "zones": [
+    {
+      "id": "Z-carport",
+      "kind": "room",
+      "zone_class": "service",
+      "room_ids": [
+        "R-carport"
+      ],
+      "polygon": [
+        [
+          7.7,
+          3.0
+        ],
+        [
+          7.7,
+          8.4
+        ],
+        [
+          2.0,
+          8.4
+        ],
+        [
+          2.0,
+          3.0
+        ]
+      ],
+      "area_m2": 30.78,
+      "enclosed": false
+    },
+    {
+      "id": "Z-bed2",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-bed2"
+      ],
+      "polygon": [
+        [
+          7.7,
+          8.4
+        ],
+        [
+          7.7,
+          11.4
+        ],
+        [
+          2.0,
+          11.4
+        ],
+        [
+          2.0,
+          8.4
+        ]
+      ],
+      "area_m2": 17.1,
+      "enclosed": true
+    },
+    {
+      "id": "Z-bathroom",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-bathroom"
+      ],
+      "polygon": [
+        [
+          7.7,
+          12.6
+        ],
+        [
+          7.7,
+          14.7
+        ],
+        [
+          5.3,
+          14.7
+        ],
+        [
+          5.3,
+          12.6
+        ]
+      ],
+      "area_m2": 5.04,
+      "enclosed": true
+    },
+    {
+      "id": "Z-bed3",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-bed3"
+      ],
+      "polygon": [
+        [
+          7.7,
+          11.4
+        ],
+        [
+          7.7,
+          12.6
+        ],
+        [
+          5.3,
+          12.6
+        ],
+        [
+          5.3,
+          14.7
+        ],
+        [
+          2.0,
+          14.7
+        ],
+        [
+          2.0,
+          11.4
+        ]
+      ],
+      "area_m2": 13.77,
+      "enclosed": true
+    },
+    {
+      "id": "Z-ensuite",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-ensuite"
+      ],
+      "polygon": [
+        [
+          7.7,
+          15.9
+        ],
+        [
+          7.7,
+          18.0
+        ],
+        [
+          5.3,
+          18.0
+        ],
+        [
+          5.3,
+          15.9
+        ]
+      ],
+      "area_m2": 5.04,
+      "enclosed": true
+    },
+    {
+      "id": "Z-master",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-master"
+      ],
+      "polygon": [
+        [
+          7.7,
+          14.7
+        ],
+        [
+          7.7,
+          15.9
+        ],
+        [
+          5.3,
+          15.9
+        ],
+        [
+          5.3,
+          18.0
+        ],
+        [
+          2.0,
+          18.0
+        ],
+        [
+          2.0,
+          14.7
+        ]
+      ],
+      "area_m2": 13.77,
+      "enclosed": true
+    },
+    {
+      "id": "Z-living",
+      "kind": "room",
+      "zone_class": "public",
+      "room_ids": [
+        "R-living"
+      ],
+      "polygon": [
+        [
+          12.8,
+          3.0
+        ],
+        [
+          12.8,
+          8.4
+        ],
+        [
+          7.7,
+          8.4
+        ],
+        [
+          7.7,
+          3.0
+        ]
+      ],
+      "area_m2": 27.54,
+      "enclosed": true
+    },
+    {
+      "id": "Z-dining",
+      "kind": "room",
+      "zone_class": "public",
+      "room_ids": [
+        "R-dining"
+      ],
+      "polygon": [
+        [
+          12.8,
+          8.4
+        ],
+        [
+          12.8,
+          11.4
+        ],
+        [
+          8.9,
+          11.4
+        ],
+        [
+          8.9,
+          8.4
+        ]
+      ],
+      "area_m2": 11.7,
+      "enclosed": true
+    },
+    {
+      "id": "Z-kitchen",
+      "kind": "room",
+      "zone_class": "service",
+      "room_ids": [
+        "R-kitchen"
+      ],
+      "polygon": [
+        [
+          12.8,
+          11.4
+        ],
+        [
+          12.8,
+          14.4
+        ],
+        [
+          8.9,
+          14.4
+        ],
+        [
+          8.9,
+          11.4
+        ]
+      ],
+      "area_m2": 11.7,
+      "enclosed": true
+    },
+    {
+      "id": "Z-thai-kitchen",
+      "kind": "room",
+      "zone_class": "service",
+      "room_ids": [
+        "R-thai-kitchen"
+      ],
+      "polygon": [
+        [
+          12.8,
+          16.2
+        ],
+        [
+          7.7,
+          16.2
+        ],
+        [
+          7.7,
+          15.9
+        ],
+        [
+          8.9,
+          15.9
+        ],
+        [
+          8.9,
+          14.4
+        ],
+        [
+          12.8,
+          14.4
+        ]
+      ],
+      "area_m2": 7.38,
+      "enclosed": true
+    },
+    {
+      "id": "Z-laundry",
+      "kind": "room",
+      "zone_class": "service",
+      "room_ids": [
+        "R-laundry"
+      ],
+      "polygon": [
+        [
+          7.7,
+          16.2
+        ],
+        [
+          12.8,
+          16.2
+        ],
+        [
+          12.8,
+          18.0
+        ],
+        [
+          7.7,
+          18.0
+        ]
+      ],
+      "area_m2": 9.18,
+      "enclosed": true
+    },
+    {
+      "id": "Z-corridor",
+      "kind": "circulation",
+      "zone_class": "circulation",
+      "room_ids": [],
+      "polygon": [
+        [
+          8.9,
+          8.4
+        ],
+        [
+          8.9,
+          15.9
+        ],
+        [
+          7.7,
+          15.9
+        ],
+        [
+          7.7,
+          8.4
+        ]
+      ],
+      "area_m2": 9.0,
+      "enclosed": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "E-main",
+      "kind": "main",
+      "zone_id": "Z-living",
+      "point": [
+        10.25,
+        3.0
+      ]
+    },
+    {
+      "id": "E-vehicle",
+      "kind": "vehicle",
+      "zone_id": "Z-carport",
+      "point": [
+        4.85,
+        3.0
+      ]
+    },
+    {
+      "id": "E-service",
+      "kind": "service",
+      "zone_id": "Z-laundry",
+      "point": [
+        12.8,
+        17.1
+      ]
+    }
+  ],
+  "spine": {
+    "polyline": [
+      [
+        10.25,
+        3.0
+      ],
+      [
+        10.25,
+        5.7
+      ],
+      [
+        8.3,
+        5.7
+      ],
+      [
+        8.3,
+        15.9
+      ]
+    ],
+    "width": 1.05,
+    "zones": [
+      "Z-living",
+      "Z-corridor"
+    ]
+  },
+  "routes": [
+    {
+      "name": "guest",
+      "from": "AP-pedestrian",
+      "to": "E-main",
+      "polyline": [
+        [
+          10.1,
+          0
+        ],
+        [
+          10.25,
+          3.0
+        ]
+      ],
+      "zones": [
+        "Z-living",
+        "Z-dining"
+      ]
+    },
+    {
+      "name": "family",
+      "from": "AP-vehicle",
+      "to": "E-vehicle",
+      "polyline": [
+        [
+          4.7,
+          0
+        ],
+        [
+          4.85,
+          3.0
+        ]
+      ],
+      "zones": [
+        "Z-living",
+        "Z-dining",
+        "Z-kitchen",
+        "Z-thai-kitchen",
+        "Z-laundry",
+        "Z-master",
+        "Z-ensuite",
+        "Z-bed2",
+        "Z-bed3",
+        "Z-bathroom",
+        "Z-carport"
+      ]
+    },
+    {
+      "name": "service",
+      "from": "AP-service",
+      "to": "E-service",
+      "polyline": [
+        [
+          13.9,
+          0
+        ],
+        [
+          13.9,
+          17.1
+        ],
+        [
+          12.8,
+          17.1
+        ]
+      ],
+      "zones": [
+        "Z-kitchen",
+        "Z-thai-kitchen",
+        "Z-laundry"
+      ]
+    }
+  ],
+  "leftover": [],
+  "assumptions": [
+    {
+      "id": "A-01",
+      "text": "Linear archetype: public front (south, road side), private wing west, service rooms east behind the public rooms.",
+      "source": "agent choice (fps zoning --archetype)",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-02",
+      "text": "Footprint 10.8 x 15 m on the 0.3 m module; rooms sized as net target + 0.175 m wall allowance per side pair.",
+      "source": "fps zoning",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-03",
+      "text": "Option 2 of 3 (private wing 5.7 m, corridor 1.2 m, public/service wing 3.9 m).",
+      "source": "fps zoning --variants",
+      "status": "to_confirm"
+    }
+  ]
+}

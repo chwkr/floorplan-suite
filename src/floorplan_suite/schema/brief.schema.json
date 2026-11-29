@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://floorplan-suite.org/schema/brief.schema.json",
+  "title": "brief.json (input to stage 0)",
+  "description": "The brief in structured form: building type, packs, the rooms asked for, capacity and what was ruled out. The agent writes it from the client's words; fps programme turns it into programme.json using the packs. Areas are never given here unless the client stated them.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "kind": {
+      "const": "brief"
+    },
+    "units": {
+      "$ref": "common.schema.json#/$defs/units"
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/pack_id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The brief as the client wrote it (or a faithful summary)."
+        }
+      },
+      "required": [
+        "name",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "building_type": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "packs": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "common.schema.json#/$defs/pack_id"
+        },
+        "code": {
+          "$ref": "common.schema.json#/$defs/pack_id"
+        },
+        "benchmark": {
+          "$ref": "common.schema.json#/$defs/pack_id"
+        }
+      },
+      "required": [
+        "type",
+        "code",
+        "benchmark"
+      ],
+      "additionalProperties": false
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "room_type": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/room_id"
+            },
+            "description": "Optional room ids, one per count."
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional room names, one per count."
+          },
+          "area_m2": {
+            "$ref": "common.schema.json#/$defs/area_m2",
+            "description": "Only when the client stated an area; overrides the pack target (still clamped to the pack range and reported)."
+          }
+        },
+        "required": [
+          "room_type",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/slug"
+      },
+      "description": "Optional room types the client does not want (recorded as assumptions)."
+    },
+    "capacity": {
+      "type": "object",
+      "properties": {
+        "occupants": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "null = from the type pack's bedroom capacity."
+        },
+        "vehicles": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "occupants",
+        "vehicles"
+      ],
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "array",
+      "description": "Assumptions the agent made reading the brief; copied into programme.json assumptions.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "to_confirm",
+              "confirmed"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "source",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "units",
+    "project",
+    "building_type",
+    "packs",
+    "rooms",
+    "capacity",
+    "notes"
+  ],
+  "additionalProperties": false
+}
