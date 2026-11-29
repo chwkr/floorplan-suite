@@ -68,7 +68,7 @@ A **code pack** (`packs/codes/`) says what a jurisdiction allows. `th-mr55` (Tha
 - `applies_to: {building_types, room_types}`, so a house rule can never fire on a shop;
 - a source, a url and a status (`code | secondary | unverified`).
 
-`packs/base/benchmark.yaml` holds ergonomics, furniture clearances, wall thicknesses and **furniture-driven minimum room dimensions**, so stage 2 can tell whether a room is too small for its furniture. `packs/blocks/` holds furniture and fixture blocks with clearance zones. A missing block becomes a dimensioned placeholder plus a warning.
+`packs/base/benchmark.yaml` holds ergonomics, furniture clearances, wall thicknesses and **furniture-driven minimum room dimensions**, so stage 2 can tell whether a room is too small for its furniture. `packs/blocks/` holds furniture and fixture blocks with clearance zones (`residential-blocks`, `retail`). A missing block becomes a dimensioned placeholder plus a warning.
 
 Lookups run child pack, then parent pack, then benchmark. Reports name every value that came from a parent or the benchmark. **Unverified values are warnings, never pass or fail.** In v0.1 almost every value is unverified: every code value, and every benchmark and block value except the 0.3 m planning module. A value becomes `benchmark` only when its citation is filled in, and a derived value is never stronger than its inputs. Review the packs (or run pack-research) before relying on them.
 

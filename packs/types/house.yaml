@@ -3,7 +3,7 @@
 
 pack_kind: type
 pack_id: house
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: residential
 abstract: false
 description: Detached single-storey family house on its own lot, with carport.
@@ -22,7 +22,7 @@ programme:
   optional: [bedroom, ensuite, thai_kitchen, storage, home_office, altar_room, maid_room, terrace]
 
 areas:
-  carport:      {basis: per_vehicle, value: 14.0, unit: m2_per_vehicle, min_m2: 12.5, max_m2: 40.0, source: "floorplan-suite v0.1 starter value (bay 2.5 x 5.0 plus margin)", status: unverified}
+  carport:      {basis: per_vehicle, value: 14.0, unit: m2_per_vehicle, min_m2: 12.5, min_m2_per_vehicle: 12.5, max_m2: 40.0, source: "floorplan-suite v0.1 starter value (bay 2.5 x 5.0 plus margin)", status: unverified}
   thai_kitchen: {basis: per_room, value: 6.0, unit: m2, min_m2: 4.0, max_m2: 10.0, source: "floorplan-suite v0.1 starter value", status: unverified}
   altar_room:   {basis: per_room, value: 6.0, unit: m2, min_m2: 4.0, max_m2: 10.0, source: "floorplan-suite v0.1 starter value", status: unverified}
   maid_room:    {basis: per_room, value: 7.0, unit: m2, min_m2: 6.0, max_m2: 10.0, source: "floorplan-suite v0.1 starter value", status: unverified}

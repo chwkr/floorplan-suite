@@ -36,21 +36,21 @@ def test_type_child_overrides_one_value_and_inherits_the_rest(fixture_dirs):
     assert wide.data["grid"]["span_max"]["value"] == 7.2
     assert wide.origin_of("grid", "span_max") == "house-wide-span@0.0.1"
     assert wide.data["grid"]["span_min"] == house.data["grid"]["span_min"]
-    assert wide.origin_of("grid", "span_min") == "residential@0.1.0"
+    assert wide.origin_of("grid", "span_min") == "residential@0.2.0"
     for section in ("programme", "areas", "adjacency", "zones", "routes", "furnishing", "room_types", "blocks"):
         assert wide.data[section] == house.data[section], section
 
 
 def test_house_inherits_residential():
     house = load_pack("type", "house", [PACKS])
-    assert house.chain == ["house@0.1.0", "residential@0.1.0"]
+    assert house.chain == ["house@0.2.0", "residential@0.2.0"]
     assert house.data["abstract"] is False
     # inherited untouched
     assert house.data["areas"]["bedroom"]["value"] == 12.0
-    assert house.origin_of("areas", "bedroom") == "residential@0.1.0"
+    assert house.origin_of("areas", "bedroom") == "residential@0.2.0"
     assert house.data["routes"]["separate"] == ["guest", "family", "service"]
     # added by the child
-    assert house.origin_of("areas", "carport") == "house@0.1.0"
+    assert house.origin_of("areas", "carport") == "house@0.2.0"
     assert "carport" in house.data["room_types"] and "living" in house.data["room_types"]
     # lists replace whole
     assert ["kitchen", "thai_kitchen"] in house.data["adjacency"]["must_touch"]
@@ -141,7 +141,7 @@ def test_furnishing_blocks_exist_in_libraries():
 
 def test_benchmark_derived_from_references_exist():
     bench = load_pack("benchmark", "benchmark", [PACKS]).data["rules"]
-    blocks = load_blocks(["residential", "retail"], [PACKS])
+    blocks = load_blocks(["residential-blocks", "retail"], [PACKS])
     for key, rule in bench.items():
         for ref in rule.get("derived_from", []):
             if ref.startswith("blocks."):
@@ -155,7 +155,7 @@ def test_list_packs():
     assert {"house", "residential"} <= set(found["type"])
     assert {"th-mr55", "ibc-2021"} <= set(found["code"])
     assert found["benchmark"] == ["benchmark"]
-    assert {"residential", "retail"} <= set(found["blocks"])
+    assert {"residential-blocks", "retail"} <= set(found["blocks"])
 
 
 def test_fixture_dir_is_not_a_real_pack_location():
@@ -180,3 +180,15 @@ def test_no_shipped_pack_claims_benchmark_without_citation():
     for kind, ids in list_packs([PACKS]).items():
         for pid in ids:
             assert uncited_benchmarks(load_pack(kind, pid, [PACKS]).data) == [], f"{kind}:{pid}"
+
+
+def test_per_vehicle_area_rule_needs_per_vehicle_minimum():
+    from floorplan_suite.schema import validate_pack
+    house = load_pack("type", "house", [PACKS])
+    carport = house.data["areas"]["carport"]
+    assert carport["basis"] == "per_vehicle" and carport["min_m2_per_vehicle"] > 0
+    data = {**house.data, "areas": {**house.data["areas"], "carport": {k: v for k, v in carport.items()
+                                                                        if k != "min_m2_per_vehicle"}}}
+    assert validate_pack(data, resolved=True)
+    living = {**house.data["areas"]["living"], "min_m2_per_vehicle": 1.0}
+    assert validate_pack({**house.data, "areas": {**house.data["areas"], "living": living}}, resolved=True)

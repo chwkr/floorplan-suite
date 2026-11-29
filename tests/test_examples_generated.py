@@ -31,7 +31,7 @@ def _provenance(node, where=""):
 
 
 def _packs_by_id():
-    """id -> packs with that id (ids are unique per kind, e.g. `residential` is a type pack and a block library)."""
+    """id -> packs with that id (ids are unique per kind; the same id may in principle name packs of two kinds)."""
     out = {}
     for kind, ids in list_packs([PACKS]).items():
         for pid in ids:

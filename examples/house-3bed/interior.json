@@ -11,8 +11,8 @@
   },
   "block_libraries": [
     {
-      "id": "residential",
-      "version": "0.1.0"
+      "id": "residential-blocks",
+      "version": "0.2.0"
     }
   ],
   "items": [
@@ -20,7 +20,7 @@
       "id": "F-001",
       "room_id": "R-carport",
       "block": "car_sedan",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         3.35,
         5.65
@@ -34,7 +34,7 @@
       "id": "F-002",
       "room_id": "R-carport",
       "block": "car_sedan",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         5.95,
         5.65
@@ -48,7 +48,7 @@
       "id": "F-003",
       "room_id": "R-living",
       "block": "sofa_3",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         12.25,
         5.7
@@ -62,7 +62,7 @@
       "id": "F-004",
       "room_id": "R-living",
       "block": "coffee_table_1200",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         11.2,
         5.7
@@ -76,7 +76,7 @@
       "id": "F-005",
       "room_id": "R-living",
       "block": "tv_unit_1800",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         7.725,
         5.4
@@ -90,7 +90,7 @@
       "id": "F-006",
       "room_id": "R-dining",
       "block": "dining_table_1800",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         10.7,
         9.9
@@ -104,7 +104,7 @@
       "id": "F-007",
       "room_id": "R-dining",
       "block": "dining_chair",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         10.1,
         10.6
@@ -118,7 +118,7 @@
       "id": "F-008",
       "room_id": "R-dining",
       "block": "dining_chair",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         10.7,
         10.6
@@ -132,7 +132,7 @@
       "id": "F-009",
       "room_id": "R-dining",
       "block": "dining_chair",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         11.3,
         10.6
@@ -146,7 +146,7 @@
       "id": "F-010",
       "room_id": "R-dining",
       "block": "dining_chair",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         10.1,
         9.2
@@ -160,7 +160,7 @@
       "id": "F-011",
       "room_id": "R-dining",
       "block": "dining_chair",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         10.7,
         9.2
@@ -174,7 +174,7 @@
       "id": "F-012",
       "room_id": "R-dining",
       "block": "dining_chair",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         11.3,
         9.2
@@ -188,7 +188,7 @@
       "id": "F-013",
       "room_id": "R-kitchen",
       "block": "kitchen_counter_2400",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         12.4,
         12.9
@@ -202,7 +202,7 @@
       "id": "F-014",
       "room_id": "R-kitchen",
       "block": "fridge",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         9.1,
         13.95
@@ -216,7 +216,7 @@
       "id": "F-015",
       "room_id": "R-thai-kitchen",
       "block": "thai_counter_1800",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         11.6,
         15.825
@@ -230,7 +230,7 @@
       "id": "F-016",
       "room_id": "R-laundry",
       "block": "washing_machine",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         9.65,
         17.6
@@ -244,7 +244,7 @@
       "id": "F-017",
       "room_id": "R-laundry",
       "block": "laundry_tub",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         10.4,
         17.65
@@ -258,7 +258,7 @@
       "id": "F-018",
       "room_id": "R-laundry",
       "block": "drying_rack_1500",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         11.6,
         17.6
@@ -272,7 +272,7 @@
       "id": "F-019",
       "room_id": "R-bed3",
       "block": "bed_double_1500",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         3.1,
         9.45
@@ -286,7 +286,7 @@
       "id": "F-020",
       "room_id": "R-bed3",
       "block": "wardrobe_1800",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         3.6,
         11.025
@@ -300,7 +300,7 @@
       "id": "F-021",
       "room_id": "R-bed3",
       "block": "desk_1200",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         5.6,
         8.8
@@ -314,7 +314,7 @@
       "id": "F-022",
       "room_id": "R-bathroom",
       "block": "shower_900",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         6.1,
         12.1
@@ -328,7 +328,7 @@
       "id": "F-023",
       "room_id": "R-bathroom",
       "block": "wc",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         6.0,
         11.25
@@ -342,7 +342,7 @@
       "id": "F-024",
       "room_id": "R-bathroom",
       "block": "basin",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         5.875,
         10.6
@@ -356,7 +356,7 @@
       "id": "F-025",
       "room_id": "R-bed2",
       "block": "bed_double_1500",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         3.1,
         13.35
@@ -370,7 +370,7 @@
       "id": "F-026",
       "room_id": "R-bed2",
       "block": "wardrobe_1800",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         3.6,
         11.775
@@ -384,7 +384,7 @@
       "id": "F-027",
       "room_id": "R-bed2",
       "block": "desk_1200",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         6.5,
         14.025
@@ -398,7 +398,7 @@
       "id": "F-028",
       "room_id": "R-master",
       "block": "bed_king_1800",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         4.4,
         16.9
@@ -412,7 +412,7 @@
       "id": "F-029",
       "room_id": "R-master",
       "block": "nightstand",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         3.2,
         17.7
@@ -426,7 +426,7 @@
       "id": "F-030",
       "room_id": "R-master",
       "block": "nightstand",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         5.6,
         17.7
@@ -440,7 +440,7 @@
       "id": "F-031",
       "room_id": "R-master",
       "block": "wardrobe_1800",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         2.4,
         15.6
@@ -454,7 +454,7 @@
       "id": "F-032",
       "room_id": "R-ensuite",
       "block": "shower_900",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         8.7,
         17.45
@@ -468,7 +468,7 @@
       "id": "F-033",
       "room_id": "R-ensuite",
       "block": "wc",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         8.8,
         16.5
@@ -482,7 +482,7 @@
       "id": "F-034",
       "room_id": "R-ensuite",
       "block": "basin",
-      "library": "residential",
+      "library": "residential-blocks",
       "insert": [
         8.6,
         15.9

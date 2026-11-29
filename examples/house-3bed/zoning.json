@@ -104,19 +104,19 @@
     "provenance": [
       {
         "key": "grid.span_min",
-        "pack": "residential@0.1.0",
+        "pack": "residential@0.2.0",
         "status": "unverified",
         "fallback": true
       },
       {
         "key": "grid.span_max",
-        "pack": "house@0.1.0",
+        "pack": "house@0.2.0",
         "status": "unverified",
         "fallback": false
       },
       {
         "key": "grid.span_preferred",
-        "pack": "residential@0.1.0",
+        "pack": "residential@0.2.0",
         "status": "unverified",
         "fallback": true
       }

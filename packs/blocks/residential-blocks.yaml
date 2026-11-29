@@ -1,10 +1,10 @@
-# Residential furniture and fixture blocks. Lengths in metres.
+# Residential furniture and fixture blocks (block library; the type pack of the same family is `residential`). Lengths in metres.
 # Local frame: w along X, d along Y; back at -Y, front (use side) at +Y.
 # clearance = free zone needed on each side for use (front is the use side).
 
 pack_kind: blocks
-pack_id: residential
-pack_version: 0.1.0
+pack_id: residential-blocks
+pack_version: 0.2.0
 extends: null
 description: Furniture and fixtures for dwellings.
 researched: 2026-11-28

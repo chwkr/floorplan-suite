@@ -155,7 +155,7 @@
       "items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}, "minItems": 2, "maxItems": 2}
     },
     "area_rule": {
-      "description": "Net area of one room. Target = value (per_room), value x occupants (per_occupant), value x vehicles (per_vehicle) or value x the target of `of` (ratio), clamped to [min_m2, max_m2]. min_m2 and max_m2 bound the whole room.",
+      "description": "Net area of one room. Target = value (per_room), value x occupants (per_occupant), value x vehicles (per_vehicle) or value x the target of `of` (ratio), clamped to [min, max_m2]. min = min_m2, or for per_vehicle the larger of min_m2 and min_m2_per_vehicle x vehicles. min_m2 and max_m2 bound the whole room; a programme whose scaled minimum exceeds max_m2 is an error.",
       "type": "object",
       "properties": {
         "basis": {"enum": ["per_room", "per_occupant", "per_vehicle", "ratio"]},
@@ -164,12 +164,18 @@
         "of": {"type": "string", "description": "For basis=ratio: the room type whose area this is a ratio of."},
         "min_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
         "max_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "min_m2_per_vehicle": {"$ref": "common.schema.json#/$defs/area_m2", "description": "basis per_vehicle only: minimum per vehicle, multiplied by the vehicle count."},
         "source": {"type": "string", "minLength": 1},
         "url": {"type": ["string", "null"]},
         "status": {"$ref": "common.schema.json#/$defs/status_bench"},
         "note": {"type": "string"}
       },
       "required": ["basis", "value", "unit", "min_m2", "max_m2", "source", "status"],
+      "allOf": [
+        {"if": {"properties": {"basis": {"const": "per_vehicle"}}},
+         "then": {"required": ["min_m2_per_vehicle"]},
+         "else": {"not": {"required": ["min_m2_per_vehicle"]}}}
+      ],
       "additionalProperties": false
     }
   }

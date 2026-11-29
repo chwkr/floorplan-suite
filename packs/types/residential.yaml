@@ -5,7 +5,7 @@
 
 pack_kind: type
 pack_id: residential
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: null
 abstract: true
 description: Shared needs of dwellings. Not used directly; extend it.
@@ -81,7 +81,7 @@ archetypes:
 
 precedents: []   # filled by pack-research with real, cited projects only
 
-blocks: [residential]
+blocks: [residential-blocks]
 
 furnishing:
   living:         {required: {sofa_3: 1, coffee_table_1200: 1, tv_unit_1800: 1}, optional: {armchair: 2}}

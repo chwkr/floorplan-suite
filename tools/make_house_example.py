@@ -5,7 +5,7 @@
 What is hand-authored here is *design data only*: room polygons, door and window
 positions, furniture placements, the site and the written assumptions. Every
 dimension, area rule, block size and status comes from packs/ (house type pack,
-th-mr55 code pack, benchmark, residential blocks), so the example stays in step
+th-mr55 code pack, benchmark, residential-blocks library), so the example stays in step
 with the packs. The script derives walls (split per room pair), net/gross areas
 and door/window offsets so the numbers agree with each other.
 
@@ -302,8 +302,10 @@ VEHICLES = 2  # from the brief
 def area_band(rt):
     a = TYPE.data["areas"][rt]
     count = {"per_room": 1, "per_occupant": OCCUPANTS, "per_vehicle": VEHICLES}[a["basis"]]
-    target = min(max(a["value"] * count, a["min_m2"]), a["max_m2"])
-    return {"target": r(target), "min": a["min_m2"], "max": a["max_m2"]}
+    lo = max(a["min_m2"], a.get("min_m2_per_vehicle", 0) * VEHICLES)
+    assert lo <= a["max_m2"], f"{rt}: minimum {lo} exceeds max_m2 {a['max_m2']}"
+    target = min(max(a["value"] * count, lo), a["max_m2"])
+    return {"target": r(target), "min": r(lo), "max": a["max_m2"]}
 
 
 def min_dim_rule(rt, side):

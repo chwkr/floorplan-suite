@@ -15,7 +15,7 @@
   "packs": {
     "type": {
       "id": "house",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "code": {
       "id": "th-mr55",
@@ -39,13 +39,13 @@
     "provenance": [
       {
         "key": "capacity.bedroom_master",
-        "pack": "residential@0.1.0",
+        "pack": "residential@0.2.0",
         "status": "unverified",
         "fallback": true
       },
       {
         "key": "capacity.bedroom",
-        "pack": "residential@0.1.0",
+        "pack": "residential@0.2.0",
         "status": "unverified",
         "fallback": true
       },
@@ -62,13 +62,13 @@
     "provenance": [
       {
         "key": "capacity.bedroom_master",
-        "pack": "residential@0.1.0",
+        "pack": "residential@0.2.0",
         "status": "unverified",
         "fallback": true
       },
       {
         "key": "capacity.bedroom",
-        "pack": "residential@0.1.0",
+        "pack": "residential@0.2.0",
         "status": "unverified",
         "fallback": true
       }
@@ -98,7 +98,7 @@
       "provenance": [
         {
           "key": "areas.living",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -138,7 +138,7 @@
       "provenance": [
         {
           "key": "areas.dining",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -178,7 +178,7 @@
       "provenance": [
         {
           "key": "areas.kitchen",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -217,7 +217,7 @@
       "provenance": [
         {
           "key": "areas.thai_kitchen",
-          "pack": "house@0.1.0",
+          "pack": "house@0.2.0",
           "status": "unverified",
           "fallback": false
         },
@@ -257,7 +257,7 @@
       "provenance": [
         {
           "key": "areas.laundry",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -298,7 +298,7 @@
       "provenance": [
         {
           "key": "areas.bedroom_master",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -339,7 +339,7 @@
       "provenance": [
         {
           "key": "areas.ensuite",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -379,7 +379,7 @@
       "provenance": [
         {
           "key": "areas.bedroom",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -419,7 +419,7 @@
       "provenance": [
         {
           "key": "areas.bedroom",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -460,7 +460,7 @@
       "provenance": [
         {
           "key": "areas.bathroom",
-          "pack": "residential@0.1.0",
+          "pack": "residential@0.2.0",
           "status": "unverified",
           "fallback": true
         },
@@ -486,7 +486,7 @@
       "requested_by": "brief",
       "area_net_m2": {
         "target": 28.0,
-        "min": 12.5,
+        "min": 25.0,
         "max": 40.0
       },
       "min_dims": {
@@ -499,7 +499,7 @@
       "provenance": [
         {
           "key": "areas.carport",
-          "pack": "house@0.1.0",
+          "pack": "house@0.2.0",
           "status": "unverified",
           "fallback": false
         },
@@ -674,7 +674,7 @@
       "id": "A-01",
       "text": "Occupancy 5 persons from bedroom capacity (2 + 1.5 + 1.5).",
       "value": 5,
-      "source": "residential@0.1.0 capacity",
+      "source": "residential@0.2.0 capacity",
       "status": "to_confirm"
     },
     {
@@ -710,7 +710,7 @@
     {
       "id": "A-07",
       "text": "All area targets are unverified starter values from the type pack.",
-      "source": "house@0.1.0 / residential@0.1.0",
+      "source": "house@0.2.0 / residential@0.2.0",
       "status": "to_confirm"
     },
     {
