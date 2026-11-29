@@ -78,7 +78,7 @@ Lookups run child pack, then parent pack, then benchmark. Reports name every val
 
 ## Worked examples
 
-`examples/house-3bed-pipeline/` is what the four commands produce from `examples/house-3bed/brief.json` and `site.json` (re-run with `.venv/bin/python tools/make_pipeline_example.py`). It includes `plan.dxf`, the furnished `interior.dxf` and three zoning options. Its programme was approved by the script, not reviewed. Two wardrobes do not fit in the bedrooms the zoning shrank to their minimum depth, and `fps check` reports that as a fail.
+`examples/house-3bed-pipeline/` is what the four commands produce from `examples/house-3bed/brief.json` and `site.json` (re-run with `.venv/bin/python tools/make_pipeline_example.py`). It includes `plan.dxf`, the furnished `interior.dxf` and three zoning options. Its programme was approved by the script, not reviewed. Zoning checks every option by trial-furnishing it and deepens rooms whose furniture does not fit; options that still cannot be furnished are listed last and marked "Not furnishable".
 
 
 `examples/house-3bed/` holds the brief plus one hand-written file per stage for a single-storey 3-bedroom family house on a 15 × 20 m lot with the road on the south. It has:

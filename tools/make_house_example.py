@@ -34,7 +34,7 @@ from floorplan_suite.walls import find_wall as _find_wall
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "examples" / "house-3bed"
 DIRS = [ROOT / "packs"]
-OX, OY = 2.0, 3.0  # grid origin = envelope SW corner (W setback 2.0, S setback 3.0)
+OX, OY = 2.0, 3.0  # grid origin = footprint SW corner (W setback 2.0; S setback 2.7, footprint 0.3 m behind it)
 SV = SCHEMA_VERSION
 UNITS = {"length": "m", "area": "m2", "angle": "deg"}
 BT = "house"
@@ -189,9 +189,9 @@ site = {
     "boundary": [[0, 0], [15, 0], [15, 20], [0, 20]],
     "north_deg": 0,
     "edges": [
-        {"id": "S", "a": 0, "b": 1, "kind": "road", "setback": 3.0, "openings_allowed": True,
+        {"id": "S", "a": 0, "b": 1, "kind": "road", "setback": 2.7, "openings_allowed": True,
          "setback_provenance": {"key": "site.setback.front", "pack": "user", "status": "assumption"},
-         "note": "Front setback chosen for carport apron and front garden; check road-reserve rules."},
+         "note": "Front setback 2.7 m (was 3.0) so the pipeline example fits a furnishable 15.3 m deep house; carport apron and front garden; check road-reserve rules."},
         {"id": "E", "a": 1, "b": 2, "kind": "neighbour", "setback": 2.2, "openings_allowed": True,
          "setback_provenance": prov(SETBACK_OPEN),
          "note": f"Code minimum {rule(SETBACK_OPEN).value} for walls with openings; 2.2 used so the footprint fits the module."},
@@ -334,15 +334,15 @@ for rid, (rt, name, ring, enc) in ROOMS.items():
     zones.append({"id": zid, "kind": "circulation" if rt == "corridor" else "room",
                   "zone_class": ZONE_CLASS[rt], "room_ids": [] if rt == "corridor" else [rid],
                   "polygon": shift(ring), "area_m2": r(polys[rid].area), "enclosed": enc})
-env = rect(0, 0, 10.8, 15.0)
+env = rect(0, -0.3, 10.8, 15.0)  # setback envelope: S 2.7, E 2.2, N 2.0, W 2.0
 zoning = {
     "schema_version": SV, "kind": "zoning", "units": UNITS,
     "refs": {"programme": "programme.json", "site": "site.json"},
     "building_type": "house", "north_deg": 0,
     "module": {"value": rule("construction.module").value, "provenance": prov("construction.module")},
-    "setbacks_applied": [{"edge": "S", "distance": 3.0}, {"edge": "E", "distance": 2.2},
+    "setbacks_applied": [{"edge": "S", "distance": 2.7}, {"edge": "E", "distance": 2.2},
                          {"edge": "N", "distance": 2.0}, {"edge": "W", "distance": 2.0}],
-    "envelope": {"polygon": shift(env), "area_m2": 162.0, "max_coverage_m2": 210.0,
+    "envelope": {"polygon": shift(env), "area_m2": 165.24, "max_coverage_m2": 210.0,
                  "provenance": [prov(SETBACK_OPEN),
                                 prov("planning.open_space.min_ratio.residential")]},
     "grid": {"origin": [OX, OY], "angle_deg": 0, "x_spans": [5.4, 5.4], "y_spans": [5.4, 6.0, 3.6],

@@ -24,7 +24,7 @@
   "setbacks_applied": [
     {
       "edge": "S",
-      "distance": 3.0
+      "distance": 2.7
     },
     {
       "edge": "E",
@@ -43,11 +43,11 @@
     "polygon": [
       [
         2.0,
-        3.0
+        2.7
       ],
       [
         12.8,
-        3.0
+        2.7
       ],
       [
         12.8,
@@ -58,7 +58,7 @@
         18.0
       ]
     ],
-    "area_m2": 162.0,
+    "area_m2": 165.24,
     "max_coverage_m2": 210.0,
     "provenance": [
       {

@@ -112,15 +112,15 @@ def build_plan(zoning: dict, programme: dict, site: dict, *, dirs=None, refs: di
         return leaf["sanitary"] if room_id in sanitary else leaf["room"]
 
     def add_door(r1: str, r2: str, opens_into: str, role: str, near=None) -> bool:
-        """Door on the longest wall between r1 and r2, nearest `near` (a point) or its start."""
+        """Door on a wall between r1 and r2: the one through `near` (a point), else the shortest that fits."""
         width = door_width(opens_into if opens_into != OUTSIDE else r1, role)
         cands = walls_between(walls, r1, r2)
         if near is not None:  # the wall through the requested point first, then the longest
             from shapely.geometry import LineString, Point
             cands = sorted(cands, key=lambda w: (round(LineString([w["a"], w["b"]]).distance(Point(near)), 3),
                                                  -wall_length(w)))
-        else:
-            cands = sorted(cands, key=wall_length, reverse=True)
+        else:  # internal door: the shortest shared wall that takes it, keeping long walls free for furniture
+            cands = sorted(cands, key=wall_length)
         for w in cands:
             if w["type"] == "virtual":
                 continue

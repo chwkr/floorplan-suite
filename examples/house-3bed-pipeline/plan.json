@@ -56,11 +56,11 @@
       "type": "virtual",
       "a": [
         2.0,
-        3.0
+        2.7
       ],
       "b": [
         7.7,
-        3.0
+        2.7
       ],
       "thickness": 0.0,
       "left": "R-carport",
@@ -71,11 +71,11 @@
       "type": "virtual",
       "a": [
         2.0,
-        3.0
+        2.7
       ],
       "b": [
         2.0,
-        8.4
+        8.1
       ],
       "thickness": 0.0,
       "left": "outside",
@@ -86,11 +86,11 @@
       "type": "external",
       "a": [
         7.7,
-        3.0
+        2.7
       ],
       "b": [
         12.8,
-        3.0
+        2.7
       ],
       "thickness": 0.2,
       "left": "R-living",
@@ -101,11 +101,11 @@
       "type": "external",
       "a": [
         7.7,
-        3.0
+        2.7
       ],
       "b": [
         7.7,
-        8.4
+        8.1
       ],
       "thickness": 0.2,
       "left": "R-carport",
@@ -116,11 +116,11 @@
       "type": "external",
       "a": [
         12.8,
-        3.0
+        2.7
       ],
       "b": [
         12.8,
-        8.4
+        8.1
       ],
       "thickness": 0.2,
       "left": "R-living",
@@ -131,11 +131,11 @@
       "type": "external",
       "a": [
         2.0,
-        8.4
+        8.1
       ],
       "b": [
         7.7,
-        8.4
+        8.1
       ],
       "thickness": 0.2,
       "left": "R-bed2",
@@ -146,7 +146,7 @@
       "type": "external",
       "a": [
         2.0,
-        8.4
+        8.1
       ],
       "b": [
         2.0,
@@ -161,11 +161,11 @@
       "type": "virtual",
       "a": [
         7.7,
-        8.4
+        8.1
       ],
       "b": [
         8.9,
-        8.4
+        8.1
       ],
       "thickness": 0.0,
       "left": "R-corridor",
@@ -176,7 +176,7 @@
       "type": "internal",
       "a": [
         7.7,
-        8.4
+        8.1
       ],
       "b": [
         7.7,
@@ -191,11 +191,11 @@
       "type": "virtual",
       "a": [
         8.9,
-        8.4
+        8.1
       ],
       "b": [
         12.8,
-        8.4
+        8.1
       ],
       "thickness": 0.0,
       "left": "R-dining",
@@ -206,7 +206,7 @@
       "type": "internal",
       "a": [
         8.9,
-        8.4
+        8.1
       ],
       "b": [
         8.9,
@@ -221,7 +221,7 @@
       "type": "external",
       "a": [
         12.8,
-        8.4
+        8.1
       ],
       "b": [
         12.8,
@@ -450,7 +450,7 @@
       ],
       "b": [
         2.0,
-        18.0
+        15.3
       ],
       "thickness": 0.2,
       "left": "outside",
@@ -475,12 +475,12 @@
       "id": "W-029",
       "type": "partition",
       "a": [
-        5.3,
-        15.9
+        2.0,
+        15.3
       ],
       "b": [
-        7.7,
-        15.9
+        3.8,
+        15.3
       ],
       "thickness": 0.1,
       "left": "R-ensuite",
@@ -488,21 +488,36 @@
     },
     {
       "id": "W-030",
-      "type": "partition",
+      "type": "external",
       "a": [
-        5.3,
-        15.9
+        2.0,
+        15.3
       ],
       "b": [
-        5.3,
+        2.0,
         18.0
       ],
-      "thickness": 0.1,
-      "left": "R-master",
+      "thickness": 0.2,
+      "left": "outside",
       "right": "R-ensuite"
     },
     {
       "id": "W-031",
+      "type": "partition",
+      "a": [
+        3.8,
+        15.3
+      ],
+      "b": [
+        3.8,
+        18.0
+      ],
+      "thickness": 0.1,
+      "left": "R-ensuite",
+      "right": "R-master"
+    },
+    {
+      "id": "W-032",
       "type": "internal",
       "a": [
         7.7,
@@ -517,8 +532,8 @@
       "right": "R-corridor"
     },
     {
-      "id": "W-032",
-      "type": "partition",
+      "id": "W-033",
+      "type": "internal",
       "a": [
         7.7,
         15.9
@@ -527,12 +542,12 @@
         7.7,
         16.2
       ],
-      "thickness": 0.1,
-      "left": "R-ensuite",
+      "thickness": 0.15,
+      "left": "R-master",
       "right": "R-thai-kitchen"
     },
     {
-      "id": "W-033",
+      "id": "W-034",
       "type": "internal",
       "a": [
         7.7,
@@ -547,8 +562,8 @@
       "right": "R-thai-kitchen"
     },
     {
-      "id": "W-034",
-      "type": "partition",
+      "id": "W-035",
+      "type": "internal",
       "a": [
         7.7,
         16.2
@@ -557,12 +572,12 @@
         7.7,
         18.0
       ],
-      "thickness": 0.1,
-      "left": "R-ensuite",
+      "thickness": 0.15,
+      "left": "R-master",
       "right": "R-laundry"
     },
     {
-      "id": "W-035",
+      "id": "W-036",
       "type": "external",
       "a": [
         12.8,
@@ -577,29 +592,14 @@
       "right": "outside"
     },
     {
-      "id": "W-036",
+      "id": "W-037",
       "type": "external",
       "a": [
         2.0,
         18.0
       ],
       "b": [
-        5.3,
-        18.0
-      ],
-      "thickness": 0.2,
-      "left": "outside",
-      "right": "R-master"
-    },
-    {
-      "id": "W-037",
-      "type": "external",
-      "a": [
-        5.3,
-        18.0
-      ],
-      "b": [
-        7.7,
+        3.8,
         18.0
       ],
       "thickness": 0.2,
@@ -608,6 +608,21 @@
     },
     {
       "id": "W-038",
+      "type": "external",
+      "a": [
+        3.8,
+        18.0
+      ],
+      "b": [
+        7.7,
+        18.0
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-master"
+    },
+    {
+      "id": "W-039",
       "type": "external",
       "a": [
         7.7,
@@ -632,19 +647,19 @@
       "polygon": [
         [
           7.7,
-          3.0
+          2.7
         ],
         [
           7.7,
-          8.4
+          8.1
         ],
         [
           2.0,
-          8.4
+          8.1
         ],
         [
           2.0,
-          3.0
+          2.7
         ]
       ],
       "enclosed": false,
@@ -688,7 +703,7 @@
       "polygon": [
         [
           7.7,
-          8.4
+          8.1
         ],
         [
           7.7,
@@ -708,12 +723,12 @@
         ],
         [
           2.0,
-          8.4
+          8.1
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 12.337,
-      "area_gross_m2": 13.77
+      "area_net_m2": 13.995,
+      "area_gross_m2": 15.48
     },
     {
       "id": "R-bed3",
@@ -751,25 +766,25 @@
       "zone_id": "Z-ensuite",
       "polygon": [
         [
-          7.7,
-          15.9
+          3.8,
+          15.3
         ],
         [
-          7.7,
+          3.8,
           18.0
         ],
         [
-          5.3,
+          2.0,
           18.0
         ],
         [
-          5.3,
-          15.9
+          2.0,
+          15.3
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 4.484,
-      "area_gross_m2": 5.04
+      "area_net_m2": 4.207,
+      "area_gross_m2": 4.86
     },
     {
       "id": "R-master",
@@ -780,32 +795,32 @@
       "polygon": [
         [
           7.7,
+          18.0
+        ],
+        [
+          3.8,
+          18.0
+        ],
+        [
+          3.8,
+          15.3
+        ],
+        [
+          2.0,
+          15.3
+        ],
+        [
+          2.0,
           14.7
         ],
         [
           7.7,
-          15.9
-        ],
-        [
-          5.3,
-          15.9
-        ],
-        [
-          5.3,
-          18.0
-        ],
-        [
-          2.0,
-          18.0
-        ],
-        [
-          2.0,
           14.7
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 12.397,
-      "area_gross_m2": 13.77
+      "area_net_m2": 12.628,
+      "area_gross_m2": 13.95
     },
     {
       "id": "R-living",
@@ -816,19 +831,19 @@
       "polygon": [
         [
           12.8,
-          3.0
+          2.7
         ],
         [
           12.8,
-          8.4
+          8.1
         ],
         [
           7.7,
-          8.4
+          8.1
         ],
         [
           7.7,
-          3.0
+          2.7
         ]
       ],
       "enclosed": true,
@@ -844,7 +859,7 @@
       "polygon": [
         [
           12.8,
-          8.4
+          8.1
         ],
         [
           12.8,
@@ -856,12 +871,12 @@
         ],
         [
           8.9,
-          8.4
+          8.1
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 10.896,
-      "area_gross_m2": 11.7
+      "area_net_m2": 12.013,
+      "area_gross_m2": 12.87
     },
     {
       "id": "R-kitchen",
@@ -924,7 +939,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 6.33,
+      "area_net_m2": 6.326,
       "area_gross_m2": 7.38
     },
     {
@@ -952,7 +967,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 8.044,
+      "area_net_m2": 8.003,
       "area_gross_m2": 9.18
     },
     {
@@ -964,7 +979,7 @@
       "polygon": [
         [
           8.9,
-          8.4
+          8.1
         ],
         [
           8.9,
@@ -976,12 +991,12 @@
         ],
         [
           7.7,
-          8.4
+          8.1
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 7.844,
-      "area_gross_m2": 9.0
+      "area_net_m2": 8.159,
+      "area_gross_m2": 9.36
     }
   ],
   "doors": [
@@ -1009,7 +1024,7 @@
     },
     {
       "id": "D-03",
-      "wall_id": "W-035",
+      "wall_id": "W-036",
       "kind": "swing",
       "offset": 0.9,
       "width": 0.9,
@@ -1036,7 +1051,7 @@
       "offset": 0.6,
       "width": 0.9,
       "height": 2.1,
-      "hinge": "b",
+      "hinge": "a",
       "opens_into": "R-bed2",
       "role": "internal"
     },
@@ -1086,7 +1101,7 @@
     },
     {
       "id": "D-10",
-      "wall_id": "W-033",
+      "wall_id": "W-034",
       "kind": "swing",
       "offset": 0.6,
       "width": 0.9,
@@ -1112,7 +1127,7 @@
       "id": "G-01",
       "wall_id": "W-007",
       "kind": "casement",
-      "offset": 1.65,
+      "offset": 1.8,
       "width": 1.5,
       "sill": 0.9,
       "head": 2.1,
@@ -1132,7 +1147,7 @@
       "id": "G-03",
       "wall_id": "W-037",
       "kind": "louvre",
-      "offset": 1.2,
+      "offset": 0.9,
       "width": 0.6,
       "sill": 1.6,
       "head": 2.1,
@@ -1140,9 +1155,9 @@
     },
     {
       "id": "G-04",
-      "wall_id": "W-036",
+      "wall_id": "W-038",
       "kind": "casement",
-      "offset": 1.65,
+      "offset": 1.95,
       "width": 1.5,
       "sill": 0.9,
       "head": 2.1,
@@ -1172,7 +1187,7 @@
       "id": "G-07",
       "wall_id": "W-012",
       "kind": "casement",
-      "offset": 1.5,
+      "offset": 1.65,
       "width": 1.5,
       "sill": 0.9,
       "head": 2.1,
@@ -1200,7 +1215,7 @@
     },
     {
       "id": "G-10",
-      "wall_id": "W-038",
+      "wall_id": "W-039",
       "kind": "casement",
       "offset": 2.55,
       "width": 1.2,
@@ -1218,9 +1233,9 @@
     }
   ],
   "totals": {
-    "net_m2": 119.321,
-    "gross_m2": 135.32,
-    "covered_m2": 166.1,
+    "net_m2": 122.32,
+    "gross_m2": 138.62,
+    "covered_m2": 169.4,
     "net_to_gross": 0.882
   },
   "assumptions": [

@@ -8,10 +8,12 @@ v0.1 thin slice: one archetype, ``linear``, on a rectangular, axis-aligned build
     linear (local frame: u along the road frontage, v from the road into the lot)
 
         v ^
-          |  private | corr | service      private wing (A): bedrooms stacked front to back,
-          |  rooms   | idor | rooms        sanitary rooms nested in the corridor-side corner
-          |          |      | (kitchen,    of a bedroom, the master bedroom at the back
-          |          |      |  laundry)    corridor (C): from the living room to the master door
+          |  private | corr | service      private wing (A): bedrooms stacked front to back, the
+          |  rooms   | idor | rooms        master at the back; a shared bathroom nests in a
+          |          |      | (kitchen,    bedroom's corridor-side corner, an en-suite in its
+          |          |      |  laundry)    bedroom's outer corner, each leaving the bedroom a
+          |          |      |              rectangle that meets its own min_dims
+          |          |      |              corridor (C): from the living room to the master door
           |  carport |  living + dining    public/service wing (B): living at the front, then
           +---------------------------> u  rooms chained by must_touch (dining, kitchen, ...)
               road
@@ -268,7 +270,9 @@ def _classify(inp: Inputs, host_pick: int = 0):
     return lead, (front_open[0] if front_open else None), a_rows, nests, seq
 
 
-def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pick: int = 0) -> Layout:
+def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pick: int = 0,
+                 bump: dict[str, int] | None = None) -> Layout:
+    """One linear layout. bump: room id -> modules added to its minimum depth (furnishing retries)."""
     lead, carport, a_rows, nests, b_seq = _classify(inp, host_pick)
     m, allow = inp.module, inp.allow
     notes: list[str] = []
@@ -282,17 +286,37 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     if wb + 1e-9 < inp.up(need_b):
         raise ZoningError(f"footprint {W:g} m wide leaves {wb:g} m for the {', '.join(b_seq)} wing; "
                           f"it needs {inp.up(need_b):g} m (private wing {wa:g} m + corridor {wc:g} m)")
-    # nests: orientation that needs the least depth in the host row
+    # nests. An en-suite (entered from its bedroom) sits in the bedroom's outer corner; a shared
+    # bathroom (entered from the corridor) in the corridor-side corner, leaving the bedroom a door
+    # zone on the corridor. Either way the bedroom must keep a full rectangle that meets its own
+    # min_dims beside the nest, so its furniture still fits.
+    must = {frozenset(p) for p in inp.prog["adjacency"]["must_touch"]}
+
+    def fits(rid, w, h):
+        md, al = inp.rooms[rid]["min_dims"], allow
+        a, b = w - al + 1e-9, h - al + 1e-9
+        return (a >= md["short_side"] and b >= md["long_side"]) or (a >= md["long_side"] and b >= md["short_side"])
+
+    def host_floor(h, wn, dn, outer):
+        d = g.mm(dn if outer else dn + inp.door_zone)
+        while d <= 3 * D_max:
+            if fits(h, wa - wn, d) or fits(h, wa, d - dn):
+                return d
+            d = g.mm(d + m)
+        return None
+
     nest_dims = {}
     for s, host in nests.items():
+        outer = frozenset({s, host}) in must
         best = None
         for wn in sorted({inp.up(_need_side(inp, s) + allow),
                           inp.up(inp.rooms[s]["min_dims"]["long_side"] + allow)}):
             if wn > wa - inp.up(inp.door_zone) + 1e-9:
                 continue
             dn = _depth(inp, s, wn)
-            if best is None or dn < best[1]:
-                best = (wn, dn)
+            fl = host_floor(host, wn, dn, outer)
+            if fl is not None and (best is None or (fl, dn) < (best[3], best[1])):
+                best = (wn, dn, outer, fl)
         if best is None:
             raise ZoningError(f"{s} does not fit beside {host} in a {wa:g} m private wing")
         nest_dims[s] = best
@@ -304,11 +328,11 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     a_depth = {}
     extras: dict[str, float] = {}
     for h in a_rows:
-        extra = extras[h] = sum(wn * dn for s, (wn, dn) in nest_dims.items() if nests[s] == h)
+        extra = extras[h] = sum(wn * dn for s, (wn, dn, _o, _f) in nest_dims.items() if nests[s] == h)
         d, fl = _depths(inp, h, wa, extra_area=extra)
-        for s, (wn, dn) in nest_dims.items():
+        for s, (wn, dn, outer, nfl) in nest_dims.items():
             if nests[s] == h:
-                fl = max(fl, g.mm(dn + inp.door_zone))
+                fl = max(fl, nfl)
         a_depth[h], floors[h] = max(d, fl), fl
     # wing B depths
     dl, floors[lead] = _depths(inp, lead, wc + wb)
@@ -333,6 +357,20 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
                 return
             best = max(ok, key=surplus)
             depths[best] = g.mm(depths[best] - m)
+
+    for rid, k in (bump or {}).items():
+        rid = nests.get(rid, rid)  # a nested bathroom grows through its host bedroom
+        add = g.mm(k * m)
+        if rid == carport:
+            dc = floors[carport] = g.mm(dc + add)
+        elif rid == lead:
+            dl = floors[lead] = g.mm(dl + add)
+        elif rid in a_depth:
+            floors[rid] = g.mm(floors[rid] + add)
+            a_depth[rid] = max(a_depth[rid], floors[rid])
+        elif rid in b_depth:
+            floors[rid] = g.mm(floors[rid] + add)
+            b_depth[rid] = max(b_depth[rid], floors[rid])
 
     # the first private room must reach past the living room far enough for its door
     if a_rows and dc + a_depth[a_rows[0]] < dl + inp.door_zone:
@@ -377,9 +415,9 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     for h in a_rows:
         d = a_depth[h]
         host = box(0, v, wa, v + d)
-        for s, (wn, dn) in nest_dims.items():
+        for s, (wn, dn, outer, _f) in nest_dims.items():
             if nests[s] == h:
-                nest = box(wa - wn, v + d - dn, wa, v + d)
+                nest = box(0, v + d - dn, wn, v + d) if outer else box(wa - wn, v + d - dn, wa, v + d)
                 rects[s] = nest
                 host = host.difference(nest)
         rects[h] = host
@@ -407,6 +445,8 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
             raise ZoningError(f"zone {k} came out as {p.geom_type}; adjust the programme or zone by hand")
     lay = Layout(W=W, D=D, wa=wa, wc=wc, wb=wb, rects=rects, v_end=v_end, stacks=stacks, notes=notes)
     lay.host_pick = host_pick  # type: ignore[attr-defined]
+    lay.params = (W, D_max, extra_wa, host_pick)  # type: ignore[attr-defined]
+    lay.bump = dict(bump or {})  # type: ignore[attr-defined]
     # score: relative miss on net targets, heavy penalty under min / over max
     score = 0.0
     for rid, poly in rects.items():
@@ -518,14 +558,71 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
     if not layouts:
         raise ZoningError(errors[0] if errors else "no layout found")
     layouts.sort(key=lambda o: o[0].score)
-    layouts = layouts[:max(1, variants)]
 
+    def doc_for(lay, frame, pv, n, of):
+        return _zoning_doc(inp, site, frame, lay, n, of, applied, env, archetype,
+                           side_of(pv), side_of(frame.eu), side_of((-ev[0], -ev[1])), refs, SCHEMA_VERSION)
+
+    # furnishability: plan and furnish each candidate; deepen rooms whose required items do not
+    # fit, one module at a time, until they do or the envelope runs out
+    want = max(1, variants)
+    accepted, rejected = [], []
+    for lay, frame, pv, _sig in layouts:
+        if len(accepted) >= want:
+            break
+        for _attempt in range(MAX_FURNISH_RETRIES):
+            doc, notes = doc_for(lay, frame, pv, 1, 1)
+            unfit = unfurnished_rooms(doc, prog, site, dirs)
+            if not unfit:
+                accepted.append((lay, frame, pv))
+                break
+            bump = dict(lay.bump)
+            for rid in unfit:
+                bump[rid] = bump.get(rid, 0) + 1
+            try:
+                lay = solve_linear(inp, *lay.params, bump=bump)
+            except ZoningError:
+                rejected.append((lay, frame, pv, unfit))
+                break
+        else:
+            rejected.append((lay, frame, pv, unfit))
+        sigs = {tuple(sorted((k, tuple(v.bounds)) for k, v in a[0].rects.items())) for a in accepted}
+        if len(sigs) < len(accepted):  # a retry converged on an option already accepted
+            accepted.pop()
+    out_layouts = [(lay, frame, pv, []) for lay, frame, pv in accepted]
+    if len(out_layouts) < want:  # fill up with the best unfurnishable ones, flagged
+        out_layouts += rejected[:want - len(out_layouts)]
     out = []
-    for n, (lay, frame, pv, _sig) in enumerate(layouts, 1):
-        eu = frame.eu
-        out.append(_zoning_doc(inp, site, frame, lay, n, len(layouts), applied, env, archetype,
-                               side_of(pv), side_of(eu), side_of((-ev[0], -ev[1])), refs, SCHEMA_VERSION))
+    for n, (lay, frame, pv, unfit) in enumerate(out_layouts, 1):
+        doc, notes = doc_for(lay, frame, pv, n, len(out_layouts))
+        if lay.bump:
+            grown = ", ".join(f"{r} +{k * inp.module:g} m" for r, k in sorted(lay.bump.items()))
+            doc["assumptions"].append({"id": f"A-{len(doc['assumptions']) + 1:02d}",
+                                       "text": f"Deepened so the required furniture fits: {grown}.",
+                                       "source": "fps zoning furnishability check", "status": "to_confirm"})
+        if unfit:
+            msg = f"required furniture does not fit in {', '.join(unfit)} even at the deepest the envelope allows"
+            notes.append(msg)
+            doc["assumptions"].append({"id": f"A-{len(doc['assumptions']) + 1:02d}",
+                                       "text": f"Not furnishable: {msg}; pick another option or change the programme.",
+                                       "source": "fps zoning furnishability check", "status": "to_confirm"})
+        out.append((doc, notes))
     return out
+
+
+MAX_FURNISH_RETRIES = 6  # search bound (modules added per option), not a design value
+
+
+def unfurnished_rooms(zoning: dict, prog: dict, site: dict, dirs=None) -> list[str]:
+    """Programme rooms whose required items fps interior cannot place in this zoning (via a trial plan)."""
+    from .interior import build_interior
+    from .plan import PlanError, build_plan
+    try:
+        plan, _ = build_plan(zoning, prog, site, dirs=dirs)
+    except PlanError:
+        return sorted(z["room_ids"][0] for z in zoning["zones"] if z["room_ids"])
+    interior, _ = build_interior(plan, prog, dirs=dirs)
+    return sorted({w["ref"] for w in interior["warnings"] if w["code"] == "UNPLACED"})
 
 
 def _zoning_doc(inp: Inputs, site, frame: Frame, lay: Layout, n: int, of: int, applied, env, archetype,

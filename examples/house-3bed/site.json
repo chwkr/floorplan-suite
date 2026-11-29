@@ -34,14 +34,14 @@
       "a": 0,
       "b": 1,
       "kind": "road",
-      "setback": 3.0,
+      "setback": 2.7,
       "openings_allowed": true,
       "setback_provenance": {
         "key": "site.setback.front",
         "pack": "user",
         "status": "assumption"
       },
-      "note": "Front setback chosen for carport apron and front garden; check road-reserve rules."
+      "note": "Front setback 2.7 m (was 3.0) so the pipeline example fits a furnishable 15.3 m deep house; carport apron and front garden; check road-reserve rules."
     },
     {
       "id": "E",

@@ -121,8 +121,8 @@ def test_zoning_refuses_a_non_rectangular_envelope(approved, site):
 
 def test_zoning_variants_are_distinct_and_ranked(approved, site):
     opts = build_zoning(approved, site, variants=3, dirs=[PACKS])
-    scores = [z["placement"]["score"] for z, _ in opts]
-    assert len(opts) == 3 and scores == sorted(scores)
+    ok = [z["placement"]["score"] for z, _ in opts if not any("Not furnishable" in a["text"] for a in z["assumptions"])]
+    assert len(opts) == 3 and ok and ok == sorted(ok)  # furnishable options ranked by score
     polys = [[zz["polygon"] for zz in z["zones"]] for z, _ in opts]
     assert len({str(p) for p in polys}) == 3
 
@@ -165,11 +165,32 @@ def test_plan_doors_and_windows(staged):
     assert len(ens) == 1 and {walls[ens[0]["wall_id"]]["left"], walls[ens[0]["wall_id"]]["right"]} == {"R-ensuite", "R-master"}
 
 
-def test_interior_never_overlaps_and_reports_what_it_left_out(staged):
+def test_interior_is_fully_furnished(staged):
     out = _outcomes(staged, "interior")
-    assert ("furniture_fit", "pass") in out
-    unplaced = {w["ref"] for w in staged["interior"]["warnings"] if w["code"] == "UNPLACED"}
-    assert (("required_blocks", "fail") in out) == bool(unplaced)
+    assert ("furniture_fit", "pass") in out and ("required_blocks", "pass") in out
+    assert not staged["interior"]["warnings"]
+
+
+def test_zoning_only_offers_furnishable_options_first(approved, site):
+    from floorplan_suite.zoning import unfurnished_rooms
+    opts = build_zoning(approved, site, variants=3, dirs=[PACKS])
+    flagged = [any("Not furnishable" in a["text"] for a in z["assumptions"]) for z, _ in opts]
+    assert flagged == sorted(flagged)  # furnishable options come first
+    for (z, _), bad in zip(opts, flagged):
+        assert bool(unfurnished_rooms(z, approved, site, [PACKS])) == bad
+
+
+def test_nested_rooms_leave_a_furnishable_rectangle(staged):
+    """The en-suite sits in its bedroom's outer corner and opens from the bedroom's short side."""
+    plan = staged["plan"]
+    walls = {w["id"]: w for w in plan["walls"]}
+    ens = next(z for z in staged["zoning"]["zones"] if z["room_ids"] == ["R-ensuite"])
+    assert any(w["type"] == "external" and "R-ensuite" in (w["left"], w["right"]) for w in plan["walls"])
+    door = next(d for d in plan["doors"] if d["opens_into"] == "R-ensuite")
+    shared = [w for w in plan["walls"] if {w["left"], w["right"]} == {"R-ensuite", "R-master"}]
+    from floorplan_suite.walls import wall_length
+    assert walls[door["wall_id"]] is min(shared, key=wall_length)
+    assert ens["polygon"]
 
 
 def test_cli_refuses_draft_programme(tmp_path, brief, site, capsys):
