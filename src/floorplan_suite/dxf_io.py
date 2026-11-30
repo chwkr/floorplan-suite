@@ -36,9 +36,10 @@ from ezdxf.enums import TextEntityAlignment
 from ezdxf.math import Vec3
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
-from shapely.ops import polylabel
+from shapely.ops import polylabel, unary_union
 
 from . import geometry as g
+from .reconcile import Issue, check_openings, host_wall, next_id, note, project, rooms_from_walls
 
 APPID = "FLOORPLAN_SUITE"
 DXF_VERSION = "R2018"
@@ -171,7 +172,7 @@ def _units_factor(doc, issues: list[str]) -> float:
     code = doc.header.get("$INSUNITS", 0)
     if code in INSUNITS_TO_M:
         return INSUNITS_TO_M[code]
-    issues.append(f"drawing units ($INSUNITS={code}) unknown; assumed millimetres")
+    issues.append(Issue(f"drawing units ($INSUNITS={code}) unknown; set them (4 = mm) before importing"))
     return 0.001
 
 
@@ -353,31 +354,55 @@ def _door_handing(insert, wall) -> tuple[str, int, Vec3]:
     return hinge, side, origin
 
 
-def _project(wall, p_m) -> tuple[float, float]:
-    """(offset along the wall from a, distance off the centreline), metres."""
-    a, u, n, _ = g.wall_frame(wall)
-    dx, dy = p_m[0] - a[0], p_m[1] - a[1]
-    return dx * u[0] + dy * u[1], dx * n[0] + dy * n[1]
+NOT_READ = {"0", "Defpoints", "A-WALL", "A-WALL-PATT", "A-AREA-IDEN", "A-FURN", "A-FLOR-FIXT", "A-FURN-PLHD",
+            "S-GRID", "S-GRID-IDEN", "C-PROP", "A-SITE-ENVL", "A-ANNO-ROUT"}
 
 
-def _next_id(prefix: str, used: set[str], width: int) -> str:
-    i = 1
-    while f"{prefix}{i:0{width}d}" in used:
-        i += 1
-    new = f"{prefix}{i:0{width}d}"
-    used.add(new)
-    return new
+def _unread(msp, issues: list) -> None:
+    """Report every entity the plan reader does not understand, by layer."""
+    stray: dict[tuple[str, str], int] = {}
+    for e in msp:
+        layer, kind = e.dxf.layer, e.dxftype()
+        known = (layer in LAYER_WALL_TYPE and kind == "LINE") or (layer == "A-AREA" and kind == "LWPOLYLINE") \
+            or (layer in ("A-DOOR", "A-GLAZ") and kind == "INSERT") or layer in NOT_READ
+        if not known:
+            stray[layer, kind] = stray.get((layer, kind), 0) + 1
+    for (layer, kind), n in sorted(stray.items()):
+        model = layer in LAYER_WALL_TYPE or layer in ("A-AREA", "A-DOOR", "A-GLAZ")
+        what = f"{n} {kind} on {layer} not read"
+        if model:
+            issues.append(Issue(what + {"A-AREA": " (rooms are closed LWPOLYLINEs)", "A-DOOR": " (doors are blocks)",
+                                        "A-GLAZ": " (windows are blocks)"}.get(layer, " (walls are LINEs)")))
+        else:
+            issues.append(note(what))
 
 
-def _read_plan_doc(doc, issues: list[str]) -> dict:
+def _check_outline(msp, plan: dict, f: float, issues: list) -> None:
+    """A-WALL is drawn from the centrelines; say so if someone edited only the outline (or only the centrelines)."""
+    rings = [Polygon([(x * f, y * f) for x, y in e.get_points("xy")]).buffer(0) for e in msp.query("LWPOLYLINE")
+             if e.dxf.layer == "A-WALL" and len(e) >= 3]
+    if not rings:
+        return
+    drawn = Polygon()
+    for r in sorted(rings, key=lambda p: -p.area):  # holes are drawn as rings inside their outline
+        drawn = drawn.difference(r) if drawn.contains(r) else drawn.union(r)
+    bands = unary_union(list(g.wall_bands(plan["walls"]).values()))  # openings ignored: they may have been slid
+    off = drawn.difference(bands.buffer(0.002)).area
+    if off > 1e-4:
+        issues.append(note("the A-WALL outline differs from the wall centrelines; the centrelines were used "
+                           "(an edit made only to the outline is not in the plan)"))
+
+
+def _read_plan_doc(doc, issues: list) -> dict:
     f = _units_factor(doc, issues)
     meta = _read_meta(doc, "META_PLAN")
     if meta is None:
-        issues.append("no floorplan-suite metadata in this DXF; refs, wall types and assumptions are empty")
+        issues.append(Issue("no floorplan-suite metadata in this DXF; refs, wall types and assumptions are empty"))
         meta = {"schema_version": None, "kind": "plan", "units": {"length": "m", "area": "m2", "angle": "deg"},
                 "refs": {}, "building_type": None, "wall_types": {}, "circulation": [], "assumptions": []}
     msp = doc.modelspace()
     wall_types = meta.get("wall_types", {})
+    _unread(msp, issues)
 
     walls, used_w = [], set()
     pending = []
@@ -389,14 +414,14 @@ def _read_plan_doc(doc, issues: list[str]) -> dict:
         a = [_m(e.dxf.start.x, f), _m(e.dxf.start.y, f)]
         b = [_m(e.dxf.end.x, f), _m(e.dxf.end.y, f)]
         if math.dist(a, b) < g.EPS:
-            issues.append(f"zero-length wall on {e.dxf.layer} ignored")
+            issues.append(note(f"zero-length wall on {e.dxf.layer} ignored"))
             continue
         if wtype in wall_types:
             thick = wall_types[wtype]["thickness"]
         elif x.get("thickness"):
             thick = float(x["thickness"])
         else:
-            issues.append(f"no thickness known for wall type {wtype}; used 0")
+            issues.append(Issue(f"no thickness known for wall type {wtype}; used 0"))
             thick = 0.0
         rec = {"id": x.get("id"), "type": wtype, "a": a, "b": b, "thickness": thick,
                "left": x.get("left") or "outside", "right": x.get("right") or "outside"}
@@ -406,62 +431,108 @@ def _read_plan_doc(doc, issues: list[str]) -> dict:
         else:
             pending.append(rec)
     for rec in pending:
-        rec["id"] = _next_id("W-", used_w, 3)
-        issues.append(f"wall without id on {WALL_TYPE_LAYER[rec['type']]} -> new {rec['id']}; check its left/right rooms")
+        was = rec["id"]
+        rec["id"] = next_id("W-", used_w, 3)
+        rec["_new_sides"] = True
+        issues.append(note(f"{'copy of ' + was if was else 'wall without id'} on {WALL_TYPE_LAYER[rec['type']]} "
+                           f"-> new {rec['id']}; its rooms come from where it stands"))
         walls.append(rec)
-    by_id = {w["id"]: w for w in walls}
 
-    rooms = []
+    labels = {}
+    for e in msp.query("TEXT MTEXT"):
+        x = _get_xdata(e)
+        if e.dxf.layer == "A-AREA-IDEN" and x.get("role") == "name":
+            text = (e.plain_text() if e.dxftype() == "MTEXT" else e.dxf.text).strip()
+            if x["id"] in labels and labels[x["id"]] != text:
+                issues.append(Issue(f"{x['id']} has two name labels: {labels[x['id']]!r} and {text!r}"))
+            labels[x["id"]] = text
+
+    rooms, seen = [], set()
     for e in msp.query("LWPOLYLINE"):
         if e.dxf.layer != "A-AREA":
             continue
         x = _get_xdata(e)
         if not x.get("id"):
-            issues.append("room polyline on A-AREA without id ignored")
+            issues.append(Issue("room polyline on A-AREA without id ignored"))
             continue
-        rooms.append({"id": x["id"], "room_type": x.get("room_type", ""), "name": x.get("name", x["id"]),
+        if x["id"] in seen:
+            issues.append(Issue(f"two boundaries on A-AREA carry the id {x['id']}; kept the first"))
+            continue
+        if not e.closed or len(e) < 3:
+            issues.append(Issue(f"the A-AREA boundary of {x['id']} is not closed"))
+            continue
+        seen.add(x["id"])
+        name = x.get("name", x["id"])
+        if labels.get(x["id"], name) != name:
+            issues.append(note(f"{x['id']} renamed {name!r} -> {labels[x['id']]!r} (from its label)"))
+            name = labels[x["id"]]
+        rooms.append({"id": x["id"], "room_type": x.get("room_type", ""), "name": name,
                       "programme_room": _none(x.get("programme_room")), "zone_id": x.get("zone_id", ""),
                       "polygon": _ring_from_lwpolyline(e, f), "enclosed": _bool(x.get("enclosed")),
                       "area_net_m2": 0.0, "area_gross_m2": 0.0})
 
-    def opening_wall(e, att, what) -> dict | None:
-        w = by_id.get(att.get("WALL", ""))
-        if w is None:
-            issues.append(f"{what} {att.get('ID', '?')} names unknown wall {att.get('WALL')!r}; skipped")
-        return w
+    rooms_from_walls(walls, rooms, issues)
+    for w in walls:
+        w.pop("_new_sides", None)
 
     doors, windows = [], []
-    for e in msp.query("INSERT"):
-        if e.dxf.layer not in ("A-DOOR", "A-GLAZ"):
-            continue
+    used_o = {"D-": set(), "G-": set()}
+    inserts = [e for e in msp.query("INSERT") if e.dxf.layer in ("A-DOOR", "A-GLAZ")]
+    ids = [_get_xdata(e).get("id") or _attribs(e).get("ID") for e in inserts]
+    taken = {i for i in ids if i}
+    for e, oid in zip(inserts, ids):
+        is_door = e.dxf.layer == "A-DOOR"
+        what, prefix = ("door", "D-") if is_door else ("window", "G-")
         att = _attribs(e)
-        oid = _get_xdata(e).get("id") or att.get("ID")
-        if e.dxf.layer == "A-DOOR":
-            w = opening_wall(e, att, "door")
-            if w is None:
-                continue
-            hinge, side, p = _door_handing(e, w)
-            off, dist = _project(w, (p.x * f, p.y * f))
-            kind = att.get("KIND", "swing")
-            doors.append({"id": oid, "wall_id": w["id"], "kind": kind, "offset": g.mm(off),
+        need = ("KIND", "WIDTH", "HEIGHT", "ROLE") if is_door else ("KIND", "WIDTH", "SILL", "HEAD")
+        missing = [k for k in need if not att.get(k)]
+        bad = []
+        for k in ("WIDTH", "HEIGHT", "SILL", "HEAD"):
+            if k in need and att.get(k):
+                try:
+                    float(att[k])
+                except ValueError:
+                    bad.append(f"{k}={att[k]!r}")
+        if missing or bad:
+            where = f"({e.dxf.insert.x * f:.3f}, {e.dxf.insert.y * f:.3f})"
+            issues.append(Issue(f"{what} block {e.dxf.name!r} ({oid or 'no id'}) at {where} not imported: "
+                                + "; ".join(([f"no {', '.join(missing)}"] if missing else []) + bad)))
+            continue
+        if not oid or oid in used_o[prefix]:
+            was, oid = oid, next_id(prefix, taken, 2)
+            issues.append(note(f"{'copy of ' + was if was else what + ' without id'} -> new {oid}"))
+        m = e.matrix44()
+        p = m.transform((0, 0, 0))
+        ax = m.transform_direction((1, 0, 0))
+        w = host_wall((p.x * f, p.y * f), (ax.x, ax.y), att.get("WALL"), walls, oid, issues)
+        if w is None:
+            continue
+        used_o[prefix].add(oid)
+        off = g.mm(project(w, (p.x * f, p.y * f))[0])
+        if is_door:
+            hinge, side, _p = _door_handing(e, w)
+            kind = att["KIND"]
+            doors.append({"id": oid, "wall_id": w["id"], "kind": kind, "offset": off,
                           "width": _m(float(att["WIDTH"]), f), "height": _m(float(att["HEIGHT"]), f),
                           "hinge": hinge if kind == "swing" else None,
-                          "opens_into": w["left"] if side > 0 else w["right"], "role": att.get("ROLE", "internal")})
+                          "opens_into": w["left"] if side > 0 else w["right"], "role": att["ROLE"]})
         else:
-            w = opening_wall(e, att, "window")
-            if w is None:
-                continue
-            p = e.matrix44().transform((0, 0, 0))
-            off, dist = _project(w, (p.x * f, p.y * f))
-            room = att.get("ROOM") or (w["left"] if w["right"] == "outside" else w["right"])
-            windows.append({"id": oid, "wall_id": w["id"], "kind": att.get("KIND", "casement"), "offset": g.mm(off),
+            room = att.get("ROOM")
+            if room not in (w["left"], w["right"]) or room == "outside":
+                inside = [s for s in (w["left"], w["right"]) if s != "outside"]
+                if len(inside) != 1:
+                    issues.append(Issue(f"{oid} in {w['id']}: cannot tell which room it lights; not imported"))
+                    continue
+                issues.append(note(f"{oid} now lights {inside[0]} (was {room or 'unknown'})"))
+                room = inside[0]
+            windows.append({"id": oid, "wall_id": w["id"], "kind": att["KIND"], "offset": off,
                             "width": _m(float(att["WIDTH"]), f), "sill": _m(float(att["SILL"]), f),
                             "head": _m(float(att["HEAD"]), f), "room_id": room})
-        if abs(dist) > max(w["thickness"] / 2, 0.05):
-            issues.append(f"{oid} sits {abs(dist):.3f} m off the centreline of {w['id']}")
 
     plan = {**{k: meta[k] for k in PLAN_META_KEYS if k in meta},
             "walls": walls, "rooms": rooms, "doors": doors, "windows": windows}
+    check_openings(plan, issues)
+    _check_outline(msp, plan, f, issues)
     areas = g.plan_areas(plan)
     for r in rooms:
         r["area_net_m2"] = areas["rooms"][r["id"]]["net"]
@@ -532,13 +603,13 @@ def read_interior(path: str | Path) -> tuple[dict, dict, list[str]]:
             continue
         x = _get_xdata(e)
         if not x.get("id"):
-            issues.append(f"furniture insert {e.dxf.name} without id ignored")
+            issues.append(note(f"furniture insert {e.dxf.name} without id ignored"))
             continue
         m = e.matrix44()
         p = m.transform((0, 0, 0))
         xa, ya = m.transform_direction((1, 0, 0)), m.transform_direction((0, 1, 0))
         if xa.x * ya.y - xa.y * ya.x < 0:
-            issues.append(f"{x['id']} is mirrored; mirroring is ignored")
+            issues.append(note(f"{x['id']} is mirrored; mirroring is ignored"))
         rot = round(math.degrees(math.atan2(xa.y, xa.x)) % 360, 3)
         items.append({"id": x["id"], "room_id": x.get("room_id", ""), "block": x.get("block", e.dxf.name),
                       "library": _none(x.get("library")), "insert": [_m(p.x, f), _m(p.y, f)],
@@ -609,17 +680,17 @@ def read_zones(path: str | Path) -> tuple[list[dict], list[str]]:
     zones, seen = [], {}
     for e in doc.modelspace().query("LWPOLYLINE"):
         layer = e.dxf.layer
-        if not layer.upper().startswith("Z-"):
+        if not layer.upper().startswith("Z-") or layer.upper() in ("Z-SPINE",) or layer.upper().startswith("Z-ENTRY-"):
             continue
         pts = list(e.get_points("xy"))
         closed = e.closed or (len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6)
         if not closed or len(pts) < 3:
-            issues.append(f"open polyline on {layer} ignored (zones must be closed)")
+            issues.append(Issue(f"open polyline on {layer} ignored (zones must be closed)"))
             continue
         x = _get_xdata(e)
         zid = x.get("id") or "Z-" + layer[2:].lower()
         if zid in seen:
-            issues.append(f"two closed polylines for {zid} (layer {layer}); kept the first")
+            issues.append(Issue(f"two closed polylines for {zid} (layer {layer}); kept the first"))
             continue
         seen[zid] = True
         ring = _ring_from_lwpolyline(e, f)

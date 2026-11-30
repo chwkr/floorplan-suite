@@ -46,6 +46,7 @@ class Finding:
     outcome: str
     message: str
     refs: list[str] = field(default_factory=list)
+    would: str | None = None    # for a warn against an unverified value: the verdict it would give (pass | fail)
 
 
 @dataclass
@@ -139,7 +140,8 @@ class Context:
         """pass/fail against a verified value; warn ("would pass/fail") against an unverified one."""
         cite = f"{rule.key} = {rule.value:g}{_unit(rule.unit)} from {rule.pack}"
         if rule.unverified:
-            return Finding(gate, "warn", f"{what} — would {'pass' if ok else 'fail'} against unverified {cite}", list(refs))
+            return Finding(gate, "warn", f"{what} — would {'pass' if ok else 'fail'} against unverified {cite}", list(refs),
+                           would="pass" if ok else "fail")
         return Finding(gate, "pass" if ok else "fail", f"{what} ({cite}, {rule.status})", list(refs))
 
 
@@ -491,7 +493,7 @@ def room_areas(ctx: Context):
     what = f"{how} areas of {len(nets)} rooms"
     if unverified:
         msg = f"{what} — would {'fail: ' + '; '.join(bad) if bad else 'pass'} against unverified area rules of {tp.ref}"
-        out.append(Finding("room_areas", "warn", msg))
+        out.append(Finding("room_areas", "warn", msg, would="fail" if bad else "pass"))
     else:
         out.append(Finding("room_areas", "fail" if bad else "pass", f"{what}: " + ("; ".join(bad) if bad else "in range")))
     return out

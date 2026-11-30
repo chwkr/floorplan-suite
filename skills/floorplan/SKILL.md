@@ -15,6 +15,7 @@ the `fps` command; these skills only decide what to run and how to talk about th
 | an approved `programme.json` and a `site.json` | 1 Zoning | fps-zoning |
 | a chosen `zoning.json` (or a zoning DXF) | 2 Plan | fps-plan |
 | a `plan.json` they are happy with | 3 Interior | fps-interior |
+| an edited DXF, or a zone sketch on `Z-` layers | — | run `fps import <file.dxf>` and explain anything it could not interpret |
 | "check this" on any stage file | — | run `fps check <file>` and explain the report |
 | "show me" | — | run `fps preview <file> -o out/previews` and open the PNG |
 

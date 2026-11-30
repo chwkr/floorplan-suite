@@ -27,9 +27,9 @@ the result like an architect and tell the user what to look at:
 - `room_areas` (net areas against the programme range) and `adjacency`.
 
 If the user wants changes:
-- walls or room sizes → edit the zoning (or the DXF centrelines once `fps import` exists) and re-run;
-- door kind, hinge or swing, window size → edit `plan.json` or the DXF blocks; do not re-run
-  `fps plan` afterwards or the edit is lost.
+- walls or room sizes → edit the zoning and re-run `fps plan`, or edit the DXF centrelines and run `fps import plan.dxf`;
+- door kind, hinge or swing, window size → edit `plan.json`, or the DXF blocks and run `fps import plan.dxf`; do not
+  re-run `fps plan` afterwards or the edit is lost. Read import's errors to the user as they are.
 
 ## Read the report
 

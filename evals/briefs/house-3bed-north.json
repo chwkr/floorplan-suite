@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "brief",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "house-3bed-north",
+    "text": "The worked example with the road on the north."
+  },
+  "building_type": "house",
+  "packs": {
+    "type": "house",
+    "code": "th-mr55",
+    "benchmark": "benchmark"
+  },
+  "rooms": [
+    {
+      "room_type": "living",
+      "count": 1
+    },
+    {
+      "room_type": "dining",
+      "count": 1
+    },
+    {
+      "room_type": "kitchen",
+      "count": 1
+    },
+    {
+      "room_type": "thai_kitchen",
+      "count": 1
+    },
+    {
+      "room_type": "laundry",
+      "count": 1
+    },
+    {
+      "room_type": "bedroom_master",
+      "count": 1,
+      "ids": [
+        "R-master"
+      ]
+    },
+    {
+      "room_type": "ensuite",
+      "count": 1
+    },
+    {
+      "room_type": "bedroom",
+      "count": 2,
+      "ids": [
+        "R-bed2",
+        "R-bed3"
+      ],
+      "names": [
+        "Bedroom 2",
+        "Bedroom 3"
+      ]
+    },
+    {
+      "room_type": "bathroom",
+      "count": 1
+    },
+    {
+      "room_type": "carport",
+      "count": 1
+    }
+  ],
+  "excluded": [
+    "altar_room",
+    "maid_room"
+  ],
+  "capacity": {
+    "occupants": null,
+    "vehicles": 2
+  },
+  "notes": []
+}

@@ -1,0 +1,396 @@
+{
+  "run": "20261130-185900",
+  "time": "2026-11-30T18:59:00",
+  "commit": "d1ac3f7",
+  "dirty": true,
+  "schema_version": "0.2.0",
+  "stages": {
+    "programme": {
+      "reached": 14,
+      "passed": 14,
+      "known": 0,
+      "failed": 0,
+      "rate": 100.0
+    },
+    "zoning": {
+      "reached": 14,
+      "passed": 4,
+      "known": 10,
+      "failed": 0,
+      "rate": 28.6
+    },
+    "plan": {
+      "reached": 11,
+      "passed": 2,
+      "known": 9,
+      "failed": 0,
+      "rate": 18.2
+    },
+    "interior": {
+      "reached": 11,
+      "passed": 11,
+      "known": 0,
+      "failed": 0,
+      "rate": 100.0
+    }
+  },
+  "metrics_mean": {
+    "net_to_gross": 0.884,
+    "circulation_pct": 6.227,
+    "compactness": 0.613,
+    "daylit_room_pct": 94.545
+  },
+  "score_mean": null,
+  "results": [
+    {
+      "id": "house-3bed",
+      "fingerprint": "c0513c01",
+      "metrics": {
+        "net_to_gross": 0.882,
+        "circulation_pct": 6.7,
+        "compactness": 0.611,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 138.62,
+        "net_m2": 122.32,
+        "habitable_rooms": 5
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-2bed",
+      "fingerprint": "e32c0861",
+      "metrics": {
+        "net_to_gross": 0.882,
+        "circulation_pct": 5.8,
+        "compactness": 0.604,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 122.12,
+        "net_m2": 107.745,
+        "habitable_rooms": 4
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-2bed-1car",
+      "fingerprint": null,
+      "metrics": null,
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        }
+      }
+    },
+    {
+      "id": "house-1bed",
+      "fingerprint": "0574f9e4",
+      "metrics": {
+        "net_to_gross": 0.877,
+        "circulation_pct": 4.5,
+        "compactness": 0.6,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 84.17,
+        "net_m2": 73.789,
+        "habitable_rooms": 3
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-4bed",
+      "fingerprint": "bba17acb",
+      "metrics": {
+        "net_to_gross": 0.893,
+        "circulation_pct": 5.6,
+        "compactness": 0.615,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 183.32,
+        "net_m2": 163.732,
+        "habitable_rooms": 6
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-3bed-north",
+      "fingerprint": "2498768b",
+      "metrics": {
+        "net_to_gross": 0.882,
+        "circulation_pct": 6.7,
+        "compactness": 0.611,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 138.62,
+        "net_m2": 122.321,
+        "habitable_rooms": 5
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-3bed-east",
+      "fingerprint": "3c3cd5f1",
+      "metrics": {
+        "net_to_gross": 0.882,
+        "circulation_pct": 6.7,
+        "compactness": 0.611,
+        "daylit_room_pct": 80.0,
+        "gross_m2": 138.62,
+        "net_m2": 122.321,
+        "habitable_rooms": 5
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-3bed-wide",
+      "fingerprint": "db828732",
+      "metrics": {
+        "net_to_gross": 0.901,
+        "circulation_pct": 5.5,
+        "compactness": 0.656,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 203.33,
+        "net_m2": 183.251,
+        "habitable_rooms": 5
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-3bed-nothai",
+      "fingerprint": "f97d8746",
+      "metrics": {
+        "net_to_gross": 0.884,
+        "circulation_pct": 6.6,
+        "compactness": 0.604,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 133.97,
+        "net_m2": 118.484,
+        "habitable_rooms": 5
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "pass"
+        },
+        "plan": {
+          "verdict": "pass"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-3bed-office",
+      "fingerprint": "1d3bd610",
+      "metrics": {
+        "net_to_gross": 0.882,
+        "circulation_pct": 7.0,
+        "compactness": 0.605,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 153.23,
+        "net_m2": 135.187,
+        "habitable_rooms": 6
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "pass"
+        },
+        "plan": {
+          "verdict": "pass"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-3bed-ibc",
+      "fingerprint": "c0513c01",
+      "metrics": {
+        "net_to_gross": 0.882,
+        "circulation_pct": 6.7,
+        "compactness": 0.611,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 138.62,
+        "net_m2": 122.32,
+        "habitable_rooms": 5
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-3bed-blindwest",
+      "fingerprint": "a6499c51",
+      "metrics": {
+        "net_to_gross": 0.882,
+        "circulation_pct": 6.7,
+        "compactness": 0.611,
+        "daylit_room_pct": 60.0,
+        "gross_m2": 138.62,
+        "net_m2": 122.32,
+        "habitable_rooms": 5
+      },
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-terrace",
+      "fingerprint": null,
+      "metrics": null,
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "pass"
+        }
+      }
+    },
+    {
+      "id": "house-tiny-lot",
+      "fingerprint": null,
+      "metrics": null,
+      "score": null,
+      "stages": {
+        "programme": {
+          "verdict": "pass"
+        },
+        "zoning": {
+          "verdict": "pass"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "site",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "id": "site-14x16",
+  "name": "14 x 16 m lot, road on the south",
+  "jurisdiction": "th-mr55",
+  "boundary": [
+    [
+      0,
+      0
+    ],
+    [
+      14,
+      0
+    ],
+    [
+      14,
+      16
+    ],
+    [
+      0,
+      16
+    ]
+  ],
+  "north_deg": 0,
+  "edges": [
+    {
+      "id": "S",
+      "a": 0,
+      "b": 1,
+      "kind": "road",
+      "setback": 2.7,
+      "openings_allowed": true,
+      "setback_provenance": {
+        "key": "site.setback.front",
+        "pack": "user",
+        "status": "assumption"
+      }
+    },
+    {
+      "id": "E",
+      "a": 1,
+      "b": 2,
+      "kind": "neighbour",
+      "setback": 2.0,
+      "openings_allowed": true,
+      "setback_provenance": {
+        "key": "planning.setback.wall_with_openings.low_rise",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    },
+    {
+      "id": "N",
+      "a": 2,
+      "b": 3,
+      "kind": "neighbour",
+      "setback": 2.0,
+      "openings_allowed": true,
+      "setback_provenance": {
+        "key": "planning.setback.wall_with_openings.low_rise",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    },
+    {
+      "id": "W",
+      "a": 3,
+      "b": 0,
+      "kind": "neighbour",
+      "setback": 2.0,
+      "openings_allowed": true,
+      "setback_provenance": {
+        "key": "planning.setback.wall_with_openings.low_rise",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    }
+  ],
+  "roads": [
+    {
+      "edge": "S",
+      "name": "Soi (local road)",
+      "width": 6.0,
+      "provenance": {
+        "key": "site.road.width",
+        "pack": "user",
+        "status": "assumption"
+      }
+    }
+  ],
+  "access_points": [
+    {
+      "id": "AP-vehicle",
+      "kind": "vehicle",
+      "edge": "S",
+      "point": [
+        4.387,
+        0
+      ],
+      "width": 5.0
+    },
+    {
+      "id": "AP-pedestrian",
+      "kind": "pedestrian",
+      "edge": "S",
+      "point": [
+        9.427,
+        0
+      ],
+      "width": 1.2
+    },
+    {
+      "id": "AP-service",
+      "kind": "service",
+      "edge": "S",
+      "point": [
+        12.973,
+        0
+      ],
+      "width": 1.0
+    }
+  ],
+  "trees": [],
+  "neighbours": [
+    {
+      "edge": "E",
+      "use": "detached house",
+      "height": 4.5
+    },
+    {
+      "edge": "N",
+      "use": "detached house",
+      "height": 4.5
+    },
+    {
+      "edge": "W",
+      "use": "detached house",
+      "height": 4.5
+    }
+  ],
+  "climate": {
+    "zone": "tropical_humid",
+    "latitude": 13.75,
+    "hemisphere": "north",
+    "prevailing_winds": [
+      {
+        "season": "southwest monsoon (May-Oct)",
+        "from_deg": 225
+      },
+      {
+        "season": "northeast monsoon (Nov-Feb)",
+        "from_deg": 45
+      }
+    ],
+    "strategies": [
+      "shading",
+      "cross_ventilation",
+      "deep_eaves",
+      "minimise_west_glazing"
+    ],
+    "provenance": {
+      "key": "site.climate",
+      "pack": "assumption",
+      "status": "assumption"
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A-01",
+      "text": "Lot is flat; no trees to keep.",
+      "source": "brief",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-02",
+      "text": "Climate profile is generic central-Thailand (Bangkok latitude); confirm wind data for the actual site.",
+      "source": "assumption",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-03",
+      "text": "Road width 6.0 m assumed.",
+      "value": 6.0,
+      "source": "assumption",
+      "status": "to_confirm"
+    }
+  ]
+}

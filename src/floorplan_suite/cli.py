@@ -10,10 +10,11 @@ from . import SCHEMA_VERSION, __version__
 
 # subcommand -> (help, phase that implements it)
 STUBS = {
-    "import": ("edited plan.dxf -> plan.json (ids matched via XDATA)", "phase 3"),
-    "eval": ("run the eval set and print pass rates", "phase 3"),
     "pack": ("list / validate / show packs", "phase 5"),
 }
+
+
+MAX_CHANGES = 20     # lines of the fps import change list
 
 
 def _check(ns) -> int:
@@ -119,6 +120,7 @@ def _programme(ns) -> int:
 
 @_stage_errors
 def _zoning(ns) -> int:
+    from . import dxf_io
     from .stagefiles import load_json, write_json
     from .zoning import build_zoning
     prog, site = load_json(ns.programme), load_json(ns.site)
@@ -130,6 +132,7 @@ def _zoning(ns) -> int:
     for n, (doc, notes) in enumerate(options, 1):
         path = out if n == 1 else out.with_name(f"{out.stem}-option-{n}{out.suffix}")
         write_json(doc, path)
+        dxf_io.write_zoning(doc, path.with_suffix(".dxf"), site)  # editable zones; fps import reads them back
         pl = doc["placement"]
         print(f"option {n}: {path.name} — private wing {pl['private_side']}, footprint "
               f"{pl['footprint']['width']:g} x {pl['footprint']['depth']:g} m, score {pl['score']:g}")
@@ -194,6 +197,84 @@ def _interior(ns) -> int:
     return 0 if ok else 1
 
 
+@_stage_errors
+def _import(ns) -> int:
+    from . import importer
+    from .reconcile import errors
+    from .schema import validate_stage
+    from .stagefiles import load_json, write_json
+    dxf = Path(ns.dxf)
+    if not dxf.is_file():
+        print(f"fps import: {dxf} not found", file=sys.stderr)
+        return 1
+    kind = importer.drawing_kind(dxf)
+    if kind is None:
+        print(f"fps import: {dxf.name} has no A-WALL-CNTR-* walls and no Z-<ROOM> zones; nothing to import", file=sys.stderr)
+        return 1
+    out = Path(ns.output or dxf.with_name(f"{kind}.json"))
+    if kind == "plan":
+        doc, issues = importer.import_plan(dxf, out)
+    else:
+        doc, issues = importer.import_zoning(dxf, out, programme=ns.programme, site=ns.site)
+    bad = errors(issues)
+    notes = [i for i in issues if i not in bad]
+    if not bad:
+        bad = validate_stage(doc, kind)[:5]
+    if bad:
+        print(f"{dxf.name}: not imported, {out.name} left as it was — {len(bad)} thing(s) I can't interpret:", file=sys.stderr)
+        print("\n".join(f"  ERROR    {i}" for i in bad), file=sys.stderr)
+        if notes:
+            print("\n".join(f"  note: {i}" for i in notes), file=sys.stderr)
+        return 1
+    before = load_json(out) if out.is_file() and kind == "plan" else None
+    write_json(doc, out)
+    count = f"{len(doc['walls'])} walls, {len(doc['rooms'])} rooms, {len(doc['doors'])} doors, " \
+            f"{len(doc['windows'])} windows" if kind == "plan" else f"{len(doc['zones'])} zones, {len(doc['entries'])} entries"
+    print(f"{dxf.name} -> {out}: {count}")
+    if before is not None:
+        changes = importer.diff_plans(before, doc)
+        print(f"  {len(changes)} change(s) from the {out.name} it replaces:" if changes else f"  no change from {out.name}")
+        for c in changes[:MAX_CHANGES]:
+            print(f"    {c}")
+        if len(changes) > MAX_CHANGES:
+            print(f"    ... and {len(changes) - MAX_CHANGES} more")
+    for i in notes:
+        print(f"  note: {i}")
+    lines, ok = _gate_lines(doc, out)
+    print("\n".join(lines[1:]))
+    return 0 if ok else 1
+
+
+def _eval(ns) -> int:
+    from . import evals
+    folder = Path(ns.evals_dir) if ns.evals_dir else evals.EVALS_DIR
+    out_root = Path(ns.results) if ns.results else folder / "results"
+    if not (folder / "cases.yaml").is_file():
+        print(f"fps eval: no cases.yaml in {folder}", file=sys.stderr)
+        return 1
+    try:
+        doc = evals.run_set(folder, out_root, only=ns.only, say=print)
+    except evals.EvalError as e:
+        print(f"fps eval: {e}", file=sys.stderr)
+        return 1
+    print(f"fps eval {doc['run']}: {len(doc['results'])} case(s), expectations per stage")
+    print("\n".join(evals.lines(doc)))
+    old = evals.load_json(Path(ns.compare) / "results.json") if ns.compare else \
+        (evals.previous(out_root, doc["run"], ns.only) or evals.baseline(folder, ns.only))
+    if old:
+        ch = evals.compare(old, doc)
+        print(f"  compared with {old['run']}: " + ("no change" if not ch else f"{len(ch)} change(s)"))
+        for c in ch[:MAX_CHANGES]:
+            print(f"    {c}")
+    print(f"  results: {doc['folder']} (contact_sheet.png, summary.csv, results.json); trend: {out_root / 'history.csv'}")
+    if ns.save_baseline:
+        if ns.only:
+            print("  --save-baseline ignored: run the whole set (without --only) to set a baseline", file=sys.stderr)
+        else:
+            print(f"  baseline: {evals.save_baseline(doc, folder)} (commit it)")
+    return 1 if evals.failed(doc) else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="fps", description="floorplan-suite: brief -> furnished 2D floor plan.")
     p.add_argument("--version", action="version",
@@ -228,10 +309,25 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("-o", "--output", help="default: interior.json next to the plan")
     sp.set_defaults(func=_interior)
 
+    sp = sub.add_parser("import", help="edited plan.dxf -> plan.json, or a zone drawing -> zoning.json (ids matched via XDATA)")
+    sp.add_argument("dxf")
+    sp.add_argument("--programme", help="zone sketch only: programme.json (default: the one the drawing refers to)")
+    sp.add_argument("--site", help="zone sketch only: site.json (default: the one the drawing refers to)")
+    sp.add_argument("-o", "--output", help="default: plan.json / zoning.json next to the DXF")
+    sp.set_defaults(func=_import)
+
     sp = sub.add_parser("check", help="run the gates on stage files and print a short report")
     sp.add_argument("files", nargs="+", help="stage JSON files (site, programme, zoning, plan, interior)")
     sp.add_argument("--fix", action="store_true", help="apply safe automatic fixes and save the file")
     sp.set_defaults(func=_check)
+
+    sp = sub.add_parser("eval", help="run the eval set: pass rate per stage, design metrics, contact sheet")
+    sp.add_argument("--only", nargs="+", metavar="CASE", help="run only these cases")
+    sp.add_argument("--evals-dir", help="folder with cases.yaml (default: evals/)")
+    sp.add_argument("--results", help="where runs are saved (default: <evals-dir>/results)")
+    sp.add_argument("--compare", metavar="RUN_DIR", help="an earlier run folder (default: the latest one of the same cases)")
+    sp.add_argument("--save-baseline", action="store_true", help="also write evals/baseline.json, the committed run to compare with")
+    sp.set_defaults(func=_eval)
 
     sp = sub.add_parser("migrate", help="upgrade stage files to the current schema_version")
     sp.add_argument("files", nargs="+")

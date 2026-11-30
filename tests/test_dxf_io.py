@@ -226,11 +226,11 @@ def test_moved_door_keeps_its_id_and_new_offset(house, plan_dxf, tmp_path):
     d = _door(house["plan"], "D-07")
     w = next(x for x in house["plan"]["walls"] if x["id"] == d["wall_id"])
     _, u, _, _ = g.wall_frame(w)
-    _door_inserts(doc)["D-07"].translate(u[0] * 300, u[1] * 300, 0)
+    _door_inserts(doc)["D-07"].translate(-u[0] * 50, -u[1] * 50, 0)  # its wall is 1.8 m long: 300 would overrun the end
     doc.saveas(tmp_path / "edited.dxf")
     back, issues = dx.read_plan(tmp_path / "edited.dxf")
     assert issues == []
-    assert _door(back, "D-07")["offset"] == pytest.approx(d["offset"] + 0.3, abs=1e-3)
+    assert _door(back, "D-07")["offset"] == pytest.approx(d["offset"] - 0.05, abs=1e-3)
     assert _door(back, "D-07")["hinge"] == d["hinge"]
 
 

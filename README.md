@@ -2,7 +2,7 @@
 
 An open-source toolkit for architects and urban designers. It turns an architectural brief into a furnished 2D floor plan in four separate stages that you can re-run one at a time. You check, hand-edit or redraw each stage's output in CAD before the next stage runs.
 
-> **Status: thin slice (v0.1 in progress).** The four stage commands run end to end for single-storey houses, with one zoning archetype (`linear`) on rectangular lots. Schemas, research packs, DXF read/write, previews, gate checks and migration exist. CAD import, evals and more building types come next. See [DISCLAIMER.md](DISCLAIMER.md): this is a design aid, not a permit compliance check.
+> **Status: thin slice (v0.1 in progress).** The four stage commands run end to end for single-storey houses, with one zoning archetype (`linear`) on rectangular lots. Schemas, research packs, DXF read/write, CAD import, previews, gate checks, migration and an eval set exist. Deeper stages and more building types come next. See [DISCLAIMER.md](DISCLAIMER.md): this is a design aid, not a permit compliance check.
 
 ## The four stages
 
@@ -10,7 +10,7 @@ An open-source toolkit for architects and urban designers. It turns an architect
 |---|---|---|---|
 | 0 Programme | `fps programme brief.json` | `brief.json` (the brief in structured form) + building-type pack + code pack | `programme.json`: rooms, net areas, adjacency, routes, capacity, occupant load, sanitary and exit counts, **every assumption listed** |
 | 1 Zoning | `fps zoning programme.json site.json [--private-side west] [--variants 3]` | `programme.json` + `site.json` + code pack | `zoning.json`: buildable envelope, structural grid, zone polygons, entries, main spine, guest / family / service routes |
-| 2 Plan | `fps plan zoning.json` | `zoning.json` (your own zoning DXF on `Z-<ROOMNAME>` layers comes with `fps import`) | `plan.json` + `plan.dxf`: walls, doors, windows, circulation |
+| 2 Plan | `fps plan zoning.json` | `zoning.json` (from stage 1, or your own zone drawing through `fps import`) | `plan.json` + `plan.dxf`: walls, doors, windows, circulation |
 | 3 Interior | `fps interior plan.json` | `plan.json` | `interior.json` + `interior.dxf`: the **furnished plan** (walls, openings, furniture and fixtures) |
 
 Other commands:
@@ -21,8 +21,9 @@ Other commands:
   - The report lists every value that came from a parent pack or the benchmark.
 - `fps preview <file.json> [--format svg|png] [-o folder]`: draws any stage file, loading the files it refers to (works now).
 - `fps migrate <file.json> [--write]`: upgrades old files to the current schema; dry run unless `--write` (works now; no steps yet, 0.1.0 is the first schema).
-- `fps import`: reads an edited `plan.dxf` back into `plan.json`, so your CAD edits survive reruns.
-- `fps eval`: runs the regression set.
+- `fps import plan.dxf`: reads an edited drawing back into `plan.json` and lists what changed, so your CAD edits survive re-running `fps interior`. `fps plan` would overwrite them. Anything it cannot interpret is an error: it is listed and nothing is written.
+- `fps import zones.dxf [--programme …] [--site …]`: a zone drawing on `Z-<ROOM>` layers becomes `zoning.json` (see "Drawing your own zones").
+- `fps eval`: runs the eval set in `evals/` and prints the pass rate per stage (see [evals/README.md](evals/README.md)).
 - `fps pack`: lists and validates packs.
 
 Each stage command writes its file, prints a short summary and runs that stage's gates. The agent's part (in `skills/`) is judgement: reading the brief into `brief.json`, choosing the archetype and which side the private wing takes, and explaining the reports.
@@ -45,13 +46,15 @@ Each stage command writes its file, prints a short summary and runs that stage's
 
 | Layer | Holds | Edit it? |
 |---|---|---|
-| `A-WALL-CNTR-EXTR` / `-INTR` / `-PRTN` / `-VIRT` | wall **centrelines** (one LINE per wall); the layer is the wall type | **Yes.** Move a line to move the wall; move it to another layer to change its type and thickness. These lines don't print. |
-| `A-WALL`, `A-WALL-PATT` | wall outlines and solid hatch | No: redrawn from the centrelines on every export, ignored on import |
+| `A-WALL-CNTR-EXTR` / `-INTR` / `-PRTN` / `-VIRT` | wall **centrelines** (one LINE per wall); the layer is the wall type | **Yes.** This is the plan: rooms are the closed cells these lines form. STRETCH a wall with the ends that meet it and its openings; a straight wall between two others can just be moved. Move a line to another layer to change its type. These lines don't print. |
+| `A-WALL`, `A-WALL-PATT` | wall outlines and solid hatch | No: redrawn from the centrelines on every export; import says so if they differ |
 | `A-DOOR`, `A-GLAZ` | door and window blocks with attributes (ID, KIND, WIDTH, HEIGHT or SILL/HEAD, WALL) | **Yes.** Slide them along their wall; MIRROR a door to change its hinge side or swing |
-| `A-AREA`, `A-AREA-IDEN` | room boundaries (on the wall centrelines, not printed) and room name + net area | Boundaries yes; labels are redrawn |
+| `A-AREA`, `A-AREA-IDEN` | room boundaries (on the wall centrelines, not printed) and room name + net area | The boundary carries the room's id; its shape is taken from the walls. Edit the name label to rename the room; the area label is redrawn |
 | `A-FURN`, `A-FLOR-FIXT`, `A-FURN-PLHD` | furniture, plumbing and kitchen fixtures, placeholders for missing blocks | Yes |
 | `Z-<ZONE>` (e.g. `Z-LIVING`) | zone polylines in a zoning drawing; also how you sketch your own zones | Yes |
 | `S-GRID`, `C-PROP`, `A-SITE-ENVL`, `A-ANNO-ROUT` | grid, lot boundary, buildable envelope, routes | Reference only |
+
+**Drawing your own zones.** Draw one closed polyline per room on `Z-<ROOM>`: the room id without `R-` (`Z-BED2`, `Z-THAI-KITCHEN`) or a room type the programme has once (`Z-LAUNDRY`); the corridor on `Z-CORRIDOR`. Add an open polyline on `Z-SPINE` for the main circulation and a POINT on `Z-ENTRY-MAIN` (also `-VEHICLE`, `-SERVICE`) on the edge of the zone it enters. `fps import` derives the rest from the programme, site and packs, and lists anything missing or ambiguous instead of filling it in. `fps zoning` also writes an editable `zoning.dxf`.
 
 Drawings are in millimetres, DXF R2018, with text sized for 1:100. File-level data such as refs, wall types and assumptions is kept in the DXF, so a round trip loses nothing.
 
@@ -113,13 +116,13 @@ python -m venv .venv
 ## Layout
 
 ```
-src/floorplan_suite/   core: CLI, schemas, packs, geometry, dxf_io, preview, gates, migrate (works with no AI at all)
+src/floorplan_suite/   core: CLI, schemas, packs, geometry, dxf_io, preview, gates, reconcile, importer, evals, migrate (works with no AI at all)
 packs/                 types/, codes/, base/benchmark.yaml, blocks/
 examples/              one file per stage, per building type
 skills/                thin SKILL.md files for agents: a router plus one per stage
 adapters/              AGENTS.md / MCP server (later phase)
 .claude-plugin/        Claude Code plugin manifest
-evals/                 regression briefs (later phase)
+evals/                 eval briefs, sites, expectations, scores and baseline
 tools/                 maintenance scripts (example generator)
 out/                   your previews and exports (not committed)
 tests/

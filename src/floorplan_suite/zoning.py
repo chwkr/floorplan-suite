@@ -487,6 +487,41 @@ def _labels(n: int, letters: bool) -> list[str]:
     return [chr(65 + i) if letters else str(i + 1) for i in range(n)]
 
 
+def _grid(inp: Inputs, xs: list[float], ys: list[float]) -> dict:
+    tp = inp.type_pack
+    gr = tp.data["grid"]
+    gprov = [{"key": f"grid.{k}", "pack": tp.origin_of("grid", k), "status": gr[k]["status"],
+              "fallback": tp.is_inherited("grid", k)} for k in ("span_min", "span_max", "span_preferred")]
+    return {"origin": [xs[0], ys[0]], "angle_deg": 0,
+            "x_spans": [g.mm(b - a) for a, b in zip(xs, xs[1:])], "y_spans": [g.mm(b - a) for a, b in zip(ys, ys[1:])],
+            "x_labels": _labels(len(xs), True), "y_labels": _labels(len(ys), False), "provenance": gprov}
+
+
+def grid_doc(inp: Inputs, pts: list) -> dict:
+    """Structural grid for zones that were drawn, not solved: lines picked from the zone vertices (`pts`)."""
+    gr = inp.type_pack.data["grid"]
+    axes = []
+    for k in (0, 1):
+        lo, hi = min(p[k] for p in pts), max(p[k] for p in pts)
+        lines = _grid_lines([p[k] - lo for p in pts], gr["span_min"]["value"], gr["span_max"]["value"], g.mm(hi - lo))
+        axes.append([g.mm(lo + v) for v in lines])
+    return _grid(inp, *axes)
+
+
+def envelope_doc(inp: Inputs, site: dict, env: Polygon) -> dict:
+    """zoning.json `envelope`: the buildable polygon, its sources and the coverage limit of the code pack."""
+    prov = []
+    for e in site["edges"]:
+        if e["setback_provenance"] not in prov:
+            prov.append(e["setback_provenance"])
+    doc = {"polygon": g.ring_of(env), "area_m2": g.mm(env.area), "provenance": prov}
+    rules = [x for x in inp.res.applicable(inp.bt, category="planning") if x.key.startswith("planning.open_space.min_ratio")]
+    if rules:
+        doc["max_coverage_m2"] = g.mm(g.polygon(site["boundary"]).area * (1 - rules[0].value / 100))
+        prov.append(rules[0].provenance())
+    return doc
+
+
 def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_side: str = "auto",
                  variants: int = 1, dirs=None, refs: dict | None = None) -> list[tuple[dict, list[str]]]:
     """Zoning options, best first: [(zoning, notes)]."""
@@ -702,33 +737,14 @@ def _zoning_doc(inp: Inputs, site, frame: Frame, lay: Layout, n: int, of: int, a
              "width": g.mm(lay.wc - inp.t_int), "zones": [zone_of[lead], "Z-corridor"]}
 
     # grid: lines on the wing boundaries (u) and room boundaries (v)
-    tp = inp.type_pack
-    gr = tp.data["grid"]
-    gprov = [{"key": f"grid.{k}", "pack": tp.origin_of("grid", k), "status": gr[k]["status"],
-              "fallback": tp.is_inherited("grid", k)} for k in ("span_min", "span_max", "span_preferred")]
+    gr = inp.type_pack.data["grid"]
     us = _grid_lines([lay.wa, lay.wa + lay.wc], gr["span_min"]["value"], gr["span_max"]["value"], lay.W)
     vs = _grid_lines(lay.stacks["a"] + lay.stacks["b"], gr["span_min"]["value"], gr["span_max"]["value"], lay.D)
     pts = [frame.pt(u, v) for u in us for v in vs]
-    xs = sorted({p[0] for p in pts})
-    ys = sorted({p[1] for p in pts})
-    grid = {"origin": [xs[0], ys[0]], "angle_deg": 0,
-            "x_spans": [g.mm(b - a) for a, b in zip(xs, xs[1:])], "y_spans": [g.mm(b - a) for a, b in zip(ys, ys[1:])],
-            "x_labels": _labels(len(xs), True), "y_labels": _labels(len(ys), False), "provenance": gprov}
+    grid = _grid(inp, sorted({p[0] for p in pts}), sorted({p[1] for p in pts}))
     # module is measured from the grid origin: the footprint corner
     grid["origin"] = [min(p[0] for z in zones for p in z["polygon"]), min(p[1] for z in zones for p in z["polygon"])]
-
-    # envelope
-    lot = g.polygon(site["boundary"]).area
-    env_prov = []
-    for e in site["edges"]:
-        p = e["setback_provenance"]
-        if p not in env_prov:
-            env_prov.append(p)
-    envelope_doc = {"polygon": g.ring_of(env), "area_m2": g.mm(env.area), "provenance": env_prov}
-    os_rules = [x for x in res.applicable(bt, category="planning") if x.key.startswith("planning.open_space.min_ratio")]
-    if os_rules:
-        envelope_doc["max_coverage_m2"] = g.mm(lot * (1 - os_rules[0].value / 100))
-        env_prov.append(os_rules[0].provenance())
+    env_doc = envelope_doc(inp, site, env)
 
     mod_rule = res.lookup("construction.module", bt)
     assumptions = [
@@ -749,7 +765,7 @@ def _zoning_doc(inp: Inputs, site, frame: Frame, lay: Layout, n: int, of: int, a
         "building_type": bt, "north_deg": site["north_deg"],
         "module": {"value": inp.module, "provenance": mod_rule.provenance()},
         "setbacks_applied": applied,
-        "envelope": envelope_doc,
+        "envelope": env_doc,
         "grid": grid,
         "archetype": archetype,
         "placement": {"front": front, "private_side": private_side, "service_side": service_side,
