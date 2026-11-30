@@ -1,0 +1,78 @@
+# Condominium dwelling unit. Extends residential: lists only what differs.
+# Starts from a fixed unit envelope (site.json envelope_type: unit), not a lot with setbacks.
+# A studio (no separate bedroom) is not covered yet.
+
+pack_kind: type
+pack_id: condo-unit
+pack_version: 0.1.0
+extends: residential
+abstract: false
+description: Apartment unit inside a fixed envelope (boundary, columns, shafts, entrance, facade or balcony side).
+building_types: [condo_unit]
+researched: 2026-11-30
+review: {status: draft, by: null, date: null}
+
+site: {envelope: unit, street_frontage: false}
+
+room_types:
+  balcony: {label: Balcony, enclosed: false, habitable: false}
+
+programme:
+  required: [living, kitchen, bedroom_master, bathroom]
+  optional: [dining, bedroom, ensuite, laundry, storage, home_office, balcony]
+
+areas:
+  living:         {basis: per_occupant, value: 5.0, unit: m2_per_person, min_m2: 10.8, max_m2: 30.0, source: "floorplan-suite v0.1 starter value (minimum = furniture minimum)", status: unverified}
+  dining:         {basis: per_room, value: 9.0, unit: m2, min_m2: 8.1, max_m2: 14.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  kitchen:        {basis: per_room, value: 5.0, unit: m2, min_m2: 4.4, max_m2: 10.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  bedroom_master: {basis: per_room, value: 12.0, unit: m2, min_m2: 10.0, max_m2: 18.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  balcony:        {basis: per_room, value: 3.0, unit: m2, min_m2: 1.5, max_m2: 8.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+
+adjacency:
+  must_touch:  [[living, kitchen], [living, dining], [bedroom_master, ensuite], [living, balcony]]
+  never_touch: []
+  prefer_near: [[kitchen, bathroom], [kitchen, laundry], [bathroom, ensuite]]   # wet rooms near the shafts
+  open_plan:   [[living, dining], [living, kitchen], [living, corridor], [dining, corridor]]
+
+zones:
+  public:      [living, dining, balcony]
+  private:     [bedroom_master, bedroom, bathroom, ensuite, home_office]
+  service:     [kitchen, laundry, storage]
+  circulation: [corridor]
+
+routes:
+  separate: [guest, family]          # one entrance door
+  entry: {guest: main, family: main}
+  reach:
+    guest: [living, dining, balcony]
+  must_not_cross: []
+
+archetypes:    # implemented in the zoning deepening; fps zoning refuses until then
+  - {id: unit_facade, description: "Fixed envelope: entrance and wet rooms at the corridor side and shafts, living and bedrooms on the facade."}
+
+blocks: [condo-blocks, residential-blocks]
+
+furnishing:
+  living:  {required: {sofa_2: 1, coffee_table_1200: 1, tv_unit_1800: 1}, optional: {armchair: 1}}
+  dining:  {required: {dining_table_1200: 1, dining_chair: 4}, optional: {}}
+  balcony: {required: {}, optional: {ac_condenser: 1, balcony_chair: 2}}
+
+rules:    # same keys as the benchmark: these replace it for a condo unit
+  furniture_minimums.dining.short_side:
+    category: furniture_minimums
+    applies_to: {building_types: [condo_unit], room_types: [dining]}
+    value: 2.7
+    unit: m
+    source: "Derived: dining_table_1200 width (0.8) + 2 x clearances.dining.chair_zone (0.9), rounded up to module"
+    url: null
+    status: unverified
+    derived_from: [blocks.dining_table_1200, clearances.dining.chair_zone]
+  furniture_minimums.dining.long_side:
+    category: furniture_minimums
+    applies_to: {building_types: [condo_unit], room_types: [dining]}
+    value: 3.0
+    unit: m
+    source: "Derived: dining_table_1200 length (1.2) + 2 x clearances.dining.chair_zone (0.9)"
+    url: null
+    status: unverified
+    derived_from: [blocks.dining_table_1200, clearances.dining.chair_zone]

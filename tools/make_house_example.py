@@ -316,14 +316,15 @@ programme = {
                               prov("ergonomics.door.min_clear_width.room")]},
     "totals": {"net_m2": net_sum, "net_with_circulation_m2": round(net_sum * (1 + CIRC_PCT / 100), 2)},
     "assumptions": [
-        {"id": "A-01", "text": f"Occupancy {OCCUPANTS:g} persons from bedroom capacity (2 + 1.5 + 1.5).", "value": OCCUPANTS, "source": f"{TYPE.origin_of('capacity')} capacity", "status": "to_confirm"},
+        {"id": "A-01", "refs": ["occupant_load"], "text": f"Occupancy {OCCUPANTS:g} persons from bedroom capacity (2 + 1.5 + 1.5).", "value": OCCUPANTS, "source": f"{TYPE.origin_of('capacity')} capacity", "status": "to_confirm"},
         {"id": "A-02", "text": "Living and dining are one open space (no wall between them).", "source": "brief: living/dining", "status": "to_confirm"},
         {"id": "A-03", "text": "Thai wet kitchen sits behind the kitchen, opening to the service side.", "source": "brief", "status": "confirmed"},
         {"id": "A-04", "text": "Laundry is an enclosed room with a service door to the side yard, not an open yard.", "source": "assumption", "status": "to_confirm"},
         {"id": "A-05", "text": "Carport is roofed but open-sided; it is not counted as enclosed floor area.", "source": "assumption", "status": "to_confirm"},
         {"id": "A-06", "text": "No altar room, maid's room or home office.", "source": "brief (not requested)", "status": "to_confirm"},
-        {"id": "A-07", "text": "All area targets are unverified starter values from the type pack.", "source": f"{TYPE.ref} / {TYPE.origin_of('areas', 'living')}", "status": "to_confirm"},
-        {"id": "A-08", "text": "Single exit is sufficient for a single-storey dwelling; carport door is a second way out.", "source": "assumption", "status": "to_confirm"},
+        {"id": "A-07", "refs": ["areas"], "text": "All area targets are unverified starter values from the type pack.", "source": f"{TYPE.ref} / {TYPE.origin_of('areas', 'living')}", "status": "to_confirm"},
+        {"id": "A-08", "refs": ["egress.exits_min"], "text": "Single exit is sufficient for a single-storey dwelling; carport door is a second way out.", "source": "assumption", "status": "to_confirm"},
+        {"id": "A-09", "refs": ["circulation"], "text": f"Circulation allowance {CIRC_PCT} % assumed.", "value": CIRC_PCT, "source": "assumption", "status": "to_confirm"},
     ],
 }
 

@@ -101,6 +101,17 @@
       },
       "description": "Optional room types the client does not want (recorded as assumptions)."
     },
+    "area": {
+      "type": "object",
+      "description": "Only when the client stated a total. net = enclosed rooms only; net_with_circulation adds the pack's circulation allowance. Give a range, or min = max for one figure. Open rooms (carport, terrace, balcony) are never counted.",
+      "properties": {
+        "basis": {"enum": ["net", "net_with_circulation"]},
+        "min_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "max_m2": {"$ref": "common.schema.json#/$defs/area_m2"}
+      },
+      "required": ["basis", "min_m2", "max_m2"],
+      "additionalProperties": false
+    },
     "capacity": {
       "type": "object",
       "properties": {

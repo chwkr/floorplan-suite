@@ -165,9 +165,10 @@ def _site(ax, site, ctx):
     b = site["boundary"]
     _poly(ax, b, facecolor="#f7f4ea", edgecolor="#9a7b2f", lw=1.4)
     n = len(b)
+    unit = site.get("unit")
     setbacks = [0.0] * n
     for e in site["edges"]:
-        setbacks[e["a"]] = e["setback"]
+        setbacks[e["a"]] = e.get("setback", 0.0)
     env = g.setback_envelope(b, setbacks)
     _shape(ax, env, facecolor="none", edgecolor="#9a7b2f", lw=0.9, ls="--")
     for e in site["edges"]:
@@ -178,7 +179,7 @@ def _site(ax, site, ctx):
         nx, ny = uy, -ux  # outward for a CCW boundary
         ang = math.degrees(math.atan2(uy, ux))
         ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
-        ax.text(mx + nx * 0.6, my + ny * 0.6, f"{e['id']}: {e['kind']}, setback {e['setback']:g} m",
+        ax.text(mx + nx * 0.6, my + ny * 0.6, f"{e['id']}: {e['kind']}" + (f", setback {e['setback']:g} m" if "setback" in e else ""),
                 ha="center", va="center", rotation=ang, fontsize=7)
     for road in site.get("roads", []):
         e = next(x for x in site["edges"] if x["id"] == road["edge"])
@@ -200,7 +201,18 @@ def _site(ax, site, ctx):
         ax.text(x, y + 0.5, ap["id"].replace("AP-", ""), ha="center", fontsize=7)
     for t in site.get("trees", []):
         ax.add_patch(Circle(t["point"], t.get("canopy", 4) / 2, facecolor="#a9d18e", edgecolor="#5b8c3a", alpha=0.6))
+    for ring in (unit or {}).get("shafts", []):
+        _poly(ax, ring, facecolor="#ffffff", edgecolor=INK, lw=0.9, hatch="xx")
+    for ring in (unit or {}).get("columns", []):
+        _poly(ax, ring, facecolor="#555555", edgecolor=INK, lw=0.9)
+    if unit:
+        x, y = unit["entrance"]["point"]
+        ax.plot([x], [y], marker="^", color=ROUTE_COLOUR["guest"], ms=8)
     _winds(ax, site)
+    if unit:
+        from .programme import unit_area
+        return (f"Unit — {site.get('name', site.get('id', ''))}",
+                f"Clear floor {unit_area(site):.1f} m² (less columns and shafts) · climate {site['climate']['zone']}")
     lot = g.polygon(b).area
     return (f"Site — {site.get('name', site.get('id', ''))}",
             f"Lot {lot:.0f} m² · buildable envelope (dashed) {env.area:.0f} m² · climate {site.get('climate', {}).get('zone', '?')}")
@@ -263,7 +275,7 @@ def _programme(ax, prog, ctx):
         ax.add_patch(Circle(c, radius[r["id"]], facecolor=ZONE_FILL[r["zone"]], edgecolor=INK, lw=0.9,
                             ls=edge.get(r.get("requested_by"), "-"), zorder=2))
         ax.text(c[0], c[1] + 0.25, r["name"], ha="center", va="center", fontsize=7, zorder=3)
-        ax.text(c[0], c[1] - 0.45, f"{r['area_net_m2']['target']:g} m²", ha="center", va="center", fontsize=6,
+        ax.text(c[0], c[1] - 0.45, f"{round(r['area_net_m2']['target'], 1):g} m²", ha="center", va="center", fontsize=6,
                 color="#555555", zorder=3)
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], label=k.replace("_", " "), **v) for k, v in styles.items()]
@@ -280,7 +292,7 @@ def _programme(ax, prog, ctx):
     return (f"Programme — {prog['project']['name']}  [{status}]",
             f"{len(rooms)} rooms · {cap['occupants']:g} occupants"
             + (f" · {cap['vehicles']} vehicles" if cap.get("vehicles") else "")
-            + f" · net {prog['totals']['net_m2']:g} m² · bubble area = target net area")
+            + f" · net {round(prog['totals']['net_m2'], 1):g} m² · bubble area = target net area")
 
 
 # --------------------------------------------------------------------------- zoning

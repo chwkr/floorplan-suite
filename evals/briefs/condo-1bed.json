@@ -1,0 +1,47 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "brief",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "condo-1bed",
+    "text": "1-bedroom condo unit with a balcony, 34 m2 shell."
+  },
+  "building_type": "condo_unit",
+  "packs": {
+    "type": "condo-unit",
+    "code": "th-mr55",
+    "benchmark": "benchmark"
+  },
+  "rooms": [
+    {
+      "room_type": "living",
+      "count": 1
+    },
+    {
+      "room_type": "kitchen",
+      "count": 1
+    },
+    {
+      "room_type": "bedroom_master",
+      "count": 1
+    },
+    {
+      "room_type": "bathroom",
+      "count": 1
+    },
+    {
+      "room_type": "balcony",
+      "count": 1
+    }
+  ],
+  "excluded": [],
+  "capacity": {
+    "occupants": null,
+    "vehicles": 0
+  },
+  "notes": []
+}

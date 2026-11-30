@@ -1,0 +1,56 @@
+# Small street shop. Extends retail: adds the display zone at the street.
+
+pack_kind: type
+pack_id: shop
+pack_version: 0.1.0
+extends: retail
+abstract: false
+description: Small street-front shop with display zone, sales floor, counter, store and staff WC.
+building_types: [shop]
+researched: 2026-11-30
+review: {status: draft, by: null, date: null}
+
+room_types:
+  display_zone: {label: Display zone, enclosed: true, habitable: false}
+
+programme:
+  required: [display_zone, sales_floor, counter, storage, staff_wc]
+  optional: []
+
+areas:
+  display_zone: {basis: ratio, of: sales_floor, value: 0.2, unit: ratio, min_m2: 2.3, max_m2: 20.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+
+adjacency:
+  must_touch:  [[display_zone, sales_floor], [sales_floor, counter], [sales_floor, storage]]
+  never_touch: [[display_zone, staff_wc], [display_zone, storage]]
+  open_plan:   [[display_zone, sales_floor], [sales_floor, counter]]
+
+zones:
+  public: [display_zone, sales_floor, counter]
+
+routes:
+  reach:
+    customer: [display_zone, sales_floor, counter]
+
+furnishing:
+  display_zone: {required: {display_platform_1500: 1}, optional: {mannequin: 2}}
+
+rules:
+  furniture_minimums.display_zone.short_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [display_zone]}
+    value: 1.5
+    unit: m
+    source: "Derived: display_platform_1500 depth (0.6) + viewing clearance (0.9)"
+    url: null
+    status: unverified
+    derived_from: [blocks.display_platform_1500]
+  furniture_minimums.display_zone.long_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [display_zone]}
+    value: 1.5
+    unit: m
+    source: "Derived: display_platform_1500 length (1.5)"
+    url: null
+    status: unverified
+    derived_from: [blocks.display_platform_1500]

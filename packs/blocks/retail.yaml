@@ -3,7 +3,7 @@
 
 pack_kind: blocks
 pack_id: retail
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: null
 description: Display, counter and back-of-house blocks for small shops.
 researched: 2026-11-28
@@ -74,5 +74,27 @@ blocks:
     clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
     applies_to: {building_types: [shop], room_types: [storage]}
     source: floorplan-suite v0.1 starter value
+    url: null
+    status: unverified
+  display_platform_1500:
+    name: Window display platform 1500
+    category: display
+    w: 1.5
+    d: 0.6
+    h: 0.4
+    clearance: {front: 0.9, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [display_zone]}
+    source: floorplan-suite v0.1 starter value (typical catalogue dimension); citation to add at review
+    url: null
+    status: unverified
+  mannequin:
+    name: Mannequin
+    category: display
+    w: 0.5
+    d: 0.5
+    h: 1.8
+    clearance: {front: 0.0, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [shop], room_types: [display_zone]}
+    source: floorplan-suite v0.1 starter value (typical catalogue dimension); citation to add at review
     url: null
     status: unverified

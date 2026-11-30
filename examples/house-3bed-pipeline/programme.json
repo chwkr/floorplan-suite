@@ -23,7 +23,7 @@
     },
     "benchmark": {
       "id": "benchmark",
-      "version": "0.5.0"
+      "version": "0.6.0"
     }
   },
   "checkpoint": {
@@ -104,13 +104,13 @@
         },
         {
           "key": "furniture_minimums.living.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.living.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -144,13 +144,13 @@
         },
         {
           "key": "furniture_minimums.dining.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.dining.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -184,13 +184,13 @@
         },
         {
           "key": "furniture_minimums.kitchen.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.kitchen.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -223,13 +223,13 @@
         },
         {
           "key": "furniture_minimums.thai_kitchen.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.thai_kitchen.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -263,13 +263,13 @@
         },
         {
           "key": "furniture_minimums.laundry.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.laundry.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -304,13 +304,13 @@
         },
         {
           "key": "furniture_minimums.bedroom_master.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom_master.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -345,13 +345,13 @@
         },
         {
           "key": "furniture_minimums.bathroom.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bathroom.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -385,13 +385,13 @@
         },
         {
           "key": "furniture_minimums.bedroom.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -425,13 +425,13 @@
         },
         {
           "key": "furniture_minimums.bedroom.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -466,13 +466,13 @@
         },
         {
           "key": "furniture_minimums.bathroom.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bathroom.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -505,14 +505,14 @@
         },
         {
           "key": "furniture_minimums.carport.short_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true,
           "note": "x 2 bays"
         },
         {
           "key": "furniture_minimums.carport.long_side",
-          "pack": "benchmark@0.5.0",
+          "pack": "benchmark@0.6.0",
           "status": "unverified",
           "fallback": true
         }
@@ -524,7 +524,7 @@
     "provenance": [
       {
         "key": "layout.circulation_allowance.dwelling",
-        "pack": "benchmark@0.5.0",
+        "pack": "benchmark@0.6.0",
         "status": "unverified",
         "fallback": true
       }
@@ -666,7 +666,7 @@
       },
       {
         "key": "ergonomics.door.min_clear_width.room",
-        "pack": "benchmark@0.5.0",
+        "pack": "benchmark@0.6.0",
         "status": "unverified",
         "fallback": true
       }
@@ -679,64 +679,83 @@
   "assumptions": [
     {
       "id": "A-01",
-      "text": "Occupancy 5 persons from bedroom capacity (2 + 2 x 1.5).",
-      "source": "residential@0.4.0 capacity",
-      "status": "to_confirm",
-      "value": 5
-    },
-    {
-      "id": "A-02",
-      "text": "One exit assumed: th-mr55@0.1.0 has no exit-count rule for a house.",
-      "source": "assumption",
-      "status": "to_confirm"
-    },
-    {
-      "id": "A-03",
       "text": "No altar room.",
       "source": "brief (not requested)",
       "status": "to_confirm"
     },
     {
-      "id": "A-04",
+      "id": "A-02",
       "text": "No maid's room.",
       "source": "brief (not requested)",
       "status": "to_confirm"
     },
     {
-      "id": "A-05",
+      "id": "A-03",
       "text": "No home office.",
       "source": "brief (not requested)",
       "status": "to_confirm"
     },
     {
-      "id": "A-06",
-      "text": "Area targets for bathroom, bedroom, bedroom_master, carport, dining, ensuite, kitchen, laundry, living, thai_kitchen are unverified starter values from the type pack.",
-      "source": "house@0.2.0",
-      "status": "to_confirm"
-    },
-    {
-      "id": "A-07",
+      "id": "A-04",
       "text": "Living and dining are one open space (no wall between them).",
       "source": "brief: living/dining",
       "status": "to_confirm"
     },
     {
-      "id": "A-08",
+      "id": "A-05",
       "text": "Thai wet kitchen sits behind the kitchen, opening to the service side.",
       "source": "brief",
       "status": "confirmed"
     },
     {
-      "id": "A-09",
+      "id": "A-06",
       "text": "Laundry is an enclosed room with a service door to the side yard, not an open yard.",
       "source": "assumption",
       "status": "to_confirm"
     },
     {
-      "id": "A-10",
+      "id": "A-07",
       "text": "Carport is roofed but open-sided; it is not counted as enclosed floor area.",
       "source": "assumption",
       "status": "to_confirm"
+    },
+    {
+      "id": "A-08",
+      "status": "to_confirm",
+      "text": "Occupancy 5 persons. Bedroom capacity 2 + 2 x 1.5 = 5 persons.",
+      "source": "residential@0.4.0 capacity",
+      "refs": [
+        "occupant_load"
+      ],
+      "value": 5
+    },
+    {
+      "id": "A-09",
+      "status": "to_confirm",
+      "text": "1 exit(s) assumed: th-mr55 has no exit-count rule for a house.",
+      "source": "assumption",
+      "refs": [
+        "egress.exits_min"
+      ]
+    },
+    {
+      "id": "A-10",
+      "status": "to_confirm",
+      "text": "Circulation allowance 10 % is an unverified value.",
+      "source": "benchmark@0.6.0",
+      "refs": [
+        "circulation"
+      ],
+      "value": 10
+    },
+    {
+      "id": "A-11",
+      "status": "to_confirm",
+      "text": "Area targets for bathroom, bedroom, bedroom_master, carport, dining, ensuite, kitchen, laundry, living, thai_kitchen are unverified starter values from the type pack.",
+      "source": "house@0.2.0",
+      "refs": [
+        "areas"
+      ]
     }
   ]
 }

@@ -37,5 +37,6 @@ A stage's pass rate counts the cases that reached it.
 8 characters under the preview) into `fingerprint`. If the design changes later, the score is
 reported as stale and left out of the mean. Without a fingerprint it counts as `unpinned`.
 
-**Slots** (`status: slot`) hold a place for building types without a pack yet (condo unit, shop).
-They are not run and not counted.
+**Slots** (`status: slot`) hold a place for building types without a pack yet. They are
+not run and not counted. Condo unit and shop run stage 0; zoning is expected to refuse them until
+it has their archetypes. Cases marked "caught" check that a brief that cannot work is reported.

@@ -151,6 +151,7 @@
         "text": {"type": "string", "minLength": 1},
         "value": {},
         "source": {"type": "string"},
+        "refs": {"type": "array", "items": {"type": "string"}, "description": "What the assumption covers: a room id, or a key such as occupant_load, egress.exits_min, circulation, areas, area_stated."},
         "status": {"enum": ["to_confirm", "confirmed", "rejected"]}
       },
       "required": ["id", "text", "source", "status"],

@@ -11,6 +11,26 @@
     "id": {"$ref": "common.schema.json#/$defs/pack_id"},
     "name": {"type": "string"},
     "jurisdiction": {"$ref": "common.schema.json#/$defs/pack_id", "description": "Code pack id, e.g. th-mr55."},
+    "envelope_type": {"enum": ["lot", "unit"], "description": "lot (default): boundary with setbacks. unit: boundary is the clear inside face of a fixed unit, with no setbacks; needs `unit`."},
+    "unit": {
+      "type": "object",
+      "properties": {
+        "columns": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/polygon"}},
+        "shafts": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/polygon"}},
+        "entrance": {
+          "type": "object",
+          "properties": {
+            "edge": {"type": "string"},
+            "point": {"$ref": "common.schema.json#/$defs/point"},
+            "width": {"$ref": "common.schema.json#/$defs/length"}
+          },
+          "required": ["edge", "point", "width"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["columns", "shafts", "entrance"],
+      "additionalProperties": false
+    },
     "boundary": {"$ref": "common.schema.json#/$defs/polygon"},
     "north_deg": {
       "type": "number", "minimum": 0, "exclusiveMaximum": 360,
@@ -25,13 +45,13 @@
           "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
           "a": {"type": "integer", "minimum": 0, "description": "Index of start vertex in boundary."},
           "b": {"type": "integer", "minimum": 0},
-          "kind": {"enum": ["road", "neighbour", "open", "water", "lane"]},
+          "kind": {"enum": ["road", "neighbour", "open", "water", "lane", "facade", "balcony", "party", "corridor"]},
           "setback": {"$ref": "common.schema.json#/$defs/length"},
           "setback_provenance": {"$ref": "common.schema.json#/$defs/provenance"},
           "openings_allowed": {"type": "boolean", "description": "Whether walls facing this edge may have doors/windows."},
           "note": {"type": "string"}
         },
-        "required": ["id", "a", "b", "kind", "setback", "setback_provenance"],
+        "required": ["id", "a", "b", "kind"],
         "additionalProperties": false
       }
     },
@@ -124,5 +144,19 @@
     "assumptions": {"$ref": "common.schema.json#/$defs/assumption_list"}
   },
   "required": ["schema_version", "kind", "units", "id", "jurisdiction", "boundary", "north_deg", "edges", "access_points", "climate", "assumptions"],
+  "if": {"properties": {"envelope_type": {"const": "unit"}}, "required": ["envelope_type"]},
+  "then": {
+    "required": ["unit"],
+    "properties": {"edges": {
+      "items": {"not": {"anyOf": [{"required": ["setback"]}, {"required": ["setback_provenance"]}]},
+                "properties": {"kind": {"enum": ["facade", "balcony", "party", "corridor"]}}},
+      "contains": {"properties": {"kind": {"enum": ["facade", "balcony"]}}}}}
+  },
+  "else": {
+    "not": {"required": ["unit"]},
+    "properties": {"edges": {
+      "items": {"required": ["setback", "setback_provenance"],
+                "properties": {"kind": {"enum": ["road", "neighbour", "open", "water", "lane"]}}}}}
+  },
   "additionalProperties": false
 }

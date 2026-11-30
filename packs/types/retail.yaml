@@ -1,0 +1,145 @@
+# Retail parent type pack. Abstract: shop extends it.
+# Areas are NET usable m2. Starter values are unverified (warnings) until researched or reviewed.
+
+pack_kind: type
+pack_id: retail
+pack_version: 0.1.0
+extends: null
+abstract: true
+description: Shared needs of small retail premises. Not used directly; extend it.
+building_types: [shop]
+researched: 2026-11-30
+review: {status: draft, by: null, date: null}
+
+site: {envelope: lot, street_frontage: true}
+
+room_types:
+  sales_floor:  {label: Sales floor, enclosed: true, habitable: false}
+  counter:      {label: Counter, enclosed: true, habitable: false}
+  storage:      {label: Back-of-house store, enclosed: true, habitable: false}
+  staff_wc:     {label: Staff WC, enclosed: true, habitable: false, sanitary: true}
+  corridor:     {label: Corridor, enclosed: true, habitable: false}
+
+programme:
+  required: [sales_floor, counter, storage, staff_wc]
+  optional: []
+
+capacity: {}    # occupant load comes from the code pack's area factor, or from the brief
+
+areas:
+  sales_floor: {basis: per_room, value: 24.0, unit: m2, min_m2: 12.0, max_m2: 120.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  counter:     {basis: per_room, value: 5.5, unit: m2, min_m2: 4.9, max_m2: 12.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  storage:     {basis: ratio, of: sales_floor, value: 0.25, unit: ratio, min_m2: 3.6, max_m2: 40.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+  staff_wc:    {basis: per_room, value: 2.5, unit: m2, min_m2: 2.2, max_m2: 4.0, source: "floorplan-suite v0.1 starter value", status: unverified}
+
+adjacency:
+  must_touch:  [[sales_floor, counter], [sales_floor, storage]]
+  never_touch: []
+  prefer_near: [[counter, storage], [storage, staff_wc]]
+  open_plan:   [[sales_floor, counter]]
+
+zones:
+  public:      [sales_floor, counter]
+  private:     []
+  service:     [storage, staff_wc]
+  circulation: [corridor]
+
+routes:
+  separate: [customer, staff]
+  entry: {customer: main, staff: service}
+  reach:
+    customer: [sales_floor, counter]
+    staff: ["*"]
+  must_not_cross: []
+  no_access_through: [staff_wc]
+
+grid:
+  span_min:       {value: 3.0, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
+  span_max:       {value: 6.0, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
+  span_preferred: {value: 4.2, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
+
+archetypes:    # implemented in the zoning deepening; fps zoning refuses until then
+  - {id: front_back, description: "Display and sales at the street, counter between, store and staff WC at the back."}
+
+precedents: []   # filled by pack-research with real, cited projects only
+
+blocks: [retail, residential-blocks]
+
+furnishing:
+  sales_floor: {required: {display_shelf_1200: 4, gondola_1200: 1}, optional: {clothes_rail_1200: 2, fitting_room_1000: 1}}
+  counter:     {required: {cash_counter_1800: 1}, optional: {}}
+  storage:     {required: {storage_rack_1200: 2}, optional: {}}
+  staff_wc:    {required: {wc: 1, basin: 1}, optional: {}}
+
+rules:
+  layout.circulation_allowance.retail:
+    category: layout
+    applies_to: {building_types: [shop], room_types: ["*"]}
+    value: 5
+    unit: percent
+    source: floorplan-suite v0.1 starter value (back-of-house passage; aisles are inside the sales floor); citation to add at review
+    url: null
+    status: unverified
+  layout.street_frontage.min:
+    category: layout
+    applies_to: {building_types: [shop], room_types: ["*"]}
+    value: 3.0
+    unit: m
+    source: "Derived: furniture_minimums.sales_floor.short_side (3.0)"
+    url: null
+    status: unverified
+    derived_from: [furniture_minimums.sales_floor.short_side]
+  furniture_minimums.counter.short_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [counter]}
+    value: 1.8
+    unit: m
+    source: "Derived: cash_counter_1800 length (1.8)"
+    url: null
+    status: unverified
+    derived_from: [blocks.cash_counter_1800]
+  furniture_minimums.counter.long_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [counter]}
+    value: 2.7
+    unit: m
+    source: "Derived: cash_counter_1800 depth (0.6) + queue (1.2) + staff zone (0.9)"
+    url: null
+    status: unverified
+    derived_from: [blocks.cash_counter_1800]
+  furniture_minimums.shop_storage.short_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [storage]}
+    value: 1.5
+    unit: m
+    source: "Derived: storage_rack_1200 depth (0.5) + front clearance (0.9), rounded up to module"
+    url: null
+    status: unverified
+    derived_from: [blocks.storage_rack_1200]
+  furniture_minimums.shop_storage.long_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [storage]}
+    value: 2.4
+    unit: m
+    source: "Derived: 2 x storage_rack_1200 length (1.2)"
+    url: null
+    status: unverified
+    derived_from: [blocks.storage_rack_1200]
+  furniture_minimums.staff_wc.short_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [staff_wc]}
+    value: 1.4
+    unit: m
+    source: "Derived: wc depth (0.7) + clearances.wc.front (0.6), rounded up to 0.1 m"
+    url: null
+    status: unverified
+    derived_from: [blocks.wc, clearances.wc.front]
+  furniture_minimums.staff_wc.long_side:
+    category: furniture_minimums
+    applies_to: {building_types: [shop], room_types: [staff_wc]}
+    value: 1.5
+    unit: m
+    source: "Derived: wc width zone (0.4 + 2 x 0.2) + basin (0.5), rounded up to module"
+    url: null
+    status: unverified
+    derived_from: [blocks.wc, blocks.basin]

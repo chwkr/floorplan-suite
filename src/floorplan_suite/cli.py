@@ -101,7 +101,14 @@ def _programme(ns) -> int:
     from .stagefiles import load_json, write_json
     brief = load_json(ns.brief)
     out = Path(ns.output or Path(ns.brief).with_name("programme.json"))
-    prog, notes = build_programme(brief)
+    site = load_json(ns.site) if ns.site else None
+    if site:
+        from .schema import validate_stage
+        errors = validate_stage(site, "site")
+        if errors:
+            print(f"fps programme: {ns.site}: {'; '.join(errors[:3])}", file=sys.stderr)
+            return 1
+    prog, notes = build_programme(brief, site=site, refs={"site": _rel(ns.site, out.parent)} if site else None)
     write_json(prog, out)
     added = [r["id"] for r in prog["rooms"] if r["requested_by"] != "brief"]
     todo = sum(1 for a in prog["assumptions"] if a["status"] == "to_confirm")
@@ -287,6 +294,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("programme", help="brief.json + type pack -> programme.json (stage 0, checkpoint draft)")
     sp.add_argument("brief")
+    sp.add_argument("--site", help="site.json: checks the lot or street frontage; a unit's envelope sets the total area")
     sp.add_argument("-o", "--output", help="default: programme.json next to the brief")
     sp.set_defaults(func=_programme)
 

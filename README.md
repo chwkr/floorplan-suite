@@ -8,7 +8,7 @@ An open-source toolkit for architects and urban designers. It turns an architect
 
 | Stage | Command | Reads | Writes |
 |---|---|---|---|
-| 0 Programme | `fps programme brief.json` | `brief.json` (the brief in structured form) + building-type pack + code pack | `programme.json`: rooms, net areas, adjacency, routes, capacity, occupant load, sanitary and exit counts, **every assumption listed** |
+| 0 Programme | `fps programme brief.json [--site site.json]` | `brief.json` (the brief in structured form) + building-type pack + code pack | `programme.json`: rooms, net areas, adjacency, routes, capacity, occupant load, sanitary and exit counts, **every assumption listed** |
 | 1 Zoning | `fps zoning programme.json site.json [--private-side west] [--variants 3]` | `programme.json` + `site.json` + code pack | `zoning.json`: buildable envelope, structural grid, zone polygons, entries, main spine, guest / family / service routes |
 | 2 Plan | `fps plan zoning.json` | `zoning.json` (from stage 1, or your own zone drawing through `fps import`) | `plan.json` + `plan.dxf`: walls, doors, windows, circulation |
 | 3 Interior | `fps interior plan.json` | `plan.json` | `interior.json` + `interior.dxf`: the **furnished plan** (walls, openings, furniture and fixtures) |
@@ -27,6 +27,8 @@ Other commands:
 - `fps pack`: lists and validates packs.
 
 Each stage command writes its file, prints a short summary and runs that stage's gates. The agent's part (in `skills/`) is judgement: reading the brief into `brief.json`, choosing the archetype and which side the private wing takes, and explaining the reports.
+
+**Stage 0 covers house, condo unit and shop.** It scales room targets inside their ranges to a stated total (within 5 %), checks required rooms, sums, fixtures and the site, and lists every assumption; `fps check --fix` repairs hand edits. A condo unit starts from a fixed envelope in `site.json` (`envelope_type: unit`: boundary, columns, shafts, entrance, facade or balcony side), which sets its total area; a shop needs a road edge. Stages 1-3 are houses only: zoning refuses the other two, because it has no archetype for them yet. Studios (no bedroom) are not covered.
 
 **v0.1 limits.** Zoning has one archetype, `linear`: public rooms at the road front, a private wing behind on one side, service rooms behind the public rooms on the other side, and a corridor between them. The corridor is open to the living and dining rooms. A layout is accepted only if every room gets a door, every habitable room a window, bathrooms get an outside wall where the programme allows, no tall furniture stands in front of a window, and all the required furniture fits; the carport is no wider than its cars need. It needs a rectangular, axis-aligned buildable envelope and at most one open room (a carport). Everything else is refused with a message, never guessed.
 
@@ -75,9 +77,9 @@ A **code pack** (`packs/codes/`) says what a jurisdiction allows. `th-mr55` (Tha
 - `applies_to: {building_types, room_types}`, so a house rule can never fire on a shop;
 - a source, a url and a status (`code | secondary | unverified`).
 
-`packs/base/benchmark.yaml` holds ergonomics, furniture clearances, wall thicknesses and **furniture-driven minimum room dimensions**, so stage 2 can tell whether a room is too small for its furniture. `packs/blocks/` holds furniture and fixture blocks with clearance zones (`residential-blocks`, `retail`). A missing block becomes a dimensioned placeholder plus a warning.
+`packs/base/benchmark.yaml` holds ergonomics, furniture clearances, wall thicknesses and **furniture-driven minimum room dimensions**, so stage 2 can tell whether a room is too small for its furniture. `packs/blocks/` holds furniture and fixture blocks with clearance zones (`residential-blocks`, `condo-blocks`, `retail`). A missing block becomes a dimensioned placeholder plus a warning.
 
-Lookups run child pack, then parent pack, then benchmark. Reports name every value that came from a parent or the benchmark. **Unverified values are warnings, never pass or fail.** In v0.1 almost every value is unverified: every code value, and every benchmark and block value except the 0.3 m planning module. A value becomes `benchmark` only when its citation is filled in, and a derived value is never stronger than its inputs. Review the packs (or run pack-research) before relying on them.
+Lookups run child pack, then parent pack, then benchmark. Reports name every value that came from a parent or the benchmark. **Unverified values are warnings, never pass or fail.** In v0.1 almost every value is unverified: every code value, and every benchmark and block value except the suite's own conventions (0.3 m planning module, its snap tolerance, the 5 % area tolerance). A value becomes `benchmark` only when its citation is filled in, and a derived value is never stronger than its inputs. Review the packs (or run pack-research) before relying on them.
 
 ## Worked examples
 

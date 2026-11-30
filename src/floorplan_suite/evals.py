@@ -174,7 +174,7 @@ def run_case(case: dict, folder: Path, out_dir: Path, dirs=None) -> dict:
                                "messages": [f"{f.gate}: {f.message}" for f in r.findings if f.outcome == "fail" or f.would == "fail"]}
         return doc
 
-    prog = stage("programme", lambda: build_programme(brief, dirs)[0])
+    prog = stage("programme", lambda: build_programme(brief, dirs, site=site, refs={"site": "site.json"})[0])
     if prog:
         prog["checkpoint"] = {"status": "approved", "approved_by": "fps eval",
                               "date": datetime.now().date().isoformat(),
@@ -189,7 +189,7 @@ def run_case(case: dict, folder: Path, out_dir: Path, dirs=None) -> dict:
         stage("interior", lambda: build_interior(docs["plan"], prog, dirs=dirs, refs={"plan": "plan.json"}, site=site)[0])
         res["metrics"] = metrics(docs["plan"], load_pack("type", prog["packs"]["type"]["id"], dirs), _passage(prog, dirs))
         res["fingerprint"] = fingerprint(docs["plan"], docs.get("interior"))
-    for name in ("interior", "plan", "zoning"):
+    for name in ("interior", "plan", "zoning", "programme"):
         if name in docs:
             from .preview import render
             res["preview"] = f"{case['id']}/{name}.png"
@@ -453,10 +453,11 @@ def contact_sheet(doc: dict, out_dir: Path, name: str = "contact_sheet.png", col
         ax.text(0, 1.015, "  ".join(f"{s} {c['stages'][s]['verdict'] if s in c['stages'] else '–'}" for s in STAGES),
                 transform=ax.transAxes, fontsize=9.5, color=colour[worst], va="bottom")
         if c["preview"]:
+            stop = next((c["stages"][s]["error"] for s in STAGES if c["stages"].get(s, {}).get("outcome") == "error"), "")
             img = plt.imread(out_dir / c["preview"])
             ax.imshow(img[128:, :])   # the preview's own title is replaced by the cell's
             m = c["metrics"]
-            txt = " · ".join(f"{METRICS[k]} {m[k]:g}" for k in METRICS) if m else ""
+            txt = " · ".join(f"{METRICS[k]} {m[k]:g}" for k in METRICS) if m else "\n".join(textwrap.wrap("stopped: " + stop, 62)[:2])
             score = f"score {c['score']:g}" + ("" if c["score_state"] == "current" else f" ({c['score_state']})") if c["score"] is not None else "score —"
             ax.text(0, -0.02, f"{txt}\n{score} · id {c['fingerprint'] or '—'}", transform=ax.transAxes, fontsize=9, va="top", color="#444444")
         else:

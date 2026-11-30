@@ -29,6 +29,16 @@
         "additionalProperties": false
       }
     },
+    "site": {
+      "description": "What the programme stands on. lot = boundary with setbacks (default); unit = fixed envelope. street_frontage: needs a road edge.",
+      "type": "object",
+      "properties": {
+        "envelope": {"enum": ["lot", "unit"]},
+        "street_frontage": {"type": "boolean"}
+      },
+      "required": ["envelope", "street_frontage"],
+      "additionalProperties": false
+    },
     "programme": {
       "type": "object",
       "properties": {

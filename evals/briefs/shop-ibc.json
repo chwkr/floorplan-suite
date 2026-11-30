@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "brief",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "shop-ibc",
+    "text": "Small street shop, occupant count not given."
+  },
+  "building_type": "shop",
+  "packs": {
+    "type": "shop",
+    "code": "ibc-2021",
+    "benchmark": "benchmark"
+  },
+  "rooms": [
+    {
+      "room_type": "sales_floor",
+      "count": 1
+    },
+    {
+      "room_type": "counter",
+      "count": 1
+    },
+    {
+      "room_type": "storage",
+      "count": 1
+    }
+  ],
+  "excluded": [],
+  "capacity": {
+    "occupants": null,
+    "vehicles": 0
+  },
+  "notes": []
+}

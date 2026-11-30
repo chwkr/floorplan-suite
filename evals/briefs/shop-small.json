@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "brief",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "shop-small",
+    "text": "Small street shop, about 8 people at a time, 60 m2."
+  },
+  "building_type": "shop",
+  "packs": {
+    "type": "shop",
+    "code": "th-mr55",
+    "benchmark": "benchmark"
+  },
+  "rooms": [
+    {
+      "room_type": "sales_floor",
+      "count": 1
+    },
+    {
+      "room_type": "counter",
+      "count": 1
+    },
+    {
+      "room_type": "storage",
+      "count": 1
+    }
+  ],
+  "excluded": [],
+  "area": {
+    "basis": "net_with_circulation",
+    "min_m2": 60,
+    "max_m2": 60
+  },
+  "capacity": {
+    "occupants": 8,
+    "vehicles": 0
+  },
+  "notes": []
+}

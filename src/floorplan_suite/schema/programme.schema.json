@@ -18,6 +18,23 @@
       "additionalProperties": false
     },
     "building_type": {"$ref": "common.schema.json#/$defs/slug"},
+    "refs": {
+      "type": "object",
+      "properties": {"site": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "area_stated": {
+      "description": "Total area the programme must add up to: from the brief, or a unit's fixed envelope (site).",
+      "type": "object",
+      "properties": {
+        "basis": {"enum": ["net", "net_with_circulation"]},
+        "min_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "max_m2": {"$ref": "common.schema.json#/$defs/area_m2"},
+        "source": {"enum": ["brief", "site"]}
+      },
+      "required": ["basis", "min_m2", "max_m2", "source"],
+      "additionalProperties": false
+    },
     "storeys": {"const": 1, "description": "v1 scope is single-storey."},
     "packs": {
       "type": "object",
@@ -82,6 +99,7 @@
             "required": ["target", "min", "max"],
             "additionalProperties": false
           },
+          "area_stated_m2": {"$ref": "common.schema.json#/$defs/area_m2", "description": "Area the brief stated for this room; the target may differ only within the area tolerance."},
           "min_dims": {
             "description": "Furniture-driven minimum clear dimensions (net, inside wall faces).",
             "type": "object",

@@ -13,7 +13,7 @@
 schema: 1
 
 defaults:
-  programme: {schema: pass, required_rooms: pass}
+  programme: {schema: pass, required_rooms: pass, area_ranges: would_pass, area_total: info, area_sums: pass, assumptions_listed: pass, sanitary_counts: would_pass, site_match: pass}
   zoning:    {schema: pass, module: pass, zones_in_envelope: pass, clean_outlines: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass}
   plan:      {schema: pass, module: pass, reachability: pass, clean_outlines: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass, habitable_windows: would_pass, sanitary_windows: would_pass, door_swings: pass, dead_space: would_pass}
   interior:  {schema: pass, furniture_fit: pass, required_blocks: pass, car_direction: pass, window_cover: pass}
@@ -37,5 +37,22 @@ cases:
      expected: {zoning: {error: "cannot place open rooms"}}}
   - {id: house-tiny-lot, brief: house-tiny-lot, site: site-9x12, title: "9x12 lot (refused)",
      expected: {zoning: {error: "footprint"}}}
-  - {id: condo-1bed, status: slot, title: "condo unit", note: "needs the condo-unit type pack and blocks (phase 4)"}
-  - {id: shop-small, status: slot, title: "shop", note: "needs the shop type pack and archetype (phase 4)"}
+  - {id: house-3bed-range, brief: house-3bed-range, site: site-3bed, title: "3 bed, 112-120 m2 net stated",
+     expected: {programme: {area_total: pass}}}
+  # condo unit and shop: programme only, until zoning learns the fixed envelope and the shop archetype
+  - {id: condo-1bed, brief: condo-1bed, site: unit-34, title: "condo 1 bed, 34 m2 unit",
+     expected: {programme: {area_total: pass}, zoning: {error: "does not use the linear archetype"}}}
+  - {id: condo-2bed, brief: condo-2bed, site: unit-72, title: "condo 2 bed, 74 m2 unit",
+     expected: {programme: {area_total: pass}, zoning: {error: "does not use the linear archetype"}}}
+  - {id: condo-2bed-tight, brief: condo-2bed-tight, site: unit-34, title: "condo 2 bed in 34 m2 (caught)",
+     expected: {programme: {area_total: fail}, zoning: {error: "does not use the linear archetype"}}}
+  - {id: condo-on-lot, brief: condo-1bed, site: site-3bed, title: "condo on a lot (caught)",
+     expected: {programme: {site_match: fail}, zoning: {error: "does not use the linear archetype"}}}
+  - {id: shop-small, brief: shop-small, site: site-shop, title: "shop 60 m2, 6x16",
+     expected: {programme: {area_total: pass, sanitary_counts: info, site_match: would_pass}, zoning: {error: "does not use the linear archetype"}}}
+  - {id: shop-ibc, brief: shop-ibc, site: site-shop, title: "shop, ibc-2021 load",
+     expected: {programme: {site_match: would_pass}, zoning: {error: "does not use the linear archetype"}}}
+  - {id: shop-no-frontage, brief: shop-small, site: site-shop-inner, title: "shop, no street (caught)",
+     expected: {programme: {area_total: pass, sanitary_counts: info, site_match: fail}, zoning: {error: "does not use the linear archetype"}}}
+  - {id: shop-no-load, brief: shop-no-load, site: site-shop, title: "shop, no occupants (refused)",
+     expected: {programme: {error: "no occupant count"}}}

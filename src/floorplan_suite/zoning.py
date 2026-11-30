@@ -143,6 +143,8 @@ def load_inputs(prog: dict, site: dict, dirs=None) -> Inputs:
 
 def envelope(site: dict) -> tuple[Polygon, list[float], list[dict]]:
     """Buildable envelope (setbacks applied), setbacks per boundary edge, setbacks_applied."""
+    if site.get("envelope_type") == "unit":
+        raise ZoningError("zoning inside a fixed unit envelope is not implemented yet")
     n = len(site["boundary"])
     by_index = {}
     for e in site["edges"]:
@@ -651,6 +653,11 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
                           "to approved first")
     if archetype not in ARCHETYPES:
         raise ZoningError(f"archetype {archetype!r} is not implemented (v0.1: {', '.join(ARCHETYPES)})")
+    from .packs import load_pack
+    tp = load_pack("type", prog["packs"]["type"]["id"], dirs)
+    if archetype not in [a["id"] for a in tp.data["archetypes"]]:
+        raise ZoningError(f"{tp.ref} does not use the {archetype} archetype (it lists "
+                          f"{', '.join(a['id'] for a in tp.data['archetypes'])}, not implemented yet); zone it by hand")
     inp = load_inputs(prog, site, dirs)
     env, _setbacks, applied = envelope(site)
     minx, miny, maxx, maxy = env.bounds

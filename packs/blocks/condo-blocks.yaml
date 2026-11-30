@@ -1,0 +1,56 @@
+# Compact furniture for condo units; residential-blocks supplies the rest. Lengths in metres.
+# Local frame: w along X, d along Y; back at -Y, front (use side) at +Y.
+
+pack_kind: blocks
+pack_id: condo-blocks
+pack_version: 0.1.0
+extends: null
+description: Compact living, dining and balcony blocks for condo units.
+researched: 2026-11-30
+review: {status: draft, by: null, date: null}
+
+blocks:
+  sofa_2:
+    name: Two-seat sofa
+    category: seating
+    w: 1.5
+    d: 0.85
+    h: 0.85
+    clearance: {front: 0.45, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [condo_unit], room_types: [living]}
+    source: floorplan-suite v0.1 starter value (typical catalogue dimension); citation to add at review
+    url: null
+    status: unverified
+  dining_table_1200:
+    name: Dining table for four 1200 x 800
+    category: table
+    w: 1.2
+    d: 0.8
+    h: 0.75
+    clearance: {front: 0.9, back: 0.9, left: 0.9, right: 0.9}
+    applies_to: {building_types: [condo_unit], room_types: [dining]}
+    source: floorplan-suite v0.1 starter value (typical catalogue dimension); citation to add at review
+    url: null
+    status: unverified
+  ac_condenser:
+    name: Air-conditioner condenser
+    category: storage
+    w: 0.85
+    d: 0.35
+    h: 0.65
+    clearance: {front: 0.5, back: 0.1, left: 0.1, right: 0.1}
+    applies_to: {building_types: [condo_unit], room_types: [balcony]}
+    source: floorplan-suite v0.1 starter value (typical catalogue dimension); citation to add at review
+    url: null
+    status: unverified
+  balcony_chair:
+    name: Balcony chair
+    category: seating
+    w: 0.6
+    d: 0.6
+    h: 0.8
+    clearance: {front: 0.3, back: 0.0, left: 0.0, right: 0.0}
+    applies_to: {building_types: [condo_unit], room_types: [balcony]}
+    source: floorplan-suite v0.1 starter value (typical catalogue dimension); citation to add at review
+    url: null
+    status: unverified

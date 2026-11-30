@@ -257,6 +257,189 @@ def checkpoint(ctx: Context):
                     f"then set checkpoint.status to approved — zoning will not run before that")]
 
 
+@gate("programme")
+def required_rooms(ctx: Context):
+    """Every room type the type pack requires is in the programme (fix: add it)."""
+    from .packs import load_blocks
+    from .programme import add_required_room
+    tp = _type_pack(ctx)
+    if tp is None:
+        return [Finding("required_rooms", "skipped", "type pack not found")]
+    have = {r["room_type"] for r in ctx.doc["rooms"]}
+    missing = [rt for rt in tp.data["programme"]["required"] if rt not in have]
+    if not missing:
+        return [Finding("required_rooms", "pass", f"all {len(tp.data['programme']['required'])} required room types present")]
+    if not ctx.fix:
+        return [Finding("required_rooms", "fixable", f"missing required room(s) from {tp.ref}: {', '.join(missing)}", missing)]
+    blocks = load_blocks(tp.data["blocks"], ctx.dirs)
+    ratio = [rt for rt in missing if tp.data["areas"][rt]["basis"] == "ratio"]   # sized from a room added just before
+    out = []
+    for rt in [rt for rt in missing if rt not in ratio] + ratio:
+        try:
+            rid = add_required_room(ctx.doc, tp, ctx.resolver(), blocks, rt)
+        except PackError as e:
+            out.append(Finding("required_rooms", "fail", f"cannot add {rt}: {e}", [rt]))
+            continue
+        ctx.changed = True
+        out.append(Finding("required_rooms", "fixed", f"added {rid}, required by {tp.ref}", [rid]))
+    return out
+
+
+@gate("programme")
+def area_ranges(ctx: Context):
+    """Every room's target lies in its range and is within tolerance of any area the brief stated for it."""
+    from .programme import within
+    tp = _type_pack(ctx)
+    tol = ctx.lookup("layout.area_total.tolerance")
+    if tp is None or tol is None:
+        return [Finding("area_ranges", "skipped", "packs or tolerance rule not found")]
+    out, bad, loose = [], [], False
+    for r in ctx.doc["rooms"]:
+        b = r["area_net_m2"]
+        loose |= tp.data["areas"].get(r["room_type"], {}).get("status") == "unverified"
+        if not b["min"] - g.EPS <= b["target"] <= b["max"] + g.EPS:
+            bad.append(f"{r['id']} {b['target']:g} m² (range {b['min']:g}–{b['max']:g})")
+        asked = r.get("area_stated_m2")
+        if asked is not None and not within(b["target"], asked, asked, tol.value):
+            out.append(ctx.judge("area_ranges", False, f"{r['id']}: target {b['target']:g} m², the brief states {asked:g} m²",
+                                 tol, [r["id"]]))
+    if loose:
+        out.append(Finding("area_ranges", "warn", f"room targets — would {'fail: ' + '; '.join(bad) if bad else 'pass'} "
+                           f"against unverified area rules of {tp.ref}", would="fail" if bad else "pass"))
+    else:
+        out.append(Finding("area_ranges", "fail" if bad else "pass", "; ".join(bad) or "every target in its range"))
+    return out
+
+
+@gate("programme")
+def area_total(ctx: Context):
+    """Room areas add up to the stated total or range, within tolerance (fix: scale targets inside their ranges)."""
+    from .programme import add_assumptions, enclosed_rooms, fit_to_stated, scaled_note, stated_net, within
+    tp, tol, span = _type_pack(ctx), ctx.lookup("layout.area_total.tolerance"), stated_net(ctx.doc)
+    if tp is None or tol is None:
+        return [Finding("area_total", "skipped", "packs or tolerance rule not found")]
+    if span is None:
+        return [Finding("area_total", "info", "no total area stated; the room targets set it")]
+
+    def total():
+        return sum(r["area_net_m2"]["target"] for r in enclosed_rooms(ctx.doc, tp))
+
+    def verdict():
+        src = ctx.doc["area_stated"]["source"]
+        return ctx.judge("area_total", within(total(), *span, tol.value),
+                         f"rooms add up to {total():.1f} m² net; {src} gives "
+                         + (f"{span[0]:.1f}" if span[0] == span[1] else f"{span[0]:.1f}–{span[1]:.1f}") + " m² net", tol)
+
+    if within(total(), *span, tol.value):
+        return [verdict()]
+    trial = copy.deepcopy(ctx.doc)
+    moved = fit_to_stated(trial, tp, tol.value)
+    reachable = within(sum(r["area_net_m2"]["target"] for r in enclosed_rooms(trial, tp)), *span, tol.value)
+    if not reachable:      # the ranges cannot reach it: report, do not move anything
+        return [verdict()]
+    if not ctx.fix:
+        return [Finding("area_total", "fixable", verdict().message + f"; scaling {len(moved)} targets fixes it", moved)]
+    ctx.doc["rooms"] = trial["rooms"]
+    ctx.doc["assumptions"] = [a for a in ctx.doc["assumptions"] if "area_fit" not in a.get("refs", [])]
+    add_assumptions(ctx.doc, [scaled_note(ctx.doc, moved)])
+    ctx.changed = True
+    return [Finding("area_total", "fixed", f"scaled {len(moved)} room targets; now {total():.1f} m² net", moved)]
+
+
+@gate("programme")
+def area_sums(ctx: Context):
+    """The totals in the file are the sum of its rooms (fix: recompute them)."""
+    from .programme import totals
+    tp = _type_pack(ctx)
+    if tp is None:
+        return [Finding("area_sums", "skipped", "type pack not found")]
+    want, have = totals(ctx.doc, tp), ctx.doc["totals"]
+    if all(abs(have[k] - want[k]) < 0.01 for k in want):      # 0.01: files written with areas to 2 decimals
+        return [Finding("area_sums", "pass", f"rooms add up to the total, {want['net_m2']:g} m² net")]
+    if ctx.fix:
+        ctx.doc["totals"] = want
+        ctx.changed = True
+        return [Finding("area_sums", "fixed", f"totals recomputed: {want['net_m2']:g} m² net")]
+    return [Finding("area_sums", "fixable", f"totals say {have['net_m2']:g} m² net; the rooms add up to {want['net_m2']:g}")]
+
+
+@gate("programme")
+def assumptions_listed(ctx: Context):
+    """Everything the brief did not say is listed as an assumption (fix: list it)."""
+    from .programme import add_assumptions, missing_assumptions
+    tp = _type_pack(ctx)
+    if tp is None:
+        return [Finding("assumptions_listed", "skipped", "type pack not found")]
+    lost = missing_assumptions(ctx.doc, tp)
+    keys = [a["refs"][0] for a in lost]
+    if not lost:
+        return [Finding("assumptions_listed", "pass", f"all listed ({len(ctx.doc['assumptions'])})")]
+    if ctx.fix:
+        add_assumptions(ctx.doc, lost)
+        ctx.changed = True
+        return [Finding("assumptions_listed", "fixed", f"added: {', '.join(keys)}", keys)]
+    return [Finding("assumptions_listed", "fixable", f"not listed as assumptions: {', '.join(keys)}", keys)]
+
+
+@gate("programme")
+def sanitary_counts(ctx: Context):
+    """Planned fixtures (from the rooms' required blocks) meet the code pack's minimums."""
+    from .packs import load_blocks
+    from .programme import count_fixtures, sanitary_needs
+    tp, res = _type_pack(ctx), ctx.resolver()
+    if tp is None:
+        return [Finding("sanitary_counts", "skipped", "packs not found")]
+    needs = sanitary_needs(res, ctx.doc["building_type"], ctx.doc["occupant_load"]["value"])
+    if not needs:
+        return [Finding("sanitary_counts", "info", f"no fixture counts for a {ctx.doc['building_type']} in {res.code.ref}")]
+    have = count_fixtures(ctx.doc["rooms"], load_blocks(tp.data["blocks"], ctx.dirs))
+    return [ctx.judge("sanitary_counts", have[f] >= n, f"{have[f]} {f} planned, {n} needed", ctx.use(rule)) for f, n, rule in needs]
+
+
+@gate("programme")
+def site_match(ctx: Context):
+    """The site is the kind the type pack starts from: a lot or a fixed unit, with street frontage if it needs one."""
+    tp, site = _type_pack(ctx), ctx.others.get("site")
+    if tp is None or not site:
+        return [Finding("site_match", "skipped", "needs site.json (fps programme --site)")]
+    want = tp.data.get("site") or {"envelope": "lot", "street_frontage": False}
+    got = site.get("envelope_type", "lot")
+    if got != want["envelope"]:
+        return [Finding("site_match", "fail", f"{tp.ref} starts from a {want['envelope']}; the site is a {got}")]
+    out = []
+    if got == "unit":
+        shell = g.polygon(site["boundary"])
+        ent = site["unit"]["entrance"]
+        edge = next((e for e in site["edges"] if e["id"] == ent["edge"]), None)
+        n = len(site["boundary"])
+        if edge is None or edge["kind"] != "corridor":
+            out.append(Finding("site_match", "fail", f"the entrance must be on an edge of kind corridor, not {ent['edge']}"))
+        elif not _on_edge(site["boundary"], edge, ent["point"], ent["width"]):
+            out.append(Finding("site_match", "fail", f"the entrance does not fit on edge {edge['id']}"))
+        if sorted(e["a"] for e in site["edges"]) != list(range(n)) or any((e["a"] + 1) % n != e["b"] for e in site["edges"]):
+            out.append(Finding("site_match", "fail", "every boundary edge needs one entry in site.edges, from vertex i to i+1"))
+        for kind in ("columns", "shafts"):
+            off = [i for i, p in enumerate(site["unit"][kind]) if not g.polygon(p).is_valid or not shell.buffer(g.EPS).contains(g.polygon(p))]
+            if off:
+                out.append(Finding("site_match", "fail", f"{kind} outside the unit: {', '.join(map(str, off))}"))
+    if want["street_frontage"]:
+        rule = ctx.lookup("layout.street_frontage.min")
+        b = site["boundary"]
+        best = max((math.dist(b[e["a"]], b[e["b"]]) for e in site["edges"] if e["kind"] == "road"), default=0.0)
+        if not best:
+            out.append(Finding("site_match", "fail", f"{tp.ref} needs street frontage; the site has no road edge"))
+        elif rule is not None:
+            out.append(ctx.judge("site_match", best >= rule.value - g.EPS, f"street frontage {best:g} m", rule))
+    return out or [Finding("site_match", "pass", f"the site is a {got}, as {tp.ref} needs")]
+
+
+def _on_edge(boundary, edge: dict, point, width: float) -> bool:
+    from shapely.geometry import LineString, Point
+    line = LineString([boundary[edge["a"]], boundary[edge["b"]]])
+    at = line.project(Point(point))
+    return line.distance(Point(point)) <= g.EPS and width / 2 - g.EPS <= at <= line.length - width / 2 + g.EPS
+
+
 # --------------------------------------------------------------------------- gates: zoning and plan
 
 
@@ -547,19 +730,6 @@ def furniture_fit(ctx: Context):
 def _type_pack(ctx: Context):
     r = ctx.resolver()
     return r.type_pack if r is not None else None
-
-
-@gate("programme")
-def required_rooms(ctx: Context):
-    """Every room type the type pack requires is in the programme."""
-    tp = _type_pack(ctx)
-    if tp is None:
-        return [Finding("required_rooms", "skipped", "type pack not found")]
-    have = {r["room_type"] for r in ctx.doc["rooms"]}
-    missing = [rt for rt in tp.data["programme"]["required"] if rt not in have]
-    if missing:
-        return [Finding("required_rooms", "fail", f"missing required room(s) from {tp.ref}: {', '.join(missing)}")]
-    return [Finding("required_rooms", "pass", f"all {len(tp.data['programme']['required'])} required room types present")]
 
 
 def _shapes(ctx: Context) -> dict[str, object] | None:
