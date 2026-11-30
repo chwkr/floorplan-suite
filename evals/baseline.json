@@ -1,7 +1,7 @@
 {
-  "run": "20261130-185900",
-  "time": "2026-11-30T18:59:00",
-  "commit": "d1ac3f7",
+  "run": "20261130-191148",
+  "time": "2026-11-30T19:11:48",
+  "commit": "e69c9fd",
   "dirty": true,
   "schema_version": "0.2.0",
   "stages": {
@@ -20,15 +20,15 @@
       "rate": 28.6
     },
     "plan": {
-      "reached": 11,
+      "reached": 12,
       "passed": 2,
-      "known": 9,
+      "known": 10,
       "failed": 0,
-      "rate": 18.2
+      "rate": 16.7
     },
     "interior": {
-      "reached": 11,
-      "passed": 11,
+      "reached": 12,
+      "passed": 12,
       "known": 0,
       "failed": 0,
       "rate": 100.0
@@ -36,9 +36,9 @@
   },
   "metrics_mean": {
     "net_to_gross": 0.884,
-    "circulation_pct": 6.227,
-    "compactness": 0.613,
-    "daylit_room_pct": 94.545
+    "circulation_pct": 7.308,
+    "compactness": 0.612,
+    "daylit_room_pct": 95.0
   },
   "score_mean": null,
   "results": [
@@ -100,8 +100,16 @@
     },
     {
       "id": "house-2bed-1car",
-      "fingerprint": null,
-      "metrics": null,
+      "fingerprint": "5314b998",
+      "metrics": {
+        "net_to_gross": 0.884,
+        "circulation_pct": 11.2,
+        "compactness": 0.618,
+        "daylit_room_pct": 100.0,
+        "gross_m2": 134.06,
+        "net_m2": 118.462,
+        "habitable_rooms": 4
+      },
       "score": null,
       "stages": {
         "programme": {
@@ -109,19 +117,25 @@
         },
         "zoning": {
           "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "pass"
         }
       }
     },
     {
       "id": "house-1bed",
-      "fingerprint": "0574f9e4",
+      "fingerprint": "df54533c",
       "metrics": {
-        "net_to_gross": 0.877,
-        "circulation_pct": 4.5,
-        "compactness": 0.6,
+        "net_to_gross": 0.874,
+        "circulation_pct": 12.5,
+        "compactness": 0.592,
         "daylit_room_pct": 100.0,
-        "gross_m2": 84.17,
-        "net_m2": 73.789,
+        "gross_m2": 85.46,
+        "net_m2": 74.663,
         "habitable_rooms": 3
       },
       "score": null,

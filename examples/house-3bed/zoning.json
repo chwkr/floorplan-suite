@@ -16,7 +16,7 @@
     "value": 0.3,
     "provenance": {
       "key": "construction.module",
-      "pack": "benchmark@0.2.0",
+      "pack": "benchmark@0.3.0",
       "status": "benchmark",
       "fallback": true
     }

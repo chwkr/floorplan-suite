@@ -200,3 +200,51 @@ def test_cli_refuses_draft_programme(tmp_path, brief, site, capsys):
     assert main(["programme", str(tmp_path / "brief.json")]) == 0
     assert main(["zoning", str(tmp_path / "programme.json"), str(tmp_path / "site.json")]) == 1
     assert "not approved" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- 1-bed and 2-bed layouts, window gate
+
+
+def _eval_case(brief, site):
+    prog, _ = build_programme(load_json(ROOT / "evals" / "briefs" / f"{brief}.json"), [PACKS])
+    prog["checkpoint"] = {"status": "approved", "approved_by": "test", "date": "2026-11-30"}
+    st = load_json(ROOT / "evals" / "sites" / f"{site}.json")
+    zoning, _ = build_zoning(prog, st, dirs=[PACKS])[0]
+    plan, _ = build_plan(zoning, prog, st, dirs=[PACKS])
+    interior, _ = build_interior(plan, prog, dirs=[PACKS])
+    return {"programme": prog, "site": st, "zoning": zoning, "plan": plan, "interior": interior}
+
+
+@pytest.mark.parametrize("brief, site", [("house-1bed", "site-14x16"), ("house-2bed-1car", "site-3bed")])
+def test_small_house_is_solved_cleanly(brief, site):
+    s = _eval_case(brief, site)
+    for stage, gates in (("zoning", ("adjacency", "zones_in_envelope", "module")), ("plan", ("adjacency", "reachability")),
+                         ("interior", ("furniture_fit", "required_blocks"))):
+        out = _outcomes(s, stage)
+        assert not [o for o in out if o[1] == "fail"]
+        assert all((x, "pass") in out for x in gates)
+    from shapely.geometry import Polygon
+    polys = [Polygon(z["polygon"]) for z in s["zoning"]["zones"]]
+    assert all(p.is_valid for p in polys)
+    assert not any(a.intersection(b).area > 1e-6 for i, a in enumerate(polys) for b in polys[i + 1:])
+
+
+def test_lobby_keeps_the_only_bedroom_off_the_carport():
+    s = _eval_case("house-1bed", "site-14x16")
+    z = {x["id"]: x for x in s["zoning"]["zones"]}
+    from floorplan_suite import geometry as g
+    assert not g.touches_along(z["Z-master"]["polygon"], z["Z-carport"]["polygon"])
+    assert g.touches_along(z["Z-corridor"]["polygon"], z["Z-bathroom"]["polygon"])
+    assert len(z["Z-corridor"]["polygon"]) == 8     # a T: the branch between carport and bedroom
+
+
+def test_window_gate(staged):
+    def result(plan):
+        rep = run(plan, context={k: v for k, v in staged.items() if k != "plan"}, dirs=[PACKS])
+        return next(f for f in rep.findings if f.gate == "habitable_windows")
+    ok = result(staged["plan"])
+    assert (ok.outcome, ok.would) == ("warn", "pass")          # unverified value: never pass or fail
+    plan = copy.deepcopy(staged["plan"])
+    plan["windows"] = [w for w in plan["windows"] if w["room_id"] not in ("R-bed2", "R-bathroom")]
+    bad = result(plan)
+    assert (bad.outcome, bad.would, bad.refs) == ("warn", "fail", ["R-bed2"])   # a bathroom is not habitable

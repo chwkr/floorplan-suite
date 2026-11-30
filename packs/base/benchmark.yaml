@@ -11,7 +11,7 @@
 
 pack_kind: benchmark
 pack_id: benchmark
-pack_version: 0.2.0
+pack_version: 0.3.0
 extends: null
 description: Ergonomic and construction defaults shared by every building type.
 researched: 2026-11-28
@@ -450,6 +450,14 @@ rules:
     value: 10
     unit: percent
     source: floorplan-suite v0.1 starter value (corridor and hall share added to the net room areas); citation to add at review
+    url: null
+    status: unverified
+  layout.windows_min.habitable:
+    category: layout
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living, dining, bedroom, bedroom_master, home_office, maid_room, altar_room]}
+    value: 1
+    unit: count
+    source: floorplan-suite v0.1 starter value (every habitable room has at least one window of its own; area and openable share not checked); citation to add at review
     url: null
     status: unverified
   layout.placeholder_block.side:

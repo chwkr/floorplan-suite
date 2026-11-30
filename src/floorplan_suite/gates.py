@@ -383,6 +383,36 @@ def reachability(ctx: Context):
     return [Finding("reachability", "pass", f"all {len(plan['rooms'])} rooms reachable from outside")]
 
 
+@gate("plan")
+def habitable_windows(ctx: Context):
+    """Every habitable room has its own window(s): the count per room type comes from the packs.
+
+    A window in the room next door does not count, even across an open-plan edge.
+    """
+    tp = _type_pack(ctx)
+    if tp is None:
+        return [Finding("habitable_windows", "skipped", "needs programme.json to know the packs")]
+    have: dict[str, int] = {}
+    for w in ctx.doc["windows"]:
+        have[w["room_id"]] = have.get(w["room_id"], 0) + 1
+    groups: dict[tuple, tuple] = {}     # rule -> (rule, rooms checked, rooms short)
+    for r in ctx.doc["rooms"]:
+        if not r["enclosed"] or not tp.data["room_types"].get(r["room_type"], {}).get("habitable"):
+            continue
+        rule = ctx.lookup("layout.windows_min.habitable", r["room_type"])
+        if rule is None:
+            continue
+        _, checked, short = groups.setdefault((rule.key, rule.pack), (rule, [], []))
+        checked.append(r["id"])
+        if have.get(r["id"], 0) < rule.value:
+            short.append(r["id"])
+    if not groups:
+        return [Finding("habitable_windows", "info", "no window rule for these rooms in the packs")]
+    return [ctx.judge("habitable_windows", not short,
+                      f"too few windows in {', '.join(short)}" if short else f"{len(checked)} habitable rooms have windows",
+                      rule, short) for rule, checked, short in groups.values()]
+
+
 # --------------------------------------------------------------------------- gates: interior
 
 

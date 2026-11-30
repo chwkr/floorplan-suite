@@ -271,11 +271,19 @@ def _classify(inp: Inputs, host_pick: int = 0):
 
 
 def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pick: int = 0,
-                 bump: dict[str, int] | None = None) -> Layout:
-    """One linear layout. bump: room id -> modules added to its minimum depth (furnishing retries)."""
+                 lobby: bool = False, bump: dict[str, int] | None = None) -> Layout:
+    """One linear layout. lobby: a shared bathroom and a branch of the corridor fill a row between the
+    carport and the first bedroom, instead of the bathroom nesting in a bedroom. bump: room id -> modules added to its minimum depth (furnishing retries)."""
     lead, carport, a_rows, nests, b_seq = _classify(inp, host_pick)
     m, allow = inp.module, inp.allow
     notes: list[str] = []
+    must = {frozenset(p) for p in inp.prog["adjacency"]["must_touch"]}
+    lobby_bath = None
+    if lobby:
+        lobby_bath = next((s for s, h in nests.items() if frozenset({s, h}) not in must), None)
+        if lobby_bath is None or not carport or not a_rows:
+            raise ZoningError("a lobby layout needs a carport, a bedroom and a shared bathroom")
+        nests = {s: h for s, h in nests.items() if s != lobby_bath}
     need_a = [_need_side(inp, x) + allow for x in a_rows]
     if carport:
         need_a.append(_need_side(inp, carport) + _allow_for(inp, carport))
@@ -290,7 +298,6 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     # bathroom (entered from the corridor) in the corridor-side corner, leaving the bedroom a door
     # zone on the corridor. Either way the bedroom must keep a full rectangle that meets its own
     # min_dims beside the nest, so its furniture still fits.
-    must = {frozenset(p) for p in inp.prog["adjacency"]["must_touch"]}
 
     def fits(rid, w, h):
         md, al = inp.rooms[rid]["min_dims"], allow
@@ -325,6 +332,17 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     dc = 0.0
     if carport:
         dc, floors[carport] = _depths(inp, carport, wa)
+    lob_w = lob_d = 0.0
+    if lobby_bath:  # the bathroom's width leaves the corridor branch at least a corridor's width
+        opts = []
+        for wn in sorted({inp.up(_need_side(inp, lobby_bath) + allow),
+                          inp.up(inp.rooms[lobby_bath]["min_dims"]["long_side"] + allow)}):
+            if wa - wn + 1e-9 >= max(wc, inp.door_zone):
+                opts.append((max(_depth(inp, lobby_bath, wn), wc), wn))
+        if not opts:
+            raise ZoningError(f"{lobby_bath} and a corridor branch do not fit side by side in a {wa:g} m private wing")
+        lob_d, lob_w = min(opts)
+        lob_d = g.mm(lob_d + (bump or {}).get(lobby_bath, 0) * m)
     a_depth = {}
     extras: dict[str, float] = {}
     for h in a_rows:
@@ -341,7 +359,7 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
         b_depth[x], floors[x] = _depths(inp, x, wb)
 
     def ends():
-        a_end = dc + sum(a_depth.values())
+        a_end = dc + lob_d + sum(a_depth.values())
         b_end = dl + sum(b_depth.values())
         last_start = a_end - a_depth[a_rows[-1]] if a_rows else dc
         return g.mm(a_end), g.mm(b_end), g.mm(max(last_start, dl) + inp.door_zone)
@@ -373,8 +391,8 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
             b_depth[rid] = max(b_depth[rid], floors[rid])
 
     # the first private room must reach past the living room far enough for its door
-    if a_rows and dc + a_depth[a_rows[0]] < dl + inp.door_zone:
-        floors[a_rows[0]] = a_depth[a_rows[0]] = g.mm(dl + inp.door_zone - dc)
+    if a_rows and dc + lob_d + a_depth[a_rows[0]] < dl + inp.door_zone:
+        floors[a_rows[0]] = a_depth[a_rows[0]] = g.mm(dl + inp.door_zone - dc - lob_d)
     a_end, b_end, v_end = ends()
     if a_end > D_max + 1e-9:
         shrink(a_depth, lambda x: wa, a_end - D_max)
@@ -412,6 +430,10 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
         rects[carport] = box(0, 0, wa, dc)
     v = dc
     stacks["a"].append(dc)
+    if lobby_bath:
+        rects[lobby_bath] = box(0, dc, lob_w, dc + lob_d)
+        v = g.mm(dc + lob_d)
+        stacks["a"].append(v)
     for h in a_rows:
         d = a_depth[h]
         host = box(0, v, wa, v + d)
@@ -427,6 +449,10 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     v = dl
     stacks["b"].append(dl)
     corridor = box(wa, dl, wa + wc, v_end)
+    if lobby_bath:
+        if min(dc + lob_d, v_end) - max(dc, dl) < wc - 1e-9:
+            raise ZoningError("the corridor branch behind the carport does not reach the corridor")
+        corridor = unary_union([corridor, box(lob_w, dc, wa, dc + lob_d)])
     for x in b_seq:
         d = b_depth[x]
         r = box(wa + wc, v, W, v + d)
@@ -445,7 +471,7 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
             raise ZoningError(f"zone {k} came out as {p.geom_type}; adjust the programme or zone by hand")
     lay = Layout(W=W, D=D, wa=wa, wc=wc, wb=wb, rects=rects, v_end=v_end, stacks=stacks, notes=notes)
     lay.host_pick = host_pick  # type: ignore[attr-defined]
-    lay.params = (W, D_max, extra_wa, host_pick)  # type: ignore[attr-defined]
+    lay.params = (W, D_max, extra_wa, host_pick, lobby)  # type: ignore[attr-defined]
     lay.bump = dict(bump or {})  # type: ignore[attr-defined]
     # score: relative miss on net targets, heavy penalty under min / over max
     score = 0.0
@@ -462,6 +488,15 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
 
 
 # --------------------------------------------------------------------------- zoning.json
+
+
+def adjacency_breaks(inp: Inputs, rects: dict[str, Polygon]) -> int:
+    """How many must_touch pairs are apart and never_touch pairs touch."""
+    adj = inp.prog["adjacency"]
+
+    def touch(p):
+        return rects[p[0]].boundary.intersection(rects[p[1]].boundary).length >= g.EPS
+    return sum(not touch(p) for p in adj["must_touch"]) + sum(touch(p) for p in adj["never_touch"])
 
 
 def _grid_lines(cands: list[float], span_min: float, span_max: float, total: float) -> list[float]:
@@ -568,6 +603,7 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
     n_free = 2  # shared-bathroom host choices to try
 
     layouts, errors = [], []
+    frames = []
     for pv, penalty in sides:
         eu = (-pv[0], -pv[1])  # u runs away from the private side
         # origin: envelope corner on the road side and the private side
@@ -576,23 +612,26 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
         frame = Frame(origin=(g.mm(ox), g.mm(oy)), eu=eu, ev=ev)
         extent_u = (maxx - minx) if eu[0] else (maxy - miny)
         extent_v = (maxx - minx) if ev[0] else (maxy - miny)
-        W_max = g.mm(math.floor(extent_u / m + 1e-9) * m)
-        D_max = g.mm(math.floor(extent_v / m + 1e-9) * m)
-        for extra in range(0, 4):
-            for W in (W_max, g.mm(W_max - m)):
-                for host in range(n_free):
-                    try:
-                        lay = solve_linear(inp, W, D_max, extra, host)
-                    except ZoningError as e:
-                        errors.append(str(e))
-                        continue
-                    lay.score = round(lay.score + penalty, 3)
-                    sig = (pv, lay.W, lay.wa, tuple(sorted((k, tuple(v.bounds)) for k, v in lay.rects.items())))
-                    if all(sig != o[3] for o in layouts):
-                        layouts.append((lay, frame, pv, sig))
-    if not layouts:
-        raise ZoningError(errors[0] if errors else "no layout found")
-    layouts.sort(key=lambda o: o[0].score)
+        frames.append((pv, penalty, frame, g.mm(math.floor(extent_u / m + 1e-9) * m), g.mm(math.floor(extent_v / m + 1e-9) * m)))
+
+    def search(extras, lobbies) -> list:
+        """Candidate layouts, best first: those that break an adjacency pair come last."""
+        found = []
+        for pv, penalty, frame, W_max, D_max in frames:
+            for extra in extras(W_max):
+                for W in (W_max, g.mm(W_max - m)):
+                    for host in range(n_free):
+                        for lobby in lobbies:
+                            try:
+                                lay = solve_linear(inp, W, D_max, extra, host, lobby)
+                            except ZoningError as e:
+                                errors.append(str(e))
+                                continue
+                            lay.score = round(lay.score + penalty, 3)
+                            sig = (pv, lay.W, lay.wa, tuple(sorted((k, tuple(v.bounds)) for k, v in lay.rects.items())))
+                            if all(sig != o[3] for o in layouts + found):
+                                found.append((lay, frame, pv, sig))
+        return sorted(found, key=lambda o: (adjacency_breaks(inp, o[0].rects), o[0].score))
 
     def doc_for(lay, frame, pv, n, of):
         return _zoning_doc(inp, site, frame, lay, n, of, applied, env, archetype,
@@ -601,29 +640,48 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
     # furnishability: plan and furnish each candidate; deepen rooms whose required items do not
     # fit, one module at a time, until they do or the envelope runs out
     want = max(1, variants)
-    accepted, rejected = [], []
-    for lay, frame, pv, _sig in layouts:
-        if len(accepted) >= want:
-            break
-        for _attempt in range(MAX_FURNISH_RETRIES):
-            doc, notes = doc_for(lay, frame, pv, 1, 1)
-            unfit = unfurnished_rooms(doc, prog, site, dirs)
-            if not unfit:
-                accepted.append((lay, frame, pv))
+    accepted, rejected, broken = [], [], []
+
+    def try_out(cands):
+        for lay, frame, pv, _sig in cands:
+            if len(accepted) >= want:
                 break
-            bump = dict(lay.bump)
-            for rid in unfit:
-                bump[rid] = bump.get(rid, 0) + 1
-            try:
-                lay = solve_linear(inp, *lay.params, bump=bump)
-            except ZoningError:
+            for _attempt in range(MAX_FURNISH_RETRIES):
+                doc, _notes = doc_for(lay, frame, pv, 1, 1)
+                unfit = unfurnished_rooms(doc, prog, site, dirs)
+                if not unfit:
+                    (broken if adjacency_breaks(inp, lay.rects) else accepted).append((lay, frame, pv))
+                    break
+                bump = dict(lay.bump)
+                for rid in unfit:
+                    bump[rid] = bump.get(rid, 0) + 1
+                try:
+                    lay = solve_linear(inp, *lay.params, bump=bump)
+                except ZoningError:
+                    rejected.append((lay, frame, pv, unfit))
+                    break
+            else:
                 rejected.append((lay, frame, pv, unfit))
-                break
-        else:
-            rejected.append((lay, frame, pv, unfit))
-        sigs = {tuple(sorted((k, tuple(v.bounds)) for k, v in a[0].rects.items())) for a in accepted}
-        if len(sigs) < len(accepted):  # a retry converged on an option already accepted
-            accepted.pop()
+            sigs = {tuple(sorted((k, tuple(v.bounds)) for k, v in a[0].rects.items())) for a in accepted}
+            if len(sigs) < len(accepted):  # a retry converged on an option already accepted
+                accepted.pop()
+
+    def clean(cands):
+        return [c for c in cands if not adjacency_breaks(inp, c[0].rects)]
+
+    # the usual widths first; only if none gives a clean, furnishable layout: any width, and lobby layouts
+    layouts += search(lambda w: range(FIRST_WIDTHS), (False,))
+    try_out(clean(layouts))
+    if not accepted:
+        more = search(lambda w: range(int(w / m)), (False, True))
+        layouts += more
+        try_out(clean(more))
+    if not layouts:
+        raise ZoningError(errors[0] if errors else "no layout found")
+    if not accepted:
+        try_out([c for c in layouts if adjacency_breaks(inp, c[0].rects)][:MAX_BROKEN])
+        rejected.sort(key=lambda o: adjacency_breaks(inp, o[0].rects))
+        accepted += broken[:want]  # better shown, failing its adjacency gate, than nothing
     out_layouts = [(lay, frame, pv, []) for lay, frame, pv in accepted]
     if len(out_layouts) < want:  # fill up with the best unfurnishable ones, flagged
         out_layouts += rejected[:want - len(out_layouts)]
@@ -645,6 +703,8 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
     return out
 
 
+FIRST_WIDTHS = 4         # private-wing widths (modules over the minimum) tried before the wider search
+MAX_BROKEN = 4           # layouts that break an adjacency pair, tried only when there is nothing else
 MAX_FURNISH_RETRIES = 6  # search bound (modules added per option), not a design value
 
 
