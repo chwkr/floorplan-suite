@@ -77,7 +77,10 @@ def test_cad_edit_survives_import_and_interior(work, capsys):
         {k: v for k, v in d0.items() if k != "offset"}
     # the two rooms beside the wall traded floor; nothing else changed size
     changed = {r["id"] for r in after["rooms"] if r["area_net_m2"] != pick(before, "rooms", r["id"])["area_net_m2"]}
-    assert changed == {w0["left"], w0["right"]}
+    assert {w0["left"], w0["right"]} <= changed <= {w0["left"], w0["right"], "R-corridor"}
+    # (the corridor's own share is half the thickness of the solid wall that got longer or shorter beside it)
+    c0, c1 = (pick(p, "rooms", "R-corridor")["area_net_m2"] for p in (before, after))
+    assert abs(c1 - c0) <= STEP * w0["thickness"]
     assert all(g.polygon(r["polygon"]).is_valid for r in after["rooms"])
     ok = gates(work / "plan.json")
     assert ok["module"] == ok["reachability"] == ok["adjacency"] == "pass"
@@ -117,14 +120,27 @@ def test_refs_follow_the_output_folder(work, tmp_path):
 def test_moving_only_a_dividing_wall_is_understood(work):
     """Plain MOVE of a wall between two straight walls: its T-junctions slide, the ids stay."""
     before = load_json(work / "plan.json")
-    edit(work / "plan.dxf", lambda doc: (cad.move(doc, WALL, 0, 300), cad.move(doc, "D-08", 0, 300)))  # and its door
+    edit(work / "plan.dxf", lambda doc: (cad.move(doc, "W-023", 0, 300), cad.move(doc, "D-09", 0, 300)))  # and its door
     plan, issues = dx.read_plan(work / "plan.dxf")
     assert errors(issues) == [] and issues
     assert {w["id"] for w in plan["walls"]} == {w["id"] for w in before["walls"]}
-    r0, r1 = pick(before, "rooms", "R-dining"), pick(plan, "rooms", "R-dining")
+    r0, r1 = pick(before, "rooms", "R-kitchen"), pick(plan, "rooms", "R-kitchen")
     assert g.area(r1["polygon"]) != pytest.approx(g.area(r0["polygon"]))
     total = sum(g.area(r["polygon"]) for r in plan["rooms"])
     assert total == pytest.approx(sum(g.area(r["polygon"]) for r in before["rooms"]))
+
+
+def test_moving_a_wall_off_an_open_edge_keeps_the_solid_piece_it_leaves(work):
+    """The kitchen wall ends where the corridor opens to the dining room: moved alone, it leaves a solid stub there."""
+    before = load_json(work / "plan.json")
+    edit(work / "plan.dxf", lambda doc: (cad.move(doc, WALL, 0, 300), cad.move(doc, "D-08", 0, 300)))
+    plan, issues = dx.read_plan(work / "plan.dxf")
+    new = {w["id"] for w in plan["walls"]} - {w["id"] for w in before["walls"]}
+    assert len(new) == 1 and errors(issues) == []
+    stub = pick(plan, "walls", new.copy().pop())
+    assert stub["type"] == "internal" and {stub["left"], stub["right"]} == {"R-corridor", "R-dining"}
+    assert math.dist(stub["a"], stub["b"]) == pytest.approx(0.3, abs=1e-3)
+    assert any("split" in i for i in issues)
 
 
 def test_door_slid_into_the_next_wall_segment_is_rehosted(work):
@@ -192,7 +208,7 @@ def refused(work, capsys, *needles):
 
 def test_moving_only_an_outside_wall_is_reported(work, capsys):
     edit(work / "plan.dxf", lambda doc: cad.move(doc, "W-037", 0, 300))
-    refused(work, capsys, "R-ensuite", "STRETCH")
+    refused(work, capsys, "R-master", "STRETCH")
 
 
 def test_wall_moved_without_its_door_is_reported(work, capsys):

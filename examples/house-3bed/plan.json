@@ -18,7 +18,7 @@
       "thickness": 0.2,
       "provenance": {
         "key": "construction.wall.external.thickness",
-        "pack": "benchmark@0.3.0",
+        "pack": "benchmark@0.4.0",
         "status": "unverified",
         "fallback": true
       }
@@ -27,7 +27,7 @@
       "thickness": 0.15,
       "provenance": {
         "key": "construction.wall.internal.thickness",
-        "pack": "benchmark@0.3.0",
+        "pack": "benchmark@0.4.0",
         "status": "unverified",
         "fallback": true
       }
@@ -36,7 +36,7 @@
       "thickness": 0.1,
       "provenance": {
         "key": "construction.wall.partition.thickness",
-        "pack": "benchmark@0.3.0",
+        "pack": "benchmark@0.4.0",
         "status": "unverified",
         "fallback": true
       }
@@ -203,7 +203,7 @@
     },
     {
       "id": "W-011",
-      "type": "internal",
+      "type": "virtual",
       "a": [
         8.6,
         8.4
@@ -212,7 +212,7 @@
         8.6,
         11.4
       ],
-      "thickness": 0.15,
+      "thickness": 0.0,
       "left": "R-corridor",
       "right": "R-dining"
     },
@@ -727,7 +727,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 8.207,
+      "area_net_m2": 8.427,
       "area_gross_m2": 9.36
     },
     {
@@ -755,7 +755,7 @@
         ]
       ],
       "enclosed": true,
-      "area_net_m2": 11.773,
+      "area_net_m2": 11.993,
       "area_gross_m2": 12.6
     },
     {
@@ -1253,10 +1253,10 @@
     }
   ],
   "totals": {
-    "net_m2": 121.448,
+    "net_m2": 121.888,
     "gross_m2": 136.97,
     "covered_m2": 166.13,
-    "net_to_gross": 0.887
+    "net_to_gross": 0.89
   },
   "assumptions": [
     {

@@ -30,6 +30,7 @@ A stage's pass rate counts the cases that reached it.
 - circulation %: corridor net area over enclosed net area. The way through an open-plan living
   room is not counted, so plans with through-living circulation look better than they are;
 - compactness: 4πA/P² of the enclosed footprint (circle 1, square 0.785);
+- dead m²: net floor in strips narrower than the packs' corridor width, summed over the rooms;
 - daylit-room %: habitable rooms with at least one window. It does not judge window size.
 
 **Scores.** Open `contact_sheet.png`, type 1–5 into `scores.csv`, and copy the case's `id` (the

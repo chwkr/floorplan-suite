@@ -244,7 +244,36 @@ def window_symbol(window, wall) -> list[list[tuple[float, float]]]:
     return lines
 
 
+def door_swing(door, wall) -> Polygon:
+    """Floor a hinged door sweeps (empty for sliding, pocket and plain openings)."""
+    if door["kind"] not in ("swing", "double_swing"):
+        return Polygon()
+    sym = door_symbol(door, wall)
+    return unary_union([Polygon([h, *arc]).buffer(0) for h, arc in zip(sym["hinges"], sym["arcs"])])
+
+
+def door_approach(door, wall, room_id: str) -> Polygon:
+    """Floor in front of a door on one side: its width by its width."""
+    a, u, n, _ = wall_frame(wall)
+    side = opening_side(wall, room_id)
+    c = (a[0] + u[0] * door["offset"], a[1] + u[1] * door["offset"])
+    h, w = door["width"] / 2, door["width"]
+    nn = (n[0] * side, n[1] * side)
+    return Polygon([(c[0] - u[0] * h, c[1] - u[1] * h), (c[0] + u[0] * h, c[1] + u[1] * h),
+                    (c[0] + u[0] * h + nn[0] * w, c[1] + u[1] * h + nn[1] * w),
+                    (c[0] - u[0] * h + nn[0] * w, c[1] - u[1] * h + nn[1] * w)])
+
+
 # --------------------------------------------------------------------------- areas
+
+
+def narrow_parts(poly, width: float):
+    """The parts of a floor a square of side `width` cannot reach: strips and corners nobody can use."""
+    if poly.is_empty or width <= 0:
+        return Polygon()
+    opened = poly.buffer(-(width / 2 - EPS), join_style="mitre").buffer(width / 2 + EPS, join_style="mitre")
+    return poly.difference(opened)
+
 
 
 def room_net(plan, room) -> Polygon:
@@ -298,3 +327,13 @@ def setback_envelope(boundary: Sequence[Pt], setbacks: Sequence[float]) -> Polyg
         half = Polygon([p0, p1, (p1[0] + nx * big, p1[1] + ny * big), (p0[0] + nx * big, p0[1] + ny * big)])
         env = env.intersection(half)
     return env
+
+
+def drive_axis(site) -> tuple[float, float] | None:
+    """Unit direction cars drive in: square to the road edge (None if the site has no road)."""
+    road = next((e for e in site["edges"] if e["kind"] == "road"), None)
+    if road is None:
+        return None
+    a, b = site["boundary"][road["a"]], site["boundary"][road["b"]]
+    L = math.dist(a, b)
+    return (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)

@@ -16,7 +16,7 @@
     "value": 0.3,
     "provenance": {
       "key": "construction.module",
-      "pack": "benchmark@0.3.0",
+      "pack": "benchmark@0.4.0",
       "status": "benchmark",
       "fallback": true
     }
@@ -88,12 +88,13 @@
     "angle_deg": 0,
     "x_spans": [
       5.7,
-      4.8
+      5.1
     ],
     "y_spans": [
-      5.7,
-      6.0,
-      3.6
+      5.4,
+      3.6,
+      4.5,
+      1.8
     ],
     "x_labels": [
       "A",
@@ -104,12 +105,13 @@
       "1",
       "2",
       "3",
-      "4"
+      "4",
+      "5"
     ],
     "provenance": [
       {
         "key": "grid.span_min",
-        "pack": "residential@0.3.0",
+        "pack": "residential@0.4.0",
         "status": "unverified",
         "fallback": true
       },
@@ -121,7 +123,7 @@
       },
       {
         "key": "grid.span_preferred",
-        "pack": "residential@0.3.0",
+        "pack": "residential@0.4.0",
         "status": "unverified",
         "fallback": true
       }
@@ -134,15 +136,15 @@
     "service_side": "east",
     "option": 3,
     "options": 3,
-    "score": 2.063,
+    "score": 4.045,
     "footprint": {
-      "width": 10.5,
+      "width": 10.8,
       "depth": 15.3
     },
     "wings": {
       "private": 5.7,
       "corridor": 1.2,
-      "public_service": 3.6
+      "public_service": 3.9
     }
   },
   "zones": [
@@ -276,7 +278,7 @@
       "polygon": [
         [
           3.8,
-          15.3
+          14.7
         ],
         [
           3.8,
@@ -288,10 +290,10 @@
         ],
         [
           2.0,
-          15.3
+          14.7
         ]
       ],
-      "area_m2": 4.86,
+      "area_m2": 5.94,
       "enclosed": true
     },
     {
@@ -312,14 +314,6 @@
         ],
         [
           3.8,
-          15.3
-        ],
-        [
-          2.0,
-          15.3
-        ],
-        [
-          2.0,
           14.7
         ],
         [
@@ -327,7 +321,7 @@
           14.7
         ]
       ],
-      "area_m2": 13.95,
+      "area_m2": 12.87,
       "enclosed": true
     },
     {
@@ -339,23 +333,23 @@
       ],
       "polygon": [
         [
-          12.5,
+          12.8,
           2.7
         ],
         [
-          12.5,
-          8.4
+          12.8,
+          8.1
         ],
         [
           7.7,
-          8.4
+          8.1
         ],
         [
           7.7,
           2.7
         ]
       ],
-      "area_m2": 27.36,
+      "area_m2": 27.54,
       "enclosed": true
     },
     {
@@ -367,23 +361,23 @@
       ],
       "polygon": [
         [
-          12.5,
-          8.4
+          12.8,
+          8.1
         ],
         [
-          12.5,
-          12.3
-        ],
-        [
-          8.9,
-          12.3
+          12.8,
+          11.4
         ],
         [
           8.9,
-          8.4
+          11.4
+        ],
+        [
+          8.9,
+          8.1
         ]
       ],
-      "area_m2": 14.04,
+      "area_m2": 12.87,
       "enclosed": true
     },
     {
@@ -395,11 +389,11 @@
       ],
       "polygon": [
         [
-          12.5,
-          12.3
+          12.8,
+          11.4
         ],
         [
-          12.5,
+          12.8,
           14.4
         ],
         [
@@ -408,10 +402,10 @@
         ],
         [
           8.9,
-          12.3
+          11.4
         ]
       ],
-      "area_m2": 7.56,
+      "area_m2": 11.7,
       "enclosed": true
     },
     {
@@ -423,31 +417,23 @@
       ],
       "polygon": [
         [
-          12.5,
-          16.2
-        ],
-        [
-          7.7,
-          16.2
-        ],
-        [
-          7.7,
-          15.9
-        ],
-        [
-          8.9,
-          15.9
-        ],
-        [
-          8.9,
+          12.8,
           14.4
         ],
         [
-          12.5,
+          12.8,
+          16.2
+        ],
+        [
+          8.9,
+          16.2
+        ],
+        [
+          8.9,
           14.4
         ]
       ],
-      "area_m2": 6.84,
+      "area_m2": 7.02,
       "enclosed": true
     },
     {
@@ -463,11 +449,11 @@
           16.2
         ],
         [
-          12.5,
+          12.8,
           16.2
         ],
         [
-          12.5,
+          12.8,
           18.0
         ],
         [
@@ -475,7 +461,7 @@
           18.0
         ]
       ],
-      "area_m2": 8.64,
+      "area_m2": 9.18,
       "enclosed": true
     },
     {
@@ -486,22 +472,22 @@
       "polygon": [
         [
           8.9,
-          8.4
+          8.1
         ],
         [
           8.9,
-          15.9
+          16.2
         ],
         [
           7.7,
-          15.9
+          16.2
         ],
         [
           7.7,
-          8.4
+          8.1
         ]
       ],
-      "area_m2": 9.0,
+      "area_m2": 9.72,
       "enclosed": true
     }
   ],
@@ -511,7 +497,7 @@
       "kind": "main",
       "zone_id": "Z-living",
       "point": [
-        10.1,
+        10.25,
         2.7
       ]
     },
@@ -529,7 +515,7 @@
       "kind": "service",
       "zone_id": "Z-laundry",
       "point": [
-        12.5,
+        12.8,
         17.1
       ]
     }
@@ -537,20 +523,20 @@
   "spine": {
     "polyline": [
       [
-        10.1,
+        10.25,
         2.7
       ],
       [
-        10.1,
-        5.55
+        10.25,
+        5.4
       ],
       [
         8.3,
-        5.55
+        5.4
       ],
       [
         8.3,
-        15.9
+        16.2
       ]
     ],
     "width": 1.05,
@@ -570,7 +556,7 @@
           0
         ],
         [
-          10.1,
+          10.25,
           2.7
         ]
       ],
@@ -621,7 +607,7 @@
           17.1
         ],
         [
-          12.5,
+          12.8,
           17.1
         ]
       ],
@@ -642,20 +628,14 @@
     },
     {
       "id": "A-02",
-      "text": "Footprint 10.5 x 15.3 m on the 0.3 m module; rooms sized as net target + 0.175 m wall allowance per side pair.",
+      "text": "Footprint 10.8 x 15.3 m on the 0.3 m module; rooms sized as net target + 0.175 m wall allowance per side pair.",
       "source": "fps zoning",
       "status": "to_confirm"
     },
     {
       "id": "A-03",
-      "text": "Option 3 of 3 (private wing 5.7 m, corridor 1.2 m, public/service wing 3.6 m).",
+      "text": "Option 3 of 3 (private wing 5.7 m, corridor 1.2 m, public/service wing 3.9 m).",
       "source": "fps zoning --variants",
-      "status": "to_confirm"
-    },
-    {
-      "id": "A-04",
-      "text": "Not furnishable: required furniture does not fit in R-kitchen even at the deepest the envelope allows; pick another option or change the programme.",
-      "source": "fps zoning furnishability check",
       "status": "to_confirm"
     }
   ]

@@ -48,6 +48,22 @@ def _free_intervals(wall: dict, taken: list[tuple[float, float]], jamb: float) -
     return out
 
 
+def unreachable(plan: dict) -> list[str]:
+    """Rooms with no path from outside through doors and open (virtual) edges."""
+    walls = {w["id"]: w for w in plan["walls"]}
+    links = [(walls[d["wall_id"]]["left"], walls[d["wall_id"]]["right"]) for d in plan["doors"] if d["wall_id"] in walls]
+    links += [(w["left"], w["right"]) for w in plan["walls"] if w["type"] == "virtual"]
+    seen, todo = {OUTSIDE}, [OUTSIDE]
+    while todo:
+        cur = todo.pop()
+        for a, b in links:
+            for x, y in ((a, b), (b, a)):
+                if x == cur and y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+    return [r["id"] for r in plan["rooms"] if r["id"] not in seen]
+
+
 def build_plan(zoning: dict, programme: dict, site: dict, *, dirs=None, refs: dict | None = None) -> tuple[dict, list[str]]:
     from . import SCHEMA_VERSION
 
@@ -105,6 +121,7 @@ def build_plan(zoning: dict, programme: dict, site: dict, *, dirs=None, refs: di
     # ---------------------------------------------------------------- doors
     doors: list[dict] = []
     taken: dict[str, list[tuple[float, float]]] = {}
+    wall_by_id = {w["id"]: w for w in walls}
 
     def door_width(room_id: str, role: str) -> float:
         if role == "main_entry":
@@ -121,27 +138,45 @@ def build_plan(zoning: dict, programme: dict, site: dict, *, dirs=None, refs: di
                                                  -wall_length(w)))
         else:  # internal door: the shortest shared wall that takes it, keeping long walls free for furniture
             cands = sorted(cands, key=wall_length)
+        options: list[tuple] = []
         for w in cands:
             if w["type"] == "virtual":
                 continue
             free = [(s0, s1) for s0, s1 in _free_intervals(w, taken.get(w["id"], []), jamb) if s1 - s0 >= width - 1e-9]
             if not free:
                 continue
+            L = wall_length(w)
+            spots = []
             if near is not None:
                 t = _project(w, near)
                 s0, s1 = min(free, key=lambda iv: 0 if iv[0] <= t <= iv[1] else min(abs(t - iv[0]), abs(t - iv[1])))
-                off = min(max(t, s0 + width / 2), s1 - width / 2)
-            else:
-                s0, s1 = free[0]
-                off = s0 + width / 2
-            off = g.mm(off)
-            L = wall_length(w)
-            hinge = "a" if off <= L / 2 else "b"
-            doors.append({"id": f"D-{len(doors) + 1:02d}", "wall_id": w["id"], "kind": "swing", "offset": off,
-                          "width": width, "height": door_h, "hinge": hinge, "opens_into": opens_into, "role": role})
-            taken.setdefault(w["id"], []).append((off - width / 2, off + width / 2))
-            return True
-        return False
+                spots.append(min(max(t, s0 + width / 2), s1 - width / 2))
+            for s0, s1 in free:
+                spots += [s0 + width / 2, s1 - width / 2]
+            for off in dict.fromkeys(g.mm(o) for o in spots):
+                first = "a" if off <= L / 2 else "b"       # hinged at the nearer corner, so it opens against a wall
+                for hinge in (first, "b" if first == "a" else "a"):
+                    d = {"id": f"D-{len(doors) + 1:02d}", "wall_id": w["id"], "kind": "swing", "offset": off,
+                         "width": width, "height": door_h, "hinge": hinge, "opens_into": opens_into, "role": role}
+                    options.append((round(clash(d, w), 3), len(options), d, w))
+        if not options:
+            return False
+        _, _, d, w = min(options, key=lambda o: o[:2])      # the first position clear of other doors, else the least bad
+        doors.append(d)
+        taken.setdefault(w["id"], []).append((d["offset"] - width / 2, d["offset"] + width / 2))
+        return True
+
+    def clash(d: dict, w: dict) -> float:
+        """Floor (m2) this door would fight over with the doors already placed in the rooms it joins."""
+        total, swing = 0.0, g.door_swing(d, w)
+        for o in doors:
+            ow = wall_by_id[o["wall_id"]]
+            other = g.door_swing(o, ow)
+            total += swing.intersection(other).area
+            for rid in {w["left"], w["right"]} & {ow["left"], ow["right"]} - {OUTSIDE}:
+                total += swing.intersection(g.door_approach(o, ow, rid)).area
+                total += other.intersection(g.door_approach(d, w, rid)).area
+        return total
 
     entries = {e["kind"]: e for e in zoning["entries"]}
     if "main" not in entries:
@@ -263,24 +298,30 @@ def build_plan(zoning: dict, programme: dict, site: dict, *, dirs=None, refs: di
             continue
         west_ok = "minimise_west_glazing" not in strategies or all(d == "west" for _, d in ext)
         ranked = sorted(ext, key=lambda x: (x[1] == "west" and not west_ok, -wall_length(x[0])))
-        picks = [ranked[0]]
-        if "cross_ventilation" in strategies and cls == "habitable":
-            other = [x for x in ranked[1:] if x[1] != ranked[0][1] and (west_ok or x[1] != "west")]
-            if other:
-                picks.append(other[0])
-        for w, facing in picks:
-            free = _free_intervals(w, taken.get(w["id"], []), jamb)
-            if not free:
-                continue
-            s0, s1 = max(free, key=lambda iv: iv[1] - iv[0])
-            width = g.mm(min(win_w[cls], s1 - s0))
-            if width < min(win_w.values()) - 1e-9:
-                continue
-            off = g.mm((s0 + s1) / 2)
-            windows.append({"id": f"G-{len(windows) + 1:02d}", "wall_id": w["id"],
-                            "kind": "louvre" if cls == "sanitary" else "casement", "offset": off, "width": width,
-                            "sill": win_sill[cls], "head": win_head, "room_id": r["id"]})
-            taken.setdefault(w["id"], []).append((off - width / 2, off + width / 2))
+
+        def place_window(cands) -> str | None:
+            """A window on the first of these walls that has room for one; the side it faces."""
+            for w, facing in cands:
+                free = _free_intervals(w, taken.get(w["id"], []), jamb)
+                if not free:
+                    continue
+                s0, s1 = max(free, key=lambda iv: iv[1] - iv[0])
+                width = g.mm(min(win_w[cls], s1 - s0))
+                if width < min(win_w.values()) - 1e-9:
+                    continue
+                off = g.mm((s0 + s1) / 2)
+                windows.append({"id": f"G-{len(windows) + 1:02d}", "wall_id": w["id"],
+                                "kind": "louvre" if cls == "sanitary" else "casement", "offset": off, "width": width,
+                                "sill": win_sill[cls], "head": win_head, "room_id": r["id"]})
+                taken.setdefault(w["id"], []).append((off - width / 2, off + width / 2))
+                return facing
+            return None
+
+        first = place_window(ranked)
+        if first is None:
+            notes.append(f"{r['id']}: no outside wall long enough for a window")
+        elif "cross_ventilation" in strategies and cls == "habitable":
+            place_window([x for x in ranked if x[1] != first and (west_ok or x[1] != "west")][:1])
 
     # ---------------------------------------------------------------- circulation, totals
     circ = []

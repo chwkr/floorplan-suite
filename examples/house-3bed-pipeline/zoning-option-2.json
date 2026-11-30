@@ -16,7 +16,7 @@
     "value": 0.3,
     "provenance": {
       "key": "construction.module",
-      "pack": "benchmark@0.3.0",
+      "pack": "benchmark@0.4.0",
       "status": "benchmark",
       "fallback": true
     }
@@ -111,7 +111,7 @@
     "provenance": [
       {
         "key": "grid.span_min",
-        "pack": "residential@0.3.0",
+        "pack": "residential@0.4.0",
         "status": "unverified",
         "fallback": true
       },
@@ -123,7 +123,7 @@
       },
       {
         "key": "grid.span_preferred",
-        "pack": "residential@0.3.0",
+        "pack": "residential@0.4.0",
         "status": "unverified",
         "fallback": true
       }
@@ -136,7 +136,7 @@
     "service_side": "east",
     "option": 2,
     "options": 3,
-    "score": 2.771,
+    "score": 1.504,
     "footprint": {
       "width": 10.8,
       "depth": 15.3
@@ -278,7 +278,7 @@
       "polygon": [
         [
           3.8,
-          15.3
+          14.7
         ],
         [
           3.8,
@@ -290,10 +290,10 @@
         ],
         [
           2.0,
-          15.3
+          14.7
         ]
       ],
-      "area_m2": 4.86,
+      "area_m2": 5.94,
       "enclosed": true
     },
     {
@@ -306,30 +306,30 @@
       "polygon": [
         [
           7.7,
-          18.0
-        ],
-        [
-          3.8,
-          18.0
-        ],
-        [
-          3.8,
-          15.3
-        ],
-        [
-          2.0,
-          15.3
-        ],
-        [
-          2.0,
           14.7
         ],
         [
           7.7,
+          15.9
+        ],
+        [
+          8.9,
+          15.9
+        ],
+        [
+          8.9,
+          18.0
+        ],
+        [
+          3.8,
+          18.0
+        ],
+        [
+          3.8,
           14.7
         ]
       ],
-      "area_m2": 13.95,
+      "area_m2": 15.39,
       "enclosed": true
     },
     {
@@ -426,30 +426,22 @@
       "polygon": [
         [
           12.8,
-          16.2
-        ],
-        [
-          7.7,
-          16.2
-        ],
-        [
-          7.7,
-          15.9
-        ],
-        [
-          8.9,
-          15.9
-        ],
-        [
-          8.9,
           14.4
         ],
         [
           12.8,
+          16.2
+        ],
+        [
+          8.9,
+          16.2
+        ],
+        [
+          8.9,
           14.4
         ]
       ],
-      "area_m2": 7.38,
+      "area_m2": 7.02,
       "enclosed": true
     },
     {
@@ -461,10 +453,6 @@
       ],
       "polygon": [
         [
-          7.7,
-          16.2
-        ],
-        [
           12.8,
           16.2
         ],
@@ -473,11 +461,15 @@
           18.0
         ],
         [
-          7.7,
+          8.9,
           18.0
+        ],
+        [
+          8.9,
+          16.2
         ]
       ],
-      "area_m2": 9.18,
+      "area_m2": 7.02,
       "enclosed": true
     },
     {

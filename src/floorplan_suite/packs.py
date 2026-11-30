@@ -167,8 +167,27 @@ def uncited_benchmarks(data: Any, path: Path_ = ()) -> list[str]:
     return out
 
 
-def load_pack(kind: str, pack_id: str, dirs: list[Path] | None = None, _seen: tuple[str, ...] = ()) -> Pack:
-    dirs = dirs if dirs is not None else search_dirs()
+_CACHE: dict[tuple, tuple[list, Pack]] = {}
+
+
+def _stamp(files: list[Path]) -> list:
+    return [(f, f.stat().st_mtime_ns, f.stat().st_size) for f in files if f.is_file()]
+
+
+def load_pack(kind: str, pack_id: str, dirs: list[Path] | None = None) -> Pack:
+    """A pack with its parents merged in. Parsed and validated once, again only when one of its files changes."""
+    dirs = [Path(d) for d in (dirs if dirs is not None else search_dirs())]
+    key = (kind, pack_id, tuple(dirs), find_pack_file(kind, pack_id, dirs))
+    hit = _CACHE.get(key)
+    if hit and hit[0] == _stamp(hit[1].files) and \
+            all(find_pack_file(kind, f.stem, dirs) == f for f in hit[1].files):
+        return copy.deepcopy(hit[1])
+    pack = _load_pack(kind, pack_id, dirs)
+    _CACHE[key] = (_stamp(pack.files), copy.deepcopy(pack))
+    return pack
+
+
+def _load_pack(kind: str, pack_id: str, dirs: list[Path], _seen: tuple[str, ...] = ()) -> Pack:
     if pack_id in _seen:
         raise PackError(f"circular extends: {' -> '.join(_seen + (pack_id,))}")
     path = find_pack_file(kind, pack_id, dirs)
@@ -192,7 +211,7 @@ def load_pack(kind: str, pack_id: str, dirs: list[Path] | None = None, _seen: tu
     origin: dict[Path_, str] = {}
     parent_id = raw.get("extends")
     if parent_id:
-        parent = load_pack(kind, parent_id, dirs, _seen + (pack_id,))
+        parent = _load_pack(kind, parent_id, dirs, _seen + (pack_id,))
         origin = dict(parent.origin)
         data = _merge(parent.data, raw, origin, ref)
         chain = [ref, *parent.chain]

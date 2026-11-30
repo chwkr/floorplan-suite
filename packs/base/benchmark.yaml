@@ -11,7 +11,7 @@
 
 pack_kind: benchmark
 pack_id: benchmark
-pack_version: 0.3.0
+pack_version: 0.4.0
 extends: null
 description: Ergonomic and construction defaults shared by every building type.
 researched: 2026-11-28
@@ -458,6 +458,14 @@ rules:
     value: 1
     unit: count
     source: floorplan-suite v0.1 starter value (every habitable room has at least one window of its own; area and openable share not checked); citation to add at review
+    url: null
+    status: unverified
+  layout.dead_space.max_per_room:
+    category: layout
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.3
+    unit: m2
+    source: floorplan-suite v0.1 starter value (floor per room in strips narrower than a corridor); citation to add at review
     url: null
     status: unverified
   layout.placeholder_block.side:

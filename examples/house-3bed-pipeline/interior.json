@@ -120,7 +120,7 @@
       "block": "bed_double_1500",
       "library": "residential-blocks",
       "insert": [
-        4.875,
+        5.725,
         13.624
       ],
       "rotation_deg": 180,
@@ -135,7 +135,7 @@
       "library": "residential-blocks",
       "insert": [
         2.401,
-        13.725
+        13.75
       ],
       "rotation_deg": 270,
       "w": 1.8,
@@ -148,10 +148,10 @@
       "block": "shower_900",
       "library": "residential-blocks",
       "insert": [
-        3.299,
-        17.45
+        2.55,
+        17.449
       ],
-      "rotation_deg": 90,
+      "rotation_deg": 180,
       "w": 0.9,
       "d": 0.9,
       "placeholder": false
@@ -162,8 +162,8 @@
       "block": "wc",
       "library": "residential-blocks",
       "insert": [
-        3.35,
-        15.701
+        2.5,
+        15.101
       ],
       "rotation_deg": 0,
       "w": 0.4,
@@ -176,10 +176,10 @@
       "block": "basin",
       "library": "residential-blocks",
       "insert": [
-        2.326,
-        16.35
+        3.5,
+        17.674
       ],
-      "rotation_deg": 270,
+      "rotation_deg": 180,
       "w": 0.5,
       "d": 0.45,
       "placeholder": false
@@ -187,24 +187,10 @@
     {
       "id": "F-013",
       "room_id": "R-master",
-      "block": "wardrobe_1800",
-      "library": "residential-blocks",
-      "insert": [
-        4.151,
-        16.25
-      ],
-      "rotation_deg": 270,
-      "w": 1.8,
-      "d": 0.6,
-      "placeholder": false
-    },
-    {
-      "id": "F-014",
-      "room_id": "R-master",
       "block": "bed_king_1800",
       "library": "residential-blocks",
       "insert": [
-        6.075,
+        6.125,
         16.899
       ],
       "rotation_deg": 180,
@@ -213,12 +199,26 @@
       "placeholder": false
     },
     {
+      "id": "F-014",
+      "room_id": "R-master",
+      "block": "wardrobe_1800",
+      "library": "residential-blocks",
+      "insert": [
+        4.151,
+        17.0
+      ],
+      "rotation_deg": 270,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
       "id": "F-015",
       "room_id": "R-master",
       "block": "nightstand",
       "library": "residential-blocks",
       "insert": [
-        7.201,
+        7.251,
         17.699
       ],
       "rotation_deg": 180,
@@ -232,7 +232,7 @@
       "block": "nightstand",
       "library": "residential-blocks",
       "insert": [
-        4.949,
+        8.6,
         17.699
       ],
       "rotation_deg": 180,
@@ -288,7 +288,7 @@
       "block": "dining_table_1800",
       "library": "residential-blocks",
       "insert": [
-        10.838,
+        10.8,
         9.713
       ],
       "rotation_deg": 0,
@@ -302,7 +302,7 @@
       "block": "dining_chair",
       "library": "residential-blocks",
       "insert": [
-        10.238,
+        10.2,
         10.414
       ],
       "rotation_deg": 180,
@@ -316,7 +316,7 @@
       "block": "dining_chair",
       "library": "residential-blocks",
       "insert": [
-        10.838,
+        10.8,
         10.414
       ],
       "rotation_deg": 180,
@@ -330,7 +330,7 @@
       "block": "dining_chair",
       "library": "residential-blocks",
       "insert": [
-        11.438,
+        11.4,
         10.414
       ],
       "rotation_deg": 180,
@@ -344,7 +344,7 @@
       "block": "dining_chair",
       "library": "residential-blocks",
       "insert": [
-        10.238,
+        10.2,
         9.012
       ],
       "rotation_deg": 0,
@@ -358,7 +358,7 @@
       "block": "dining_chair",
       "library": "residential-blocks",
       "insert": [
-        10.838,
+        10.8,
         9.012
       ],
       "rotation_deg": 0,
@@ -372,7 +372,7 @@
       "block": "dining_chair",
       "library": "residential-blocks",
       "insert": [
-        11.438,
+        11.4,
         9.012
       ],
       "rotation_deg": 0,
@@ -401,7 +401,7 @@
       "library": "residential-blocks",
       "insert": [
         9.326,
-        12.675
+        13.125
       ],
       "rotation_deg": 270,
       "w": 0.7,
@@ -428,7 +428,7 @@
       "block": "washing_machine",
       "library": "residential-blocks",
       "insert": [
-        8.076,
+        9.276,
         17.6
       ],
       "rotation_deg": 270,

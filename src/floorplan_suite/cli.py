@@ -186,7 +186,8 @@ def _interior(ns) -> int:
         print("fps interior: plan.json must refer to programme.json (refs)", file=sys.stderr)
         return 1
     out = Path(ns.output or Path(ns.plan).with_name("interior.json"))
-    interior, notes = build_interior(plan, ctx["programme"], refs={"plan": _rel(ns.plan, out.parent)})
+    interior, notes = build_interior(plan, ctx["programme"], refs={"plan": _rel(ns.plan, out.parent)},
+                                     site=ctx.get("site"))
     write_json(interior, out)
     dxf = dxf_io.write_interior(interior, plan, out.with_suffix(".dxf"))
     print(f"{out}: {len(interior['items'])} items, {len(interior['warnings'])} warning(s) -> {dxf.name} (furnished plan)")

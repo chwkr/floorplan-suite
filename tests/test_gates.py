@@ -49,7 +49,7 @@ def test_report_names_fallback_values(house):
     keys = {v["key"] for v in report.fallbacks}
     assert "construction.module" in keys
     assert all(v["fallback"] for v in report.fallbacks)
-    assert any("Fallback values" in line and "benchmark@0.3.0" in line for line in report.lines())
+    assert any("Fallback values" in line and "benchmark@0.4.0" in line for line in report.lines())
 
 
 def test_verified_rule_gives_pass_or_fail(house, tmp_path):

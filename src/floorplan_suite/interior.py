@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 from . import geometry as g
@@ -81,7 +81,23 @@ class RoomFit:
         self.inside = net.buffer(g.EPS)
         self.doors = unary_union(_door_zones(plan, room["id"])) if plan["doors"] else Polygon()
         self.feet: list[tuple[str, Polygon, Polygon, str | None]] = []  # (block, footprint, clear zone, group)
+        self.open_to_circulation = []
+        mouths = []
+        circ = {c["room_id"]: c["clear_width"] for c in plan.get("circulation", [])}
+        for w in plan["walls"]:
+            other = w["right"] if w["left"] == room["id"] else w["left"] if w["right"] == room["id"] else None
+            if w["type"] == "virtual" and other in circ:
+                self.open_to_circulation.append(LineString([w["a"], w["b"]]))
+                L = g.wall_frame(w)[3]
+                if L <= 2 * circ[other]:  # the corridor's mouth: keep the way in clear, like a door
+                    mouths.append(g.door_approach({"offset": L / 2, "width": L}, w, room["id"]))
+        if mouths:
+            self.doors = unary_union([self.doors, *mouths])
         self.keep_clear = 0.0  # set from the planning module (pack value) by build_interior
+
+    def faces_virtual(self, mid) -> bool:
+        """An edge open to a circulation room: nothing may stand with its back to it."""
+        return any(v.distance(g.point(mid)) < 0.02 for v in self.open_to_circulation)
 
     def ok(self, fp: Polygon, cz: Polygon, group: str | None) -> bool:
         if not self.inside.contains(fp) or not self.inside.contains(cz):
@@ -111,15 +127,17 @@ class RoomFit:
             yield p, u, (-u[1], u[0]), L  # inward normal is the left normal of a CCW ring
 
 
-def _wall_candidates(fit: RoomFit, w, d, cl, style: str, group=None) -> list[tuple]:
+def _wall_candidates(fit: RoomFit, w, d, cl, style: str, group=None, axis=None) -> list[tuple]:
     """Positions with the block's back on a wall, best first. style: corner | centre.
 
     Returns [(score, insert, rotation, footprint, clear zone)], at most one per wall and 0.3 m stretch.
     """
     found = {}
     for k, (p, u, n, L) in enumerate(fit.edges()):
-        if L + 1e-9 < w:
+        if L + 1e-9 < w or fit.faces_virtual((p[0] + u[0] * L / 2, p[1] + u[1] * L / 2)):
             continue
+        if axis is not None and abs(n[0] * axis[0] + n[1] * axis[1]) < 0.9:
+            continue  # a car stands along the way it drives in
         rot = math.degrees(math.atan2(n[1], n[0])) - 90
         steps = int((L - w) / STEP + 1e-9)
         cands = sorted({0.0, L - w, *[i * STEP for i in range(steps + 1)]})
@@ -142,8 +160,8 @@ def _wall_candidates(fit: RoomFit, w, d, cl, style: str, group=None) -> list[tup
     return sorted(found.values(), key=lambda c: c[0])
 
 
-def _against_wall(fit: RoomFit, w, d, cl, style: str, group=None, pick: int = 0):
-    cands = _wall_candidates(fit, w, d, cl, style, group)
+def _against_wall(fit: RoomFit, w, d, cl, style: str, group=None, pick: int = 0, axis=None):
+    cands = _wall_candidates(fit, w, d, cl, style, group, axis)
     return cands[pick] if len(cands) > pick else None
 
 
@@ -176,7 +194,8 @@ def _mm2(p):
     return (g.mm(p[0]), g.mm(p[1]))
 
 
-def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None = None) -> tuple[dict, list[str]]:
+def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None = None,
+                   site: dict | None = None) -> tuple[dict, list[str]]:
     from . import SCHEMA_VERSION
 
     p = programme["packs"]
@@ -189,6 +208,7 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
     ph_rule = res.lookup("layout.placeholder_block.side", bt)
     ph_side = ph_rule.value if ph_rule else None
     prog_rooms = {r["id"]: r for r in programme["rooms"]}
+    drive = g.drive_axis(site) if site else None
     items: list[dict] = []
     warnings: list[dict] = []
     notes: list[str] = []
@@ -239,7 +259,8 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
                 best = _free_standing(fit, w, d, cl, group)
             else:
                 style = "centre" if cat(b) in ("bed", "seating") else "corner"
-                best = _against_wall(fit, w, d, cl, style, group, pick if b == order_first else 0)
+                best = _against_wall(fit, w, d, cl, style, group, pick if b == order_first else 0,
+                                     drive if cat(b) == "vehicle" else None)
             if best is None:
                 warnings.append({"code": "UNPLACED", "ref": room["id"],
                                  "message": f"{b} does not fit in {room['name']} with its clearances"})

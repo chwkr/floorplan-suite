@@ -365,19 +365,9 @@ def open_space(ctx: Context):
 @gate("plan")
 def reachability(ctx: Context):
     """Every room can be reached from outside through doors and open (virtual) edges."""
+    from .plan import unreachable
     plan = ctx.doc
-    walls = {w["id"]: w for w in plan["walls"]}
-    links = [(walls[d["wall_id"]]["left"], walls[d["wall_id"]]["right"]) for d in plan["doors"] if d["wall_id"] in walls]
-    links += [(w["left"], w["right"]) for w in plan["walls"] if w["type"] == "virtual"]
-    seen, todo = {"outside"}, ["outside"]
-    while todo:
-        cur = todo.pop()
-        for a, b in links:
-            for x, y in ((a, b), (b, a)):
-                if x == cur and y not in seen:
-                    seen.add(y)
-                    todo.append(y)
-    lost = [r["id"] for r in plan["rooms"] if r["id"] not in seen]
+    lost = unreachable(plan)
     if lost:
         return [Finding("reachability", "fail", f"no door path from outside to {', '.join(lost)}", lost)]
     return [Finding("reachability", "pass", f"all {len(plan['rooms'])} rooms reachable from outside")]
@@ -413,7 +403,56 @@ def habitable_windows(ctx: Context):
                       rule, short) for rule, checked, short in groups.values()]
 
 
+@gate("plan")
+def door_swings(ctx: Context):
+    """No two doors sweep the same floor."""
+    walls = {w["id"]: w for w in ctx.doc["walls"]}
+    sw = [(d["id"], g.door_swing(d, walls[d["wall_id"]])) for d in ctx.doc["doors"]]
+    hits = [(a, b) for i, (a, pa) in enumerate(sw) for b, pb in sw[i + 1:] if pa.intersection(pb).area > 1e-3]
+    if hits:
+        return [Finding("door_swings", "fail", "doors swing into each other: " + ", ".join(f"{a}/{b}" for a, b in hits),
+                        sorted({x for h in hits for x in h}))]
+    return [Finding("door_swings", "pass", f"{len(sw)} doors swing clear of each other")]
+
+
+@gate("plan")
+def dead_space(ctx: Context):
+    """No floor in strips narrower than a passage (the packs' corridor width)."""
+    r, bt = ctx.resolver(), ctx.building_type()
+    rules = [x for x in r.applicable(bt, ["corridor"], category="ergonomics")
+             if x.key.startswith("ergonomics.corridor.min_clear_width")] if r and bt else []
+    limit = ctx.lookup("layout.dead_space.max_per_room")
+    if not rules or limit is None:
+        return [Finding("dead_space", "skipped", "needs programme.json and the passage width and limit rules")]
+    ctx.use(rules[0])
+    bad = []
+    for room in ctx.doc["rooms"]:
+        a = g.narrow_parts(g.room_net(ctx.doc, room), rules[0].value).area if room["enclosed"] else 0.0
+        if a > limit.value:
+            bad.append((room["id"], a))
+    what = "unusable strips: " + ", ".join(f"{i} {a:.2f} m²" for i, a in bad) if bad else "no unusable strips of floor"
+    return [ctx.judge("dead_space", not bad, what, limit, [i for i, _ in bad])]
+
+
 # --------------------------------------------------------------------------- gates: interior
+
+
+@gate("interior")
+def car_direction(ctx: Context):
+    """Cars stand along the way they drive in from the road."""
+    cars = [it for it in ctx.doc["items"] if it["block"].startswith("car_")]
+    site = ctx.others.get("site")
+    axis = g.drive_axis(site) if site else None
+    if not cars or axis is None:
+        return [Finding("car_direction", "info" if not cars else "skipped", "no cars" if not cars else "needs site.json")]
+    across = []
+    for it in cars:
+        a = math.radians(it["rotation_deg"] + (90 if it["d"] >= it["w"] else 0))   # direction of the long side
+        if abs(math.cos(a) * axis[0] + math.sin(a) * axis[1]) < 0.9:
+            across.append(it["id"])
+    if across:
+        return [Finding("car_direction", "fail", f"parked across the driveway: {', '.join(across)}", across)]
+    return [Finding("car_direction", "pass", f"{len(cars)} car(s) face the road")]
 
 
 @gate("interior")

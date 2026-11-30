@@ -15,38 +15,24 @@ schema: 1
 defaults:
   programme: {schema: pass, required_rooms: pass}
   zoning:    {schema: pass, module: pass, zones_in_envelope: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass}
-  plan:      {schema: pass, module: pass, reachability: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass, habitable_windows: would_pass}
-  interior:  {schema: pass, furniture_fit: pass, required_blocks: pass}
-
-known_issues:
-  laundry: &laundry
-    - {stage: zoning, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.0 m² (just over) against an unverified 8 m² maximum"}
-    - {stage: plan, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.0 m² (just over) against an unverified 8 m² maximum"}
+  plan:      {schema: pass, module: pass, reachability: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass, habitable_windows: would_pass, door_swings: pass, dead_space: would_pass}
+  interior:  {schema: pass, furniture_fit: pass, required_blocks: pass, car_direction: pass}
 
 cases:
-  - {id: house-3bed, brief: house-3bed, site: site-3bed, title: "3 bed, 15x20, road S",
-     known: *laundry}
-  - {id: house-2bed, brief: house-2bed, site: site-3bed, title: "2 bed, 15x20",
-     known: *laundry}
-  - {id: house-2bed-1car, brief: house-2bed-1car, site: site-3bed, title: "2 bed 1 car, 15x20",
-     known: [{stage: zoning, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.5 m² against an unverified 8 m² maximum"}, {stage: plan, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.5 m² against an unverified 8 m² maximum"}]}
-  - {id: house-1bed, brief: house-1bed, site: site-14x16, title: "1 bed, 14x16",
-     known: *laundry}
-  - {id: house-4bed, brief: house-4bed, site: site-16x28, title: "4 bed, 16x28",
-     known: [{stage: zoning, gate: room_areas, got: would_fail, refs: [R-laundry, R-bed3, R-bed4], why: "laundry 8.0 m² and bedrooms 3 and 4 18 m², over unverified maximums of 8 and 16 m²"}, {stage: plan, gate: room_areas, got: would_fail, refs: [R-laundry, R-bed3, R-bed4], why: "laundry 8.0 m² and bedrooms 3 and 4 18 m², over unverified maximums of 8 and 16 m²"}]}
-  - {id: house-3bed-north, brief: house-3bed-north, site: site-3bed-north, title: "3 bed, road N",
-     known: *laundry}
-  - {id: house-3bed-east, brief: house-3bed-east, site: site-3bed-east, title: "3 bed, road E",
-     known: [{stage: zoning, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.0 m² (just over) against an unverified 8 m² maximum"}, {stage: plan, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.0 m² (just over) against an unverified 8 m² maximum"}, {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-master], why: "master bedroom has no window: its preferred wall is too short and fps plan does not try the other"}]}
-  - {id: house-3bed-wide, brief: house-3bed-wide, site: site-20x20, title: "3 bed, 20x20",
-     known: [{stage: zoning, gate: room_areas, got: would_fail, refs: [R-dining, R-kitchen, R-thai-kitchen, R-laundry, R-bed3], why: "dining, kitchen, wet kitchen, laundry and bedroom 3 all over their unverified maximums on a wide lot"}, {stage: plan, gate: room_areas, got: would_fail, refs: [R-dining, R-kitchen, R-thai-kitchen, R-laundry, R-bed3], why: "dining, kitchen, wet kitchen, laundry and bedroom 3 all over their unverified maximums on a wide lot"}]}
+  - {id: house-3bed, brief: house-3bed, site: site-3bed, title: "3 bed, 15x20, road S"}
+  - {id: house-2bed, brief: house-2bed, site: site-3bed, title: "2 bed, 15x20"}
+  - {id: house-2bed-1car, brief: house-2bed-1car, site: site-3bed, title: "2 bed 1 car, 15x20"}
+  - {id: house-1bed, brief: house-1bed, site: site-14x16, title: "1 bed, 14x16"}
+  - {id: house-4bed, brief: house-4bed, site: site-16x28, title: "4 bed, 16x28"}
+  - {id: house-3bed-north, brief: house-3bed-north, site: site-3bed-north, title: "3 bed, road N"}
+  - {id: house-3bed-east, brief: house-3bed-east, site: site-3bed-east, title: "3 bed, road E"}
+  - {id: house-3bed-wide, brief: house-3bed-wide, site: site-20x20, title: "3 bed, 20x20"}
   - {id: house-3bed-nothai, brief: house-3bed-nothai, site: site-3bed, title: "3 bed, no wet kitchen"}
   - {id: house-3bed-office, brief: house-3bed-office, site: site-15x22, title: "3 bed + office, 15x22"}
   - {id: house-3bed-ibc, brief: house-3bed-ibc, site: site-3bed, title: "3 bed, ibc-2021",
-     expected: {zoning: {open_space: info}, plan: {open_space: info}},
-     known: *laundry}
+     expected: {zoning: {open_space: info}, plan: {open_space: info}}}
   - {id: house-3bed-blindwest, brief: house-3bed-blindwest, site: site-blindwest, title: "3 bed, no openings W",
-     known: [{stage: zoning, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.0 m² (just over) against an unverified 8 m² maximum"}, {stage: plan, gate: room_areas, got: would_fail, refs: [R-laundry], why: "laundry 8.0 m² (just over) against an unverified 8 m² maximum"}, {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bed2, R-bed3], why: "bedrooms 2 and 3 have no outside wall except the west one, where openings are not allowed"}]}
+     known: [{stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bed2, R-bed3], why: "no linear layout gives every habitable room a window, with the bedrooms on either side"}]}
   - {id: house-terrace, brief: house-terrace, site: site-3bed, title: "terrace (refused)",
      expected: {zoning: {error: "cannot place open rooms"}}}
   - {id: house-tiny-lot, brief: house-tiny-lot, site: site-9x12, title: "9x12 lot (refused)",

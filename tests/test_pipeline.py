@@ -42,7 +42,7 @@ def approved(brief):
 def staged(approved, site):
     zoning, _ = build_zoning(approved, site, dirs=[PACKS])[0]
     plan, _ = build_plan(zoning, approved, site, dirs=[PACKS])
-    interior, _ = build_interior(plan, approved, dirs=[PACKS])
+    interior, _ = build_interior(plan, approved, dirs=[PACKS], site=site)
     return {"programme": approved, "site": site, "zoning": zoning, "plan": plan, "interior": interior}
 
 
@@ -211,7 +211,7 @@ def _eval_case(brief, site):
     st = load_json(ROOT / "evals" / "sites" / f"{site}.json")
     zoning, _ = build_zoning(prog, st, dirs=[PACKS])[0]
     plan, _ = build_plan(zoning, prog, st, dirs=[PACKS])
-    interior, _ = build_interior(plan, prog, dirs=[PACKS])
+    interior, _ = build_interior(plan, prog, dirs=[PACKS], site=st)
     return {"programme": prog, "site": st, "zoning": zoning, "plan": plan, "interior": interior}
 
 
@@ -235,7 +235,7 @@ def test_lobby_keeps_the_only_bedroom_off_the_carport():
     from floorplan_suite import geometry as g
     assert not g.touches_along(z["Z-master"]["polygon"], z["Z-carport"]["polygon"])
     assert g.touches_along(z["Z-corridor"]["polygon"], z["Z-bathroom"]["polygon"])
-    assert len(z["Z-corridor"]["polygon"]) == 8     # a T: the branch between carport and bedroom
+    assert s["plan"]["rooms"] and run(s["interior"], context=s, dirs=[PACKS]).ok
 
 
 def test_window_gate(staged):
@@ -248,3 +248,58 @@ def test_window_gate(staged):
     plan["windows"] = [w for w in plan["windows"] if w["room_id"] not in ("R-bed2", "R-bathroom")]
     bad = result(plan)
     assert (bad.outcome, bad.would, bad.refs) == ("warn", "fail", ["R-bed2"])   # a bathroom is not habitable
+
+
+def test_dining_is_open_to_the_corridor(staged):
+    types = {w["type"] for w in staged["plan"]["walls"] if {w["left"], w["right"]} == {"R-dining", "R-corridor"}}
+    assert types == {"virtual"}
+
+
+def test_laundry_stays_near_its_target(staged):
+    band = next(r for r in staged["programme"]["rooms"] if r["id"] == "R-laundry")["area_net_m2"]
+    assert next(r for r in staged["plan"]["rooms"] if r["id"] == "R-laundry")["area_net_m2"] <= band["target"] * 1.25
+
+
+def _gate(doc, staged, name):
+    ctx = {k: v for k, v in staged.items() if k != doc["kind"]}
+    return next(f for f in run(doc, context=ctx, dirs=[PACKS]).findings if f.gate == name)
+
+
+def test_door_swing_gate(staged):
+    assert _gate(staged["plan"], staged, "door_swings").outcome == "pass"
+    plan = copy.deepcopy(staged["plan"])
+    d = plan["doors"][0]
+    plan["doors"].append({**d, "id": "D-99", "hinge": "b" if d["hinge"] == "a" else "a"})
+    f = _gate(plan, staged, "door_swings")
+    assert f.outcome == "fail" and f.refs == [d["id"], "D-99"]
+
+
+def test_doors_never_collide_whichever_way_the_lot_faces():
+    for site in ("site-3bed-north", "site-3bed-east"):
+        s = _eval_case("house-3bed", site)
+        assert _gate(s["plan"], s, "door_swings").outcome == "pass", site
+
+
+def test_window_goes_on_the_next_wall_when_the_first_is_too_short(approved, site):
+    s = _eval_case("house-3bed-east", "site-3bed-east")
+    assert any(w["room_id"] == "R-master" for w in s["plan"]["windows"])
+
+
+def test_dead_space_gate(staged):
+    from floorplan_suite import geometry as g
+    assert _gate(staged["plan"], staged, "dead_space").would == "pass"
+    plan = copy.deepcopy(staged["plan"])
+    r = next(x for x in plan["rooms"] if x["id"] == "R-bed2")
+    x0, y0, x1, y1 = g.polygon(r["polygon"]).bounds
+    r["polygon"] = [[x0, y0], [x1, y0], [x1, y0 + 0.9], [x0 + 3, y0 + 0.9], [x0 + 3, y1], [x0, y1]]
+    f = _gate(plan, staged, "dead_space")
+    assert (f.would, f.refs) == ("fail", ["R-bed2"])
+
+
+def test_cars_face_the_road(staged):
+    i = build_interior(staged["plan"], staged["programme"], dirs=[PACKS], site=staged["site"])[0]
+    assert _gate(i, staged, "car_direction").outcome == "pass"
+    for it in i["items"]:
+        if it["block"] == "car_sedan":
+            it["rotation_deg"] = (it["rotation_deg"] + 90) % 360
+    assert _gate(i, staged, "car_direction").outcome == "fail"

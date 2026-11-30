@@ -26,7 +26,8 @@ EVALS_DIR = Path(__file__).resolve().parents[2] / "evals"
 STAGES = ("programme", "zoning", "plan", "interior")
 # the worst outcome of a gate is its outcome
 RANK = ("fail", "would_fail", "warn", "fixable", "fixed", "skipped", "info", "would_pass", "pass")
-METRICS = {"net_to_gross": "net/gross", "circulation_pct": "circ %", "compactness": "compact", "daylit_room_pct": "daylit %"}
+METRICS = {"net_to_gross": "net/gross", "circulation_pct": "circ %", "compactness": "compact", "daylit_room_pct": "daylit %",
+           "dead_space_m2": "dead m²"}
 
 
 class EvalError(Exception):
@@ -85,12 +86,13 @@ def load_scores(folder: Path) -> dict[str, dict]:
 # --------------------------------------------------------------------------- one case
 
 
-def metrics(plan: dict, type_pack) -> dict:
+def metrics(plan: dict, type_pack, passage: float = 0.0) -> dict:
     """Design metrics of a plan (definitions, not rules: nothing here has a threshold).
 
     net_to_gross     net area of enclosed rooms / gross area (walls included), as in plan totals
     circulation_pct  net area of corridor rooms / net area of all enclosed rooms
     compactness      4*pi*area / perimeter^2 of the gross enclosed footprint (a circle is 1, a square 0.785)
+    dead_space_m2    net floor in strips narrower than the pack's corridor width (passage), summed over the rooms
     daylit_room_pct  habitable rooms (type pack room_types) with at least one window / all habitable rooms
     """
     from shapely.ops import unary_union
@@ -106,11 +108,23 @@ def metrics(plan: dict, type_pack) -> dict:
     per = solid.length
     habitable = [r for r in enclosed if rt.get(r["room_type"], {}).get("habitable")]
     lit = {w["room_id"] for w in plan["windows"]}
-    return {"net_to_gross": plan["totals"]["net_to_gross"],
+    waste = sum(g.narrow_parts(g.room_net(plan, r), passage).area for r in enclosed) if passage else 0.0
+    return {"dead_space_m2": round(waste, 2), "net_to_gross": plan["totals"]["net_to_gross"],
             "circulation_pct": round(100 * circ / net, 1) if net else 0.0,
             "compactness": round(4 * math.pi * solid.area / per ** 2, 3) if per else 0.0,
             "daylit_room_pct": round(100 * sum(r["id"] in lit for r in habitable) / len(habitable), 1) if habitable else 0.0,
             "gross_m2": plan["totals"]["gross_m2"], "net_m2": plan["totals"]["net_m2"], "habitable_rooms": len(habitable)}
+
+
+def _passage(prog: dict, dirs) -> float:
+    """Narrowest usable strip: the pack's corridor width for this building type (0 if it has none)."""
+    from .packs import Resolver, load_pack
+    p = prog["packs"]
+    res = Resolver(load_pack("code", p["code"]["id"], dirs), load_pack("benchmark", p["benchmark"]["id"], dirs),
+                   load_pack("type", p["type"]["id"], dirs))
+    hits = [r for r in res.applicable(prog["building_type"], ["corridor"], category="ergonomics")
+            if r.key.startswith("ergonomics.corridor.min_clear_width")]
+    return hits[0].value if hits else 0.0
 
 
 def fingerprint(plan: dict, interior: dict | None) -> str:
@@ -172,8 +186,8 @@ def run_case(case: dict, folder: Path, out_dir: Path, dirs=None) -> dict:
                                          refs={"zoning": "zoning.json", "source_dxf": None, "programme": "programme.json",
                                                "site": "site.json"})[0])
     if "plan" in docs:
-        stage("interior", lambda: build_interior(docs["plan"], prog, dirs=dirs, refs={"plan": "plan.json"})[0])
-        res["metrics"] = metrics(docs["plan"], load_pack("type", prog["packs"]["type"]["id"], dirs))
+        stage("interior", lambda: build_interior(docs["plan"], prog, dirs=dirs, refs={"plan": "plan.json"}, site=site)[0])
+        res["metrics"] = metrics(docs["plan"], load_pack("type", prog["packs"]["type"]["id"], dirs), _passage(prog, dirs))
         res["fingerprint"] = fingerprint(docs["plan"], docs.get("interior"))
     for name in ("interior", "plan", "zoning"):
         if name in docs:
@@ -364,7 +378,8 @@ def compare(old: dict, new: dict) -> list[str]:
             if va != vb:
                 out.append(f"{r['id']}: {s} {va} -> {vb}")
         if o["metrics"] and r["metrics"]:
-            ch = [f"{METRICS[k]} {o['metrics'][k]:g} -> {r['metrics'][k]:g}" for k in METRICS if o["metrics"][k] != r["metrics"][k]]
+            ch = [f"{METRICS[k]} {o['metrics'][k]:g} -> {r['metrics'][k]:g}" for k in METRICS
+                  if k in o["metrics"] and o["metrics"][k] != r["metrics"][k]]
             if ch:
                 out.append(f"{r['id']}: " + ", ".join(ch))
     return out
