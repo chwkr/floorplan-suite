@@ -23,7 +23,7 @@
     },
     "benchmark": {
       "id": "benchmark",
-      "version": "0.4.0"
+      "version": "0.5.0"
     }
   },
   "checkpoint": {
@@ -104,13 +104,13 @@
         },
         {
           "key": "furniture_minimums.living.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.living.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -144,13 +144,13 @@
         },
         {
           "key": "furniture_minimums.dining.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.dining.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -184,13 +184,13 @@
         },
         {
           "key": "furniture_minimums.kitchen.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.kitchen.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -223,13 +223,13 @@
         },
         {
           "key": "furniture_minimums.thai_kitchen.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.thai_kitchen.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -263,13 +263,13 @@
         },
         {
           "key": "furniture_minimums.laundry.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.laundry.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -304,13 +304,13 @@
         },
         {
           "key": "furniture_minimums.bedroom_master.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom_master.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -345,13 +345,13 @@
         },
         {
           "key": "furniture_minimums.bathroom.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bathroom.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -385,13 +385,13 @@
         },
         {
           "key": "furniture_minimums.bedroom.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -425,13 +425,13 @@
         },
         {
           "key": "furniture_minimums.bedroom.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bedroom.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -466,13 +466,13 @@
         },
         {
           "key": "furniture_minimums.bathroom.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         },
         {
           "key": "furniture_minimums.bathroom.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -505,14 +505,14 @@
         },
         {
           "key": "furniture_minimums.carport.short_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true,
           "note": "x 2 bays"
         },
         {
           "key": "furniture_minimums.carport.long_side",
-          "pack": "benchmark@0.4.0",
+          "pack": "benchmark@0.5.0",
           "status": "unverified",
           "fallback": true
         }
@@ -665,7 +665,7 @@
       },
       {
         "key": "ergonomics.door.min_clear_width.room",
-        "pack": "benchmark@0.4.0",
+        "pack": "benchmark@0.5.0",
         "status": "unverified",
         "fallback": true
       }

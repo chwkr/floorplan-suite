@@ -16,14 +16,17 @@ Sizes and clearances come from the block libraries; nothing here holds a dimensi
 
 from __future__ import annotations
 
+import copy
 import math
 
+import shapely
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 from . import geometry as g
 from .packs import Resolver, load_blocks, load_pack
 
+WINDOW_REACH = 0.05  # an item this close to the wall under a window stands in front of it (a test tolerance)
 STEP = 0.05          # search step along a wall (m): a search resolution, not a design value
 GROUPS = {           # anchor block -> how dependants attach to it
     "dining_chair": "dining_table",
@@ -79,8 +82,14 @@ class RoomFit:
             net = max(net.geoms, key=lambda p: p.area)
         self.net = net
         self.inside = net.buffer(g.EPS)
+        shapely.prepare(self.inside)
         self.doors = unary_union(_door_zones(plan, room["id"])) if plan["doors"] else Polygon()
         self.feet: list[tuple[str, Polygon, Polygon, str | None]] = []  # (block, footprint, clear zone, group)
+        # (sill, floor in front) of every window; sanitary rooms are left out (a shower under a high louvre is normal)
+        walls_ = {w["id"]: w for w in plan["walls"]}
+        self.windows = [(w["sill"], g.window_front(w, walls_[w["wall_id"]], room["id"], WINDOW_REACH))
+                        for w in plan["windows"] if w["room_id"] == room["id"]]
+        self.keep_windows, self.height = True, 0.0
         self.open_to_circulation = []
         mouths = []
         circ = {c["room_id"]: c["clear_width"] for c in plan.get("circulation", [])}
@@ -95,11 +104,22 @@ class RoomFit:
             self.doors = unary_union([self.doors, *mouths])
         self.keep_clear = 0.0  # set from the planning module (pack value) by build_interior
 
+    def fresh(self) -> "RoomFit":
+        """The same empty room again (geometry shared, nothing placed)."""
+        new = copy.copy(self)
+        new.feet = []
+        return new
+
     def faces_virtual(self, mid) -> bool:
         """An edge open to a circulation room: nothing may stand with its back to it."""
         return any(v.distance(g.point(mid)) < 0.02 for v in self.open_to_circulation)
 
+    def covers_window(self, fp: Polygon, h: float) -> bool:
+        return any(h > sill and fp.intersection(front).area > 1e-6 for sill, front in self.windows)
+
     def ok(self, fp: Polygon, cz: Polygon, group: str | None) -> bool:
+        if self.keep_windows and self.covers_window(fp, self.height):
+            return False
         if not self.inside.contains(fp) or not self.inside.contains(cz):
             return False
         if fp.intersection(self.doors).area > 1e-6:
@@ -145,6 +165,8 @@ def _wall_candidates(fit: RoomFit, w, d, cl, style: str, group=None, axis=None) 
             s = s0 + w / 2
             ins = _mm2((p[0] + u[0] * s + n[0] * (d / 2 + 1e-3), p[1] + u[1] * s + n[1] * (d / 2 + 1e-3)))
             fp = g.rect_footprint(ins, w, d, rot)
+            if not fit.inside.contains(fp):
+                continue
             cz = _clear_zone(ins, w, d, rot, cl)
             if not fit.ok(fp, cz, group):
                 continue
@@ -175,6 +197,8 @@ def _free_standing(fit: RoomFit, w, d, cl, group=None):
         for dy in [i * STEP for i in range(-20, 21)]:
             ins = _mm2((c.x + dx, c.y + dy))
             fp = g.rect_footprint(ins, w, d, rot)
+            if not fit.inside.contains(fp):
+                continue
             cz = _clear_zone(ins, w, d, rot, cl)
             if not fit.ok(fp, cz, group):
                 continue
@@ -195,7 +219,9 @@ def _mm2(p):
 
 
 def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None = None,
-                   site: dict | None = None) -> tuple[dict, list[str]]:
+                   site: dict | None = None, cover_windows: bool = True) -> tuple[dict, list[str]]:
+    """Furnish a plan. Items taller than a sill stay clear of that window; if a room cannot be furnished that
+    way, a window may be covered (the window_cover gate reports it) unless cover_windows is False."""
     from . import SCHEMA_VERSION
 
     p = programme["packs"]
@@ -218,7 +244,9 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
                       "insert": [g.mm(ins[0]), g.mm(ins[1])], "rotation_deg": _rot(rot), "w": w, "d": d,
                       "placeholder": placeholder})
 
-    def furnish(room, pr, order_first: str | None, pick: int = 0):
+    fits: dict[str, RoomFit] = {}   # the empty rooms, measured once
+
+    def furnish(room, pr, order_first: str | None, pick: int = 0, keep_windows: bool = True):
         """Place one room; returns (items, warnings).
 
         order_first: block placed before the others, at its `pick`-th best wall position.
@@ -227,13 +255,18 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
         saved_items, saved_warn = items, warnings
         items, warnings = [], []
         try:
-            _furnish(room, pr, order_first, pick)
+            _furnish(room, pr, order_first, pick, keep_windows)
             return items, warnings
         finally:
             items, warnings = saved_items, saved_warn
 
-    def _furnish(room, pr, order_first, pick):
-        fit = RoomFit(plan, room)
+    def _furnish(room, pr, order_first, pick, keep_windows):
+        if room["id"] not in fits:
+            fits[room["id"]] = RoomFit(plan, room)
+        fit = fits[room["id"]].fresh()
+        if tp.data["room_types"].get(room["room_type"], {}).get("sanitary"):
+            fit.windows = []
+        fit.keep_windows = keep_windows
         fit.keep_clear = module
         want = []
         for blk, n in pr["required_blocks"].items():
@@ -255,6 +288,7 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
             lib, spec = blocks[b]
             w, d, cl = spec["w"], spec["d"], spec["clearance"]
             group = f"{room['id']}:{b}"
+            fit.height = spec["h"]
             if b.startswith("dining_table"):
                 best = _free_standing(fit, w, d, cl, group)
             else:
@@ -283,6 +317,7 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
             else:
                 ins, rot, tw, td, group, _spec = anchor_at["dining_table"]
                 lib, spec = blocks[chairs[0]]
+                fit.height = spec["h"]
                 cw, cd, ccl = spec["w"], spec["d"], spec["clearance"]
                 n = len(chairs)
                 k1 = math.ceil(n / 2)
@@ -304,6 +339,7 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
         side_used = {}
         for b in others:
             lib, spec = blocks[b]
+            fit.height = spec["h"]
             w, d, cl = spec["w"], spec["d"], spec["clearance"]
             r = role(b)
             cand = []
@@ -338,6 +374,7 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
                 fit.add(b, fp, cz, None)
                 place(room["id"], b, lib.split("@")[0], ins, rot, w, d)
 
+        fit.height = 0.0
         for b in missing:
             if ph_side is None:
                 warnings.append({"code": "BLOCK_MISSING", "ref": room["id"],
@@ -360,20 +397,30 @@ def build_interior(plan: dict, programme: dict, *, dirs=None, refs: dict | None 
         pr = prog_rooms.get(room.get("programme_room") or "")
         if not pr or not pr["required_blocks"]:
             continue
-        best = furnish(room, pr, None)
-        tried = set()
-        while any(w["code"] == "UNPLACED" for w in best[1]):
-            fails = [b for b in pr["required_blocks"] if any(w["code"] == "UNPLACED" and w["message"].startswith(b)
-                                                              for w in best[1]) and b not in tried]
-            if not fails:
-                break
-            tried.add(fails[0])
-            for pick in range(12):
-                alt = furnish(room, pr, fails[0], pick)
-                if sum(w["code"] == "UNPLACED" for w in alt[1]) < sum(w["code"] == "UNPLACED" for w in best[1]):
-                    best = alt
-                if not any(w["code"] == "UNPLACED" for w in best[1]):
+        def short(result) -> int:
+            return sum(w["code"] == "UNPLACED" for w in result[1])
+
+        def attempt(keep: bool):
+            best = furnish(room, pr, None, 0, keep)
+            tried = set()
+            while short(best):
+                fails = [b for b in pr["required_blocks"] if any(w["code"] == "UNPLACED" and w["message"].startswith(b)
+                                                                  for w in best[1]) and b not in tried]
+                if not fails:
                     break
+                tried.add(fails[0])
+                for pick in range(12):
+                    alt = furnish(room, pr, fails[0], pick, keep)
+                    if short(alt) < short(best):
+                        best = alt
+                    if not short(best):
+                        break
+            return best
+
+        best = attempt(True)
+        if short(best) and cover_windows:  # fitting the furniture matters more: the gate says which window it covers
+            alt = attempt(False)
+            best = alt if short(alt) < short(best) else best
         for it in best[0]:
             it["id"] = f"F-{len(all_items) + 1:03d}"
             all_items.append(it)

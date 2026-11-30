@@ -267,6 +267,17 @@ def door_approach(door, wall, room_id: str) -> Polygon:
 # --------------------------------------------------------------------------- areas
 
 
+def window_front(window, wall, room_id: str, depth: float) -> Polygon:
+    """Floor just inside a window: its width by `depth`, from the wall face."""
+    front = wall["thickness"] / 2 + depth
+    a, u, n, _ = wall_frame(wall)
+    side = opening_side(wall, room_id)
+    c = (a[0] + u[0] * window["offset"], a[1] + u[1] * window["offset"])
+    h = window["width"] / 2
+    return Polygon([(c[0] + u[0] * s * h + n[0] * side * t, c[1] + u[1] * s * h + n[1] * side * t)
+                    for s, t in ((-1, 0), (1, 0), (1, front), (-1, front))])
+
+
 def narrow_parts(poly, width: float):
     """The parts of a floor a square of side `width` cannot reach: strips and corners nobody can use."""
     if poly.is_empty or width <= 0:

@@ -303,3 +303,59 @@ def test_cars_face_the_road(staged):
         if it["block"] == "car_sedan":
             it["rotation_deg"] = (it["rotation_deg"] + 90) % 360
     assert _gate(i, staged, "car_direction").outcome == "fail"
+
+
+def test_no_furniture_covers_a_window(staged):
+    assert _gate(staged["interior"], staged, "window_cover").outcome == "pass"
+    # a wardrobe pushed against a bedroom window is caught; a low bed in the same place is not
+    from floorplan_suite import geometry as g
+    plan = staged["plan"]
+    win = next(w for w in plan["windows"] if w["room_id"] == "R-bed2")
+    w = next(x for x in plan["walls"] if x["id"] == win["wall_id"])
+    c = g.window_front(win, w, "R-bed2", 0.6).centroid
+    for block, outcome in (("wardrobe_1800", "fail"), ("bed_double_1500", "pass")):
+        i = copy.deepcopy(staged["interior"])
+        it = next(x for x in i["items"] if x["block"] == "wardrobe_1800" and x["room_id"] == "R-bed2")
+        it.update(block=block, insert=[round(c.x, 3), round(c.y, 3)])
+        f = _gate(i, staged, "window_cover")
+        assert f.outcome == outcome and f.refs == ([it["id"]] if outcome == "fail" else [])
+
+
+def test_furniture_still_goes_in_when_a_window_must_be_covered(staged):
+    """A room all of whose walls are window: furnished anyway, and the gate says so."""
+    plan = copy.deepcopy(staged["plan"])
+    win = next(w for w in plan["windows"] if w["room_id"] == "R-bed2")
+    win["sill"] = 0.0
+    for w in plan["walls"]:
+        if "R-bed2" in (w["left"], w["right"]) and w["type"] != "virtual":
+            L = ((w["a"][0] - w["b"][0]) ** 2 + (w["a"][1] - w["b"][1]) ** 2) ** 0.5
+            plan["windows"].append({**win, "id": f"G-9{len(plan['windows'])}", "wall_id": w["id"],
+                                    "offset": round(L / 2, 3), "width": round(L, 3)})
+    kw = {"dirs": [PACKS], "site": staged["site"]}
+    lax, _ = build_interior(plan, staged["programme"], **kw)
+    strict, _ = build_interior(plan, staged["programme"], cover_windows=False, **kw)
+    assert any(w["ref"] == "R-bed2" for w in strict["warnings"])
+    assert not any(w["ref"] == "R-bed2" for w in lax["warnings"])
+    assert _gate(lax, {**staged, "plan": plan}, "window_cover").outcome == "fail"
+
+
+@pytest.mark.parametrize("brief, site", [("house-3bed", "site-3bed"), ("house-3bed-nothai", "site-3bed")])
+def test_shared_bathroom_has_a_window(brief, site):
+    s = _eval_case(brief, site)
+    f = _gate(s["plan"], s, "sanitary_windows")
+    assert (f.outcome, f.would) == ("warn", "pass")
+    assert _gate(s["plan"], s, "adjacency").outcome == "pass"
+    plan = copy.deepcopy(s["plan"])
+    plan["windows"] = [w for w in plan["windows"] if w["room_id"] != "R-bathroom"]
+    assert _gate(plan, s, "sanitary_windows").refs == ["R-bathroom"]
+
+
+def test_broken_or_overlapping_outlines_are_caught(staged):
+    assert _gate(staged["zoning"], staged, "clean_outlines").outcome == "pass"
+    z = copy.deepcopy(staged["zoning"])
+    a = next(x for x in z["zones"] if x["id"] == "Z-laundry")
+    a["polygon"] = [[x, y - 0.6] for x, y in a["polygon"]]
+    assert "Z-laundry" in _gate(z, staged, "clean_outlines").refs
+    z = copy.deepcopy(staged["zoning"])
+    z["zones"][0]["polygon"] = [[0, 0], [2, 2], [2, 0], [0, 2]]
+    assert _gate(z, staged, "clean_outlines").refs == [z["zones"][0]["id"]]

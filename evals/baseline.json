@@ -1,7 +1,7 @@
 {
-  "run": "20261130-201908",
-  "time": "2026-11-30T20:19:08",
-  "commit": "eae363a",
+  "run": "20261130-204907",
+  "time": "2026-11-30T20:49:07",
+  "commit": "1440a93",
   "dirty": true,
   "schema_version": "0.2.0",
   "stages": {
@@ -35,25 +35,25 @@
     }
   },
   "metrics_mean": {
-    "net_to_gross": 0.888,
-    "circulation_pct": 7.642,
-    "compactness": 0.603,
+    "net_to_gross": 0.887,
+    "circulation_pct": 7.408,
+    "compactness": 0.608,
     "daylit_room_pct": 96.667,
-    "dead_space_m2": 0.004
+    "dead_space_m2": 0.017
   },
   "score_mean": null,
   "results": [
     {
       "id": "house-3bed",
-      "fingerprint": "d83824a1",
+      "fingerprint": "11b0825d",
       "metrics": {
-        "dead_space_m2": 0.0,
-        "net_to_gross": 0.889,
-        "circulation_pct": 6.8,
+        "dead_space_m2": 0.02,
+        "net_to_gross": 0.888,
+        "circulation_pct": 6.3,
         "compactness": 0.611,
         "daylit_room_pct": 100.0,
         "gross_m2": 138.62,
-        "net_m2": 123.184,
+        "net_m2": 123.163,
         "habitable_rooms": 5
       },
       "score": null,
@@ -74,15 +74,15 @@
     },
     {
       "id": "house-2bed",
-      "fingerprint": "3212ee8a",
+      "fingerprint": "385d26d6",
       "metrics": {
         "dead_space_m2": 0.0,
-        "net_to_gross": 0.884,
-        "circulation_pct": 12.7,
-        "compactness": 0.58,
+        "net_to_gross": 0.886,
+        "circulation_pct": 12.6,
+        "compactness": 0.608,
         "daylit_room_pct": 100.0,
-        "gross_m2": 122.93,
-        "net_m2": 108.61,
+        "gross_m2": 128.72,
+        "net_m2": 114.099,
         "habitable_rooms": 4
       },
       "score": null,
@@ -103,15 +103,15 @@
     },
     {
       "id": "house-2bed-1car",
-      "fingerprint": "3f94b9c8",
+      "fingerprint": "c3396fa7",
       "metrics": {
-        "dead_space_m2": 0.0,
+        "dead_space_m2": 0.02,
         "net_to_gross": 0.883,
-        "circulation_pct": 6.6,
-        "compactness": 0.608,
+        "circulation_pct": 7.9,
+        "compactness": 0.613,
         "daylit_room_pct": 100.0,
-        "gross_m2": 117.17,
-        "net_m2": 103.488,
+        "gross_m2": 115.13,
+        "net_m2": 101.612,
         "habitable_rooms": 4
       },
       "score": null,
@@ -132,7 +132,7 @@
     },
     {
       "id": "house-1bed",
-      "fingerprint": "f3e21d0a",
+      "fingerprint": "a0bb33b0",
       "metrics": {
         "dead_space_m2": 0.0,
         "net_to_gross": 0.879,
@@ -161,15 +161,15 @@
     },
     {
       "id": "house-4bed",
-      "fingerprint": "71ea25a7",
+      "fingerprint": "e65a7c84",
       "metrics": {
         "dead_space_m2": 0.02,
-        "net_to_gross": 0.896,
-        "circulation_pct": 5.8,
-        "compactness": 0.601,
+        "net_to_gross": 0.895,
+        "circulation_pct": 5.9,
+        "compactness": 0.611,
         "daylit_room_pct": 100.0,
-        "gross_m2": 175.7,
-        "net_m2": 157.481,
+        "gross_m2": 171.62,
+        "net_m2": 153.64,
         "habitable_rooms": 6
       },
       "score": null,
@@ -190,15 +190,15 @@
     },
     {
       "id": "house-3bed-north",
-      "fingerprint": "812c4451",
+      "fingerprint": "20485b4e",
       "metrics": {
-        "dead_space_m2": 0.0,
+        "dead_space_m2": 0.02,
         "net_to_gross": 0.889,
-        "circulation_pct": 6.8,
+        "circulation_pct": 6.3,
         "compactness": 0.611,
         "daylit_room_pct": 100.0,
         "gross_m2": 138.62,
-        "net_m2": 123.185,
+        "net_m2": 123.164,
         "habitable_rooms": 5
       },
       "score": null,
@@ -219,15 +219,15 @@
     },
     {
       "id": "house-3bed-east",
-      "fingerprint": "49154c31",
+      "fingerprint": "ec50b203",
       "metrics": {
-        "dead_space_m2": 0.0,
+        "dead_space_m2": 0.02,
         "net_to_gross": 0.889,
-        "circulation_pct": 6.8,
+        "circulation_pct": 6.3,
         "compactness": 0.611,
         "daylit_room_pct": 100.0,
         "gross_m2": 138.62,
-        "net_m2": 123.184,
+        "net_m2": 123.164,
         "habitable_rooms": 5
       },
       "score": null,
@@ -248,15 +248,15 @@
     },
     {
       "id": "house-3bed-wide",
-      "fingerprint": "d83824a1",
+      "fingerprint": "11b0825d",
       "metrics": {
-        "dead_space_m2": 0.0,
-        "net_to_gross": 0.889,
-        "circulation_pct": 6.8,
+        "dead_space_m2": 0.02,
+        "net_to_gross": 0.888,
+        "circulation_pct": 6.3,
         "compactness": 0.611,
         "daylit_room_pct": 100.0,
         "gross_m2": 138.62,
-        "net_m2": 123.184,
+        "net_m2": 123.163,
         "habitable_rooms": 5
       },
       "score": null,
@@ -277,15 +277,15 @@
     },
     {
       "id": "house-3bed-nothai",
-      "fingerprint": "69d1b7e3",
+      "fingerprint": "7e28dc4c",
       "metrics": {
         "dead_space_m2": 0.01,
-        "net_to_gross": 0.89,
-        "circulation_pct": 6.8,
+        "net_to_gross": 0.889,
+        "circulation_pct": 6.2,
         "compactness": 0.596,
         "daylit_room_pct": 100.0,
         "gross_m2": 129.32,
-        "net_m2": 115.088,
+        "net_m2": 115.023,
         "habitable_rooms": 5
       },
       "score": null,
@@ -306,15 +306,15 @@
     },
     {
       "id": "house-3bed-office",
-      "fingerprint": "774ef531",
+      "fingerprint": "a192c68f",
       "metrics": {
-        "dead_space_m2": 0.02,
-        "net_to_gross": 0.884,
-        "circulation_pct": 7.4,
-        "compactness": 0.589,
+        "dead_space_m2": 0.03,
+        "net_to_gross": 0.886,
+        "circulation_pct": 6.9,
+        "compactness": 0.597,
         "daylit_room_pct": 100.0,
-        "gross_m2": 142.85,
-        "net_m2": 126.316,
+        "gross_m2": 148.04,
+        "net_m2": 131.184,
         "habitable_rooms": 6
       },
       "score": null,
@@ -335,15 +335,15 @@
     },
     {
       "id": "house-3bed-ibc",
-      "fingerprint": "d83824a1",
+      "fingerprint": "11b0825d",
       "metrics": {
-        "dead_space_m2": 0.0,
-        "net_to_gross": 0.889,
-        "circulation_pct": 6.8,
+        "dead_space_m2": 0.02,
+        "net_to_gross": 0.888,
+        "circulation_pct": 6.3,
         "compactness": 0.611,
         "daylit_room_pct": 100.0,
         "gross_m2": 138.62,
-        "net_m2": 123.184,
+        "net_m2": 123.163,
         "habitable_rooms": 5
       },
       "score": null,
@@ -364,15 +364,15 @@
     },
     {
       "id": "house-3bed-blindwest",
-      "fingerprint": "8bda083e",
+      "fingerprint": "ee406626",
       "metrics": {
-        "dead_space_m2": 0.0,
-        "net_to_gross": 0.889,
-        "circulation_pct": 6.8,
+        "dead_space_m2": 0.02,
+        "net_to_gross": 0.888,
+        "circulation_pct": 6.3,
         "compactness": 0.611,
         "daylit_room_pct": 60.0,
         "gross_m2": 138.62,
-        "net_m2": 123.184,
+        "net_m2": 123.163,
         "habitable_rooms": 5
       },
       "score": null,

@@ -139,14 +139,14 @@ DOORS = [  # (r1, r2, point, kind, width, opens_into, role)
 WINDOWS = [  # (room, point, kind, width, sill, head)
     ("R-living", (6.6, 0), "sliding", 1.8, 0.0, 2.1),
     ("R-living", (9.75, 0), "casement", 1.2, 0.9, 2.1),
-    ("R-living", (10.8, 2.7), "sliding", 2.4, 0.0, 2.1),
+    ("R-living", (10.8, 2.7), "casement", 1.8, 0.9, 2.1),
     ("R-dining", (10.8, 6.9), "casement", 1.8, 0.9, 2.1),
     ("R-kitchen", (10.8, 9.9), "casement", 1.2, 1.1, 2.1),
     ("R-thai-kitchen", (10.8, 12.3), "louvre", 1.2, 1.1, 2.1),
-    ("R-laundry", (9.0, 15.0), "louvre", 1.2, 1.2, 2.1),
+    ("R-laundry", (8.1, 15.0), "louvre", 1.2, 1.2, 2.1),
     ("R-ensuite", (6.3, 15.0), "louvre", 0.6, 1.6, 2.1),
     ("R-master", (2.4, 15.0), "casement", 1.8, 0.9, 2.1),
-    ("R-master", (0, 12.6), "casement", 1.2, 0.9, 2.1),
+    ("R-master", (0, 14.25), "casement", 1.2, 0.9, 2.1),
     ("R-bed2", (0, 9.9), "casement", 1.5, 0.9, 2.1),
     ("R-bed3", (0, 6.9), "casement", 1.5, 0.9, 2.1),
 ]

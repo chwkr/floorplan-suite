@@ -89,8 +89,8 @@ def test_lookup_reports_fallbacks(fixture_dirs):
     parent = r.lookup("planning.setback.wall_with_openings.low_rise", "house")
     assert parent.pack == "th-mr55@0.1.0" and parent.fallback
     bench = r.lookup("ergonomics.corridor.min_clear_width.dwelling", "house", "corridor")
-    assert bench.pack == "benchmark@0.4.0" and bench.fallback
-    assert bench.provenance() == {"key": bench.key, "pack": "benchmark@0.4.0", "status": "unverified", "fallback": True}
+    assert bench.pack == "benchmark@0.5.0" and bench.fallback
+    assert bench.provenance() == {"key": bench.key, "pack": "benchmark@0.5.0", "status": "unverified", "fallback": True}
 
 
 def test_unverified_values_are_flagged():

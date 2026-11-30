@@ -42,7 +42,25 @@ def gates(path):
     return {f.gate: f.outcome for f in check_file(path).findings}
 
 
-WALL, DOOR, STEP = "W-016", "D-06", 0.3   # kitchen/dining wall; bedroom 3 door; one module
+# elements of the example, found by the rooms they separate (their numbers change when the plan improves)
+PLAN = load_json(EXAMPLES / "house-3bed-pipeline" / "plan.json")
+
+
+def wall(r1, r2):
+    """The longest wall between two rooms."""
+    return max((w for w in PLAN["walls"] if {w["left"], w["right"]} == {r1, r2}), key=lambda w: math.dist(w["a"], w["b"]))["id"]
+
+
+def door_in(wall_id):
+    return next(d["id"] for d in PLAN["doors"] if d["wall_id"] == wall_id)
+
+
+WALL, STEP = wall("R-kitchen", "R-dining"), 0.3    # 0.3 = one module
+WALL_DOOR = door_in(WALL)
+DOOR = door_in(wall("R-bed3", "R-corridor"))
+NEXT = wall("R-bed2", "R-corridor")                # the segment after DOOR's wall on the same side of the corridor
+SERVICE = wall("R-kitchen", "R-thai-kitchen")      # between two straight walls
+BACK = wall("R-master", "outside")
 
 
 # ---------------------------------------------------------------- the round trip
@@ -120,7 +138,7 @@ def test_refs_follow_the_output_folder(work, tmp_path):
 def test_moving_only_a_dividing_wall_is_understood(work):
     """Plain MOVE of a wall between two straight walls: its T-junctions slide, the ids stay."""
     before = load_json(work / "plan.json")
-    edit(work / "plan.dxf", lambda doc: (cad.move(doc, "W-023", 0, 300), cad.move(doc, "D-09", 0, 300)))  # and its door
+    edit(work / "plan.dxf", lambda doc: (cad.move(doc, SERVICE, 0, 300), cad.move(doc, door_in(SERVICE), 0, 300)))  # and its door
     plan, issues = dx.read_plan(work / "plan.dxf")
     assert errors(issues) == [] and issues
     assert {w["id"] for w in plan["walls"]} == {w["id"] for w in before["walls"]}
@@ -133,7 +151,7 @@ def test_moving_only_a_dividing_wall_is_understood(work):
 def test_moving_a_wall_off_an_open_edge_keeps_the_solid_piece_it_leaves(work):
     """The kitchen wall ends where the corridor opens to the dining room: moved alone, it leaves a solid stub there."""
     before = load_json(work / "plan.json")
-    edit(work / "plan.dxf", lambda doc: (cad.move(doc, WALL, 0, 300), cad.move(doc, "D-08", 0, 300)))
+    edit(work / "plan.dxf", lambda doc: (cad.move(doc, WALL, 0, 300), cad.move(doc, WALL_DOOR, 0, 300)))
     plan, issues = dx.read_plan(work / "plan.dxf")
     new = {w["id"] for w in plan["walls"]} - {w["id"] for w in before["walls"]}
     assert len(new) == 1 and errors(issues) == []
@@ -146,20 +164,20 @@ def test_moving_a_wall_off_an_open_edge_keeps_the_solid_piece_it_leaves(work):
 def test_door_slid_into_the_next_wall_segment_is_rehosted(work):
     before = load_json(work / "plan.json")
     d = pick(before, "doors", DOOR)
-    target = pick(before, "walls", "W-009")     # same corridor side, further along
+    target = pick(before, "walls", NEXT)     # same corridor side, further along
     L = math.dist(target["a"], target["b"])
     c = g.point_along(target["a"], target["b"], L / 2)
     src = pick(before, "walls", d["wall_id"])
     p = g.point_along(src["a"], src["b"], d["offset"])
-    taken = [x for x in before["doors"] if x["wall_id"] == "W-009"][0]
+    taken = [x for x in before["doors"] if x["wall_id"] == NEXT][0]
 
     def go(doc):
         doc.modelspace().delete_entity(cad.by_id(doc, taken["id"]))
         cad.move(doc, DOOR, (c[0] - p[0]) * 1000, (c[1] - p[1]) * 1000)
     edit(work / "plan.dxf", go)
     plan, issues = dx.read_plan(work / "plan.dxf")
-    assert pick(plan, "doors", DOOR)["wall_id"] == "W-009"
-    assert any("now in W-009" in i for i in issues) and errors(issues) == []
+    assert pick(plan, "doors", DOOR)["wall_id"] == NEXT
+    assert any(f"now in {NEXT}" in i for i in issues) and errors(issues) == []
 
 
 def test_copied_window_gets_a_new_id(work):
@@ -207,13 +225,13 @@ def refused(work, capsys, *needles):
 
 
 def test_moving_only_an_outside_wall_is_reported(work, capsys):
-    edit(work / "plan.dxf", lambda doc: cad.move(doc, "W-037", 0, 300))
+    edit(work / "plan.dxf", lambda doc: cad.move(doc, BACK, 0, 300))
     refused(work, capsys, "R-master", "STRETCH")
 
 
 def test_wall_moved_without_its_door_is_reported(work, capsys):
     edit(work / "plan.dxf", lambda doc: cad.move(doc, WALL, 0, 300))
-    refused(work, capsys, "D-08", "0.300 m off the centreline of W-016")
+    refused(work, capsys, WALL_DOOR, f"0.300 m off the centreline of {WALL}")
 
 
 def test_door_dragged_off_its_wall_is_reported(work, capsys):

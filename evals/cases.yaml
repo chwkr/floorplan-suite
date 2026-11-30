@@ -14,9 +14,9 @@ schema: 1
 
 defaults:
   programme: {schema: pass, required_rooms: pass}
-  zoning:    {schema: pass, module: pass, zones_in_envelope: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass}
-  plan:      {schema: pass, module: pass, reachability: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass, habitable_windows: would_pass, door_swings: pass, dead_space: would_pass}
-  interior:  {schema: pass, furniture_fit: pass, required_blocks: pass, car_direction: pass}
+  zoning:    {schema: pass, module: pass, zones_in_envelope: pass, clean_outlines: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass}
+  plan:      {schema: pass, module: pass, reachability: pass, clean_outlines: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass, habitable_windows: would_pass, sanitary_windows: would_pass, door_swings: pass, dead_space: would_pass}
+  interior:  {schema: pass, furniture_fit: pass, required_blocks: pass, car_direction: pass, window_cover: pass}
 
 cases:
   - {id: house-3bed, brief: house-3bed, site: site-3bed, title: "3 bed, 15x20, road S"}

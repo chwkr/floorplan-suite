@@ -173,6 +173,10 @@ def run(doc: dict, stage: str | None = None, context: dict[str, dict] | None = N
         findings.append(Finding("gates", "skipped", "other gates run once the file is valid"))
         return Report(stage, findings, [])
     findings.append(Finding("schema", "pass", f"valid {stage} file"))
+    if stage in ("zoning", "plan") and (broken := _broken_outlines(doc)):
+        findings.append(Finding("clean_outlines", "fail", f"outline crosses or touches itself: {', '.join(broken)}", broken))
+        findings.append(Finding("gates", "skipped", "other gates run once the outlines are fixed"))
+        return Report(stage, findings, [])
     for stages, name, fn in GATES:
         if stage in stages:
             findings.extend(fn(ctx))
@@ -183,6 +187,11 @@ def run(doc: dict, stage: str | None = None, context: dict[str, dict] | None = N
     report = Report(stage, findings, ctx.values, changed=ctx.changed)
     report.doc = ctx.doc  # type: ignore[attr-defined]
     return report
+
+
+def _broken_outlines(doc: dict) -> list[str]:
+    """Zones or rooms whose polygon is not simple; no other gate can measure those."""
+    return [x["id"] for x in doc.get("zones") or doc.get("rooms") or [] if not g.polygon(x["polygon"]).is_valid]
 
 
 def check_file(path: str | Path, *, fix: bool = False, dirs: list[Path] | None = None) -> Report:
@@ -404,6 +413,22 @@ def habitable_windows(ctx: Context):
 
 
 @gate("plan")
+def sanitary_windows(ctx: Context):
+    """Every bathroom has its own window(s); the count comes from the packs."""
+    tp = _type_pack(ctx)
+    if tp is None:
+        return [Finding("sanitary_windows", "skipped", "needs programme.json to know the packs")]
+    rooms = [r for r in ctx.doc["rooms"] if tp.data["room_types"].get(r["room_type"], {}).get("sanitary")]
+    rule = next((x for r in rooms for x in [ctx.lookup("layout.windows_min.sanitary", r["room_type"])] if x), None)
+    if rule is None:
+        return [Finding("sanitary_windows", "info", "no bathrooms, or no window rule for them in the packs")]
+    have = [w["room_id"] for w in ctx.doc["windows"]]
+    short = [r["id"] for r in rooms if have.count(r["id"]) < rule.value]
+    what = f"no window in {', '.join(short)}" if short else f"{len(rooms)} bathroom(s) have a window"
+    return [ctx.judge("sanitary_windows", not short, what, rule, short)]
+
+
+@gate("plan")
 def door_swings(ctx: Context):
     """No two doors sweep the same floor."""
     walls = {w["id"]: w for w in ctx.doc["walls"]}
@@ -435,6 +460,32 @@ def dead_space(ctx: Context):
 
 
 # --------------------------------------------------------------------------- gates: interior
+
+
+@gate("interior")
+def window_cover(ctx: Context):
+    """Nothing taller than its sill stands in front of a window (sanitary rooms are not checked)."""
+    from .interior import WINDOW_REACH
+    from .packs import load_blocks
+    plan, tp = ctx.others.get("plan"), _type_pack(ctx)
+    if not plan or tp is None:
+        return [Finding("window_cover", "skipped", "needs plan.json and programme.json")]
+    blocks = load_blocks(tp.data["blocks"], ctx.dirs)
+    walls = {w["id"]: w for w in plan["walls"]}
+    wet = {r["id"] for r in plan["rooms"] if tp.data["room_types"].get(r["room_type"], {}).get("sanitary")}
+    hits = []
+    for w in plan["windows"]:
+        if w["room_id"] in wet:
+            continue
+        front = g.window_front(w, walls[w["wall_id"]], w["room_id"], WINDOW_REACH)
+        hits += [(it, w["id"]) for it in ctx.doc["items"]
+                 if it["room_id"] == w["room_id"] and it["block"] in blocks and blocks[it["block"]][1]["h"] > w["sill"]
+                 and g.rect_footprint(it["insert"], it["w"], it["d"], it["rotation_deg"]).intersection(front).area > 1e-6]
+    if hits:
+        return [Finding("window_cover", "fail", "taller than the sill in front of a window: "
+                        + ", ".join(f"{it['block']} at {wid} in {it['room_id']}" for it, wid in hits),
+                        [it["id"] for it, _ in hits])]
+    return [Finding("window_cover", "pass", "no window is covered by furniture")]
 
 
 @gate("interior")
@@ -566,6 +617,18 @@ def room_areas(ctx: Context):
     else:
         out.append(Finding("room_areas", "fail" if bad else "pass", f"{what}: " + ("; ".join(bad) if bad else "in range")))
     return out
+
+
+@gate("zoning", "plan")
+def clean_outlines(ctx: Context):
+    """No two zones or rooms overlap (outlines that cross themselves are caught before any gate runs)."""
+    items = ctx.doc["zones"] if ctx.stage == "zoning" else ctx.doc["rooms"]
+    polys = [(x["id"], g.polygon(x["polygon"])) for x in items]
+    over = [(a, b) for k, (a, p) in enumerate(polys) for b, q in polys[k + 1:] if p.intersection(q).area > 1e-3]
+    if over:
+        return [Finding("clean_outlines", "fail", "overlapping: " + ", ".join(f"{a}/{b}" for a, b in over),
+                        sorted({x for pair in over for x in pair}))]
+    return [Finding("clean_outlines", "pass", f"{len(polys)} outlines, none overlapping")]
 
 
 @gate("zoning", "plan")

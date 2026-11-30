@@ -28,6 +28,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import shapely
 from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
@@ -274,7 +275,8 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
                  lobby: bool = False, strip: str = "b", bump: dict[str, int] | None = None) -> Layout:
     """One linear layout. lobby: a shared bathroom and a branch of the corridor fill a row between the
     carport and the first bedroom, instead of the bathroom nesting in a bedroom. strip: who gets the floor behind the corridor's end,
-    'b' the service rooms beside it or 'a' the last bedroom (a closet alcove). bump: room id -> modules added to its minimum depth (furnishing retries)."""
+    'b' the service rooms beside it, 'a' the last bedroom (a closet alcove), or the shared bathroom, which
+    then has the back wall for a window: 'bath_a' / 'bath_b' widen it into the bedroom / service wing. bump: room id -> modules added to its minimum depth (furnishing retries)."""
     lead, carport, a_rows, nests, b_seq = _classify(inp, host_pick)
     m, allow = inp.module, inp.allow
     notes: list[str] = []
@@ -285,10 +287,16 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
         if lobby_bath is None or not carport or not a_rows:
             raise ZoningError("a lobby layout needs a carport, a bedroom and a shared bathroom")
         nests = {s: h for s, h in nests.items() if s != lobby_bath}
+    end_bath = None
+    if strip in ("bath_a", "bath_b"):
+        end_bath = next((s for s, h in nests.items() if frozenset({s, h}) not in must), None)
+        if end_bath is None or not a_rows or not b_seq:
+            raise ZoningError("a bathroom at the corridor's end needs a shared bathroom, a bedroom and a service wing")
+        nests = {s: h for s, h in nests.items() if s != end_bath}
     need_a = [_need_side(inp, x) + allow for x in a_rows]
     if carport:
         need_a.append(_need_side(inp, carport) + _allow_for(inp, carport))
-    wa = inp.up(max(need_a)) + extra_wa * m
+    wa = g.mm(inp.up(max(need_a)) + extra_wa * m)
     wc = inp.up(inp.corridor_clear + inp.t_int)
     wb = g.mm(W - wa - wc)
     need_b = max([_need_side(inp, x) + allow for x in b_seq] or [0])
@@ -360,6 +368,32 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     b_depth = {}
     for x in b_seq:
         b_depth[x], floors[x] = _depths(inp, x, wb)
+
+    bath_w = bath_d = 0.0
+    if end_bath:  # the last bedroom must run past the bathroom far enough for its own door
+        opts = []
+        for wn in sorted({inp.up(_need_side(inp, end_bath) + allow),
+                          inp.up(inp.rooms[end_bath]["min_dims"]["long_side"] + allow)}):
+            wn = max(wn, wc)
+            opts.append((wn, _depth(inp, end_bath, wn)))
+        bath_w, bath_d = min(opts)
+        bath_d = g.mm(bath_d + (bump or {}).get(end_bath, 0) * m)
+        last = a_rows[-1]
+        floors[last] = max(floors[last], g.mm(bath_d + inp.door_zone))
+        a_depth[last] = max(a_depth[last], floors[last])
+        if strip == "bath_a":
+            extras[last] += (bath_w - wc) * bath_d
+
+    if end_bath:  # rooms behind one that must not touch the bathroom run its full depth, to keep them apart
+        never = {frozenset(p) for p in inp.prog["adjacency"]["never_touch"]}
+        for i, x in enumerate(b_seq[:-1]):
+            if frozenset({x, end_bath}) in never:
+                behind = b_seq[i + 1:]
+                lack = g.mm(bath_d - sum(b_depth[y] for y in behind))
+                if lack > 0:
+                    b_depth[behind[-1]] = g.mm(b_depth[behind[-1]] + lack)
+                for y in behind:
+                    floors[y] = b_depth[y]
 
     def ends():
         a_end = dc + lob_d + sum(a_depth.values())
@@ -459,7 +493,11 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
     rects[lead] = box(wa, 0, W, dl)
     v = dl
     stacks["b"].append(dl)
-    if strip == "a":
+    if end_bath:
+        v_end = g.mm(D - bath_d)
+        if v_end < dl + wc - 1e-9:
+            raise ZoningError("no corridor left in front of the bathroom")
+    elif strip == "a":
         if not a_rows or D - v_end < wc - 1e-9:
             raise ZoningError("no usable floor behind the corridor for the last bedroom")
     else:  # never leave a hook behind the corridor that is too shallow to use: run the corridor to the next wall
@@ -482,7 +520,14 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
         rects[x] = r
         v = g.mm(v + d)
         stacks["b"].append(v)
-    if strip == "a":
+    if end_bath:
+        u0 = g.mm(wa + wc - bath_w) if strip == "bath_a" else wa
+        bath = box(u0, v_end, g.mm(u0 + bath_w), D)
+        rects = {k: p if k in nests else p.difference(bath) for k, p in rects.items()}
+        if any(rects[k].intersection(bath).area > 1e-6 for k in nests if k in rects):
+            raise ZoningError("the bathroom at the corridor's end runs into the en-suite")
+        rects[end_bath] = bath
+    elif strip == "a":
         last = a_rows[-1]
         rects[last] = unary_union([rects[last], box(wa, v_end, wa + wc, D)])
     elif not b_seq and v_end < D:
@@ -490,6 +535,7 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
         last = a_rows[-1]
         rects[last] = unary_union([rects[last], box(wa, v_end, wa + wc, D)])
     rects["corridor"] = corridor
+    rects = {k: shapely.set_precision(p, 1e-3) for k, p in rects.items()}  # no hairline slits from float widths
     for k, p in rects.items():
         if p.geom_type != "Polygon":
             raise ZoningError(f"zone {k} came out as {p.geom_type}; adjust the programme or zone by hand")
@@ -507,6 +553,14 @@ def solve_linear(inp: Inputs, W: float, D_max: float, extra_wa: int = 0, host_pi
         net = _est_net(poly, allow)
         score += abs(net - a["target"]) / a["target"]
         if net < a["min"] - 1e-6 or net > a["max"] + 1e-6:
+            score += 1.0
+            misses += 1
+    # a bathroom with no outside wall counts like a room outside its range
+    enclosed = unary_union([p for k, p in rects.items() if k != carport])
+    edge = enclosed.exterior.difference(rects[carport].buffer(g.EPS)) if carport else enclosed.exterior
+    for rid, poly in rects.items():
+        if rid != "corridor" and inp.type_pack.data["room_types"][inp.rooms[rid]["room_type"]].get("sanitary") \
+                and poly.boundary.intersection(edge).length < inp.t_ext + g.EPS:
             score += 1.0
             misses += 1
     # floor nobody can use: strips narrower than a passage
@@ -647,6 +701,8 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
     def widths(W_max):  # the whole envelope, then narrower by a module at a time: a wide lot need not be filled
         return [g.mm(W_max - k * m) for k in range(int(W_max / m))]
 
+    seen = set()
+
     def search(extras, lobbies) -> list:
         """Candidate layouts, best first: those that break an adjacency pair come last."""
         found = []
@@ -654,7 +710,8 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
             for extra in extras(W_max):
                 for W in widths(W_max):
                     for host in range(n_free):
-                        for lobby, strip in [(lo, st) for lo in lobbies for st in ("b", "a")]:
+                        for lobby, strip in [(lo, st) for lo in lobbies
+                                             for st in ("b", "a", *(() if lo else ("bath_a", "bath_b")))]:
                             try:
                                 lay = solve_linear(inp, W, D_max, extra, host, lobby, strip)
                             except ZoningError as e:
@@ -662,7 +719,8 @@ def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_s
                                 continue
                             lay.score = round(lay.score + penalty, 3)
                             sig = (pv, lay.W, lay.wa, tuple(sorted((k, tuple(v.bounds)) for k, v in lay.rects.items())))
-                            if all(sig != o[3] for o in layouts + found):
+                            if sig not in seen:
+                                seen.add(sig)
                                 found.append((lay, frame, pv, sig))
         return sorted(found, key=lambda o: (adjacency_breaks(inp, o[0].rects), o[0].score))
 
@@ -780,7 +838,7 @@ def unfurnished_rooms(zoning: dict, prog: dict, site: dict, dirs=None) -> list[s
         plan, _ = build_plan(zoning, prog, site, dirs=dirs)
     except PlanError:
         return sorted(z["room_ids"][0] for z in zoning["zones"] if z["room_ids"])
-    interior, _ = build_interior(plan, prog, dirs=dirs, site=site)
+    interior, _ = build_interior(plan, prog, dirs=dirs, site=site, cover_windows=False)
     return sorted({w["ref"] for w in interior["warnings"] if w["code"] == "UNPLACED"})
 
 

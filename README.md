@@ -28,7 +28,7 @@ Other commands:
 
 Each stage command writes its file, prints a short summary and runs that stage's gates. The agent's part (in `skills/`) is judgement: reading the brief into `brief.json`, choosing the archetype and which side the private wing takes, and explaining the reports.
 
-**v0.1 limits.** Zoning has one archetype, `linear`: public rooms at the road front, a private wing behind on one side, service rooms behind the public rooms on the other side, and a corridor between them. The corridor is open to the living and dining rooms. A layout is accepted only if every room gets a door, every habitable room a window, and all the required furniture fits; the carport is no wider than its cars need. It needs a rectangular, axis-aligned buildable envelope and at most one open room (a carport). Everything else is refused with a message, never guessed.
+**v0.1 limits.** Zoning has one archetype, `linear`: public rooms at the road front, a private wing behind on one side, service rooms behind the public rooms on the other side, and a corridor between them. The corridor is open to the living and dining rooms. A layout is accepted only if every room gets a door, every habitable room a window, bathrooms get an outside wall where the programme allows, no tall furniture stands in front of a window, and all the required furniture fits; the carport is no wider than its cars need. It needs a rectangular, axis-aligned buildable envelope and at most one open room (a carport). Everything else is refused with a message, never guessed.
 
 **The programme is a checkpoint.** Zoning will not run until you set `checkpoint.status` to `approved` in `programme.json`. Wrong capacity or a missing room gets caught before any geometry is drawn.
 

@@ -11,7 +11,7 @@
 
 pack_kind: benchmark
 pack_id: benchmark
-pack_version: 0.4.0
+pack_version: 0.5.0
 extends: null
 description: Ergonomic and construction defaults shared by every building type.
 researched: 2026-11-28
@@ -458,6 +458,14 @@ rules:
     value: 1
     unit: count
     source: floorplan-suite v0.1 starter value (every habitable room has at least one window of its own; area and openable share not checked); citation to add at review
+    url: null
+    status: unverified
+  layout.windows_min.sanitary:
+    category: layout
+    applies_to: {building_types: [house, condo_unit, townhouse], room_types: [bathroom, ensuite]}
+    value: 1
+    unit: count
+    source: floorplan-suite v0.1 starter value (every bathroom has a window of its own; mechanical ventilation not considered); citation to add at review
     url: null
     status: unverified
   layout.dead_space.max_per_room:

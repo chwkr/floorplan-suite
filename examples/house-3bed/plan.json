@@ -18,7 +18,7 @@
       "thickness": 0.2,
       "provenance": {
         "key": "construction.wall.external.thickness",
-        "pack": "benchmark@0.4.0",
+        "pack": "benchmark@0.5.0",
         "status": "unverified",
         "fallback": true
       }
@@ -27,7 +27,7 @@
       "thickness": 0.15,
       "provenance": {
         "key": "construction.wall.internal.thickness",
-        "pack": "benchmark@0.4.0",
+        "pack": "benchmark@0.5.0",
         "status": "unverified",
         "fallback": true
       }
@@ -36,7 +36,7 @@
       "thickness": 0.1,
       "provenance": {
         "key": "construction.wall.partition.thickness",
-        "pack": "benchmark@0.4.0",
+        "pack": "benchmark@0.5.0",
         "status": "unverified",
         "fallback": true
       }
@@ -1146,10 +1146,10 @@
     {
       "id": "G-03",
       "wall_id": "W-005",
-      "kind": "sliding",
+      "kind": "casement",
       "offset": 2.7,
-      "width": 2.4,
-      "sill": 0.0,
+      "width": 1.8,
+      "sill": 0.9,
       "head": 2.1,
       "room_id": "R-living"
     },
@@ -1187,7 +1187,7 @@
       "id": "G-07",
       "wall_id": "W-039",
       "kind": "louvre",
-      "offset": 1.8,
+      "offset": 0.9,
       "width": 1.2,
       "sill": 1.2,
       "head": 2.1,
@@ -1217,7 +1217,7 @@
       "id": "G-10",
       "wall_id": "W-025",
       "kind": "casement",
-      "offset": 1.2,
+      "offset": 2.85,
       "width": 1.2,
       "sill": 0.9,
       "head": 2.1,
