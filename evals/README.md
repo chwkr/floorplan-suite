@@ -3,7 +3,7 @@
 Fixed briefs run through all four stages, so a fix for one building type cannot quietly break another.
 
 ```
-.venv/bin/fps eval                          # the whole set (about a minute)
+.venv/bin/fps eval                          # the whole set (about 15 minutes: the condo search is slow)
 .venv/bin/fps eval --only house-1bed        # some cases
 .venv/bin/fps eval --compare evals/results/<run>
 .venv/bin/fps eval --save-baseline          # also update baseline.json (commit it)

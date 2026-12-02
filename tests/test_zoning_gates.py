@@ -215,3 +215,27 @@ def test_wet_room_next_to_a_shaft_passes():
     docs["site"]["unit"]["shafts"].append([[x0, y1], [x0 + 0.6, y1], [x0 + 0.6, y1 + 0.6], [x0, y1 + 0.6]])
     (w,) = found(check(docs), "wet_rooms")
     assert w.would == "pass"
+
+
+# ---------------------------------------------------------------- shapes, circulation, module
+
+
+def test_rooms_that_cannot_hold_their_furniture_are_named():
+    (f,) = found(check(case("condo-1bed")), "room_shapes")
+    assert f.would == "fail" and sorted(f.refs) == ["R-kitchen", "R-living"]
+
+
+def test_circulation_fit_only_judges_a_unit(house):
+    (f,) = found(check(case("condo-1bed")), "circulation_fit")
+    assert f.would == "pass" and "partitions" in f.message
+    (h,) = found(check(house), "circulation_fit")
+    assert h.outcome == "info" and not h.applies
+
+
+def test_balcony_takes_the_party_line_but_its_depth_is_on_the_module():
+    docs = case("condo-1bed")
+    assert [f.outcome for f in found(check(docs), "module")] == ["pass"]      # flush with the surveyed party wall
+    b = zone(docs["zoning"], "Z-balcony")
+    b["polygon"] = [[x, -1.2 if abs(y + 1.05) < 1e-9 else y] for x, y in b["polygon"]]   # 0.15 m off the module
+    (f,) = found(check(docs), "module")
+    assert f.outcome == "fail" and "Z-balcony" in f.message
