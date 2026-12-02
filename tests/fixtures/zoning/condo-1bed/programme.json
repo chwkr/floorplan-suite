@@ -1,0 +1,422 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "programme",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "condo-1bed",
+    "brief": "1-bedroom condo unit with a balcony, 34 m2 shell."
+  },
+  "building_type": "condo_unit",
+  "refs": {
+    "site": "site.json"
+  },
+  "storeys": 1,
+  "packs": {
+    "type": {
+      "id": "condo-unit",
+      "version": "0.2.0"
+    },
+    "code": {
+      "id": "th-mr55",
+      "version": "0.1.0"
+    },
+    "benchmark": {
+      "id": "benchmark",
+      "version": "0.7.0"
+    }
+  },
+  "checkpoint": {
+    "status": "approved",
+    "approved_by": "fps eval",
+    "date": "2026-12-02",
+    "note": "Approved by fps eval so later stages can run. Not reviewed."
+  },
+  "capacity": {
+    "occupants": 2,
+    "vehicles": 0,
+    "basis": "Bedroom capacity 2 = 2 persons",
+    "provenance": [
+      {
+        "key": "capacity.bedroom_master",
+        "pack": "residential@0.4.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "occupant_load": {
+    "value": 2,
+    "method": "bedroom_capacity",
+    "provenance": [
+      {
+        "key": "capacity.bedroom_master",
+        "pack": "residential@0.4.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "area_stated": {
+    "basis": "net_with_circulation",
+    "min_m2": 34.38,
+    "max_m2": 34.38,
+    "source": "site"
+  },
+  "rooms": [
+    {
+      "id": "R-living",
+      "room_type": "living",
+      "name": "Living room",
+      "zone": "public",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 10.8,
+        "min": 10.8,
+        "max": 30.0
+      },
+      "min_dims": {
+        "short_side": 3.0,
+        "long_side": 3.6
+      },
+      "required_blocks": {
+        "sofa_3": 1,
+        "coffee_table_1200": 1,
+        "tv_unit_1800": 1,
+        "sofa_2": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.living",
+          "pack": "condo-unit@0.2.0",
+          "status": "unverified",
+          "fallback": false
+        },
+        {
+          "key": "furniture_minimums.living.short_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.living.long_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-kitchen",
+      "room_type": "kitchen",
+      "name": "Kitchen",
+      "zone": "service",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 5.0,
+        "min": 4.4,
+        "max": 10.0
+      },
+      "min_dims": {
+        "short_side": 1.8,
+        "long_side": 2.4
+      },
+      "required_blocks": {
+        "kitchen_counter_2400": 1,
+        "fridge": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.kitchen",
+          "pack": "condo-unit@0.2.0",
+          "status": "unverified",
+          "fallback": false
+        },
+        {
+          "key": "furniture_minimums.kitchen.short_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.kitchen.long_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-bedroom-master",
+      "room_type": "bedroom_master",
+      "name": "Master bedroom",
+      "zone": "private",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 12.0,
+        "min": 10.0,
+        "max": 18.0
+      },
+      "min_dims": {
+        "short_side": 3.0,
+        "long_side": 3.3
+      },
+      "required_blocks": {
+        "bed_king_1800": 1,
+        "wardrobe_1800": 1,
+        "nightstand": 2
+      },
+      "provenance": [
+        {
+          "key": "areas.bedroom_master",
+          "pack": "condo-unit@0.2.0",
+          "status": "unverified",
+          "fallback": false
+        },
+        {
+          "key": "furniture_minimums.bedroom_master.short_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bedroom_master.long_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-bathroom",
+      "room_type": "bathroom",
+      "name": "Bathroom",
+      "zone": "private",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 4.0,
+        "min": 3.0,
+        "max": 6.0
+      },
+      "min_dims": {
+        "short_side": 1.5,
+        "long_side": 2.1
+      },
+      "required_blocks": {
+        "wc": 1,
+        "basin": 1,
+        "shower_900": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.bathroom",
+          "pack": "residential@0.4.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bathroom.short_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.bathroom.long_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-balcony",
+      "room_type": "balcony",
+      "name": "Balcony",
+      "zone": "public",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 3.0,
+        "min": 1.5,
+        "max": 8.0
+      },
+      "min_dims": {
+        "short_side": 0.0,
+        "long_side": 0.0
+      },
+      "required_blocks": {},
+      "provenance": [
+        {
+          "key": "areas.balcony",
+          "pack": "condo-unit@0.2.0",
+          "status": "unverified",
+          "fallback": false
+        }
+      ]
+    }
+  ],
+  "circulation": {
+    "allowance_pct": 10,
+    "provenance": [
+      {
+        "key": "layout.circulation_allowance.dwelling",
+        "pack": "benchmark@0.7.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "adjacency": {
+    "must_touch": [
+      [
+        "R-living",
+        "R-kitchen"
+      ],
+      [
+        "R-living",
+        "R-balcony"
+      ]
+    ],
+    "never_touch": [],
+    "prefer_near": [
+      [
+        "R-kitchen",
+        "R-bathroom"
+      ]
+    ],
+    "open_plan": [
+      [
+        "R-living",
+        "R-kitchen"
+      ]
+    ]
+  },
+  "routes": {
+    "separate": [
+      {
+        "name": "guest",
+        "entry": "main",
+        "reaches": [
+          "R-living",
+          "R-balcony"
+        ]
+      },
+      {
+        "name": "family",
+        "entry": "main",
+        "reaches": [
+          "R-living",
+          "R-kitchen",
+          "R-bedroom-master",
+          "R-bathroom",
+          "R-balcony"
+        ]
+      }
+    ],
+    "must_not_cross": []
+  },
+  "sanitary": {
+    "wc": 1,
+    "basin": 1,
+    "shower": 1,
+    "required_min": {
+      "wc": 1,
+      "shower": 1
+    },
+    "provenance": [
+      {
+        "key": "sanitary.dwelling.wc_min",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      },
+      {
+        "key": "sanitary.dwelling.shower_min",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    ]
+  },
+  "egress": {
+    "exits_min": 1,
+    "exit_clear_width_min": 0.8,
+    "provenance": [
+      {
+        "key": "egress.exits_min",
+        "pack": "assumption",
+        "status": "assumption"
+      },
+      {
+        "key": "ergonomics.door.min_clear_width.room",
+        "pack": "benchmark@0.7.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "totals": {
+    "net_m2": 31.8,
+    "net_with_circulation_m2": 34.98
+  },
+  "assumptions": [
+    {
+      "id": "A-01",
+      "status": "to_confirm",
+      "text": "R-balcony: no furniture-driven minimum in the packs; none is applied.",
+      "source": "packs",
+      "refs": [
+        "R-balcony.min_dims"
+      ]
+    },
+    {
+      "id": "A-02",
+      "status": "to_confirm",
+      "text": "Occupancy 2 persons. Bedroom capacity 2 = 2 persons.",
+      "source": "residential@0.4.0 capacity",
+      "refs": [
+        "occupant_load"
+      ],
+      "value": 2
+    },
+    {
+      "id": "A-03",
+      "status": "to_confirm",
+      "text": "1 exit(s) assumed: th-mr55 has no exit-count rule for a condo_unit.",
+      "source": "assumption",
+      "refs": [
+        "egress.exits_min"
+      ]
+    },
+    {
+      "id": "A-04",
+      "status": "to_confirm",
+      "text": "Circulation allowance 10 % is an unverified value.",
+      "source": "benchmark@0.7.0",
+      "refs": [
+        "circulation"
+      ],
+      "value": 10
+    },
+    {
+      "id": "A-05",
+      "status": "to_confirm",
+      "text": "Total taken from the unit's fixed envelope less columns and shafts; partitions inside the unit are covered by the circulation allowance. The balcony is not counted.",
+      "source": "site.json",
+      "refs": [
+        "area_stated"
+      ]
+    },
+    {
+      "id": "A-06",
+      "status": "to_confirm",
+      "text": "Area targets for balcony, bathroom, bedroom_master, kitchen, living are unverified starter values from the type pack.",
+      "source": "condo-unit@0.2.0",
+      "refs": [
+        "areas"
+      ]
+    }
+  ]
+}

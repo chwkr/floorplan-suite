@@ -3,7 +3,7 @@
 
 pack_kind: type
 pack_id: retail
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: null
 abstract: true
 description: Shared needs of small retail premises. Not used directly; extend it.
@@ -58,8 +58,11 @@ grid:
   span_max:       {value: 6.0, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
   span_preferred: {value: 4.2, unit: m, source: "floorplan-suite v0.1 starter value (low-rise RC frame)", status: unverified}
 
-archetypes:    # implemented in the zoning deepening; fps zoning refuses until then
-  - {id: front_back, description: "Display and sales at the street, counter between, store and staff WC at the back."}
+archetypes:    # bands from the street to the back; a room type not in the programme is skipped
+  - id: front_back
+    description: "Display and sales at the street, counter between, store and staff WC at the back."
+    bands: [[display_zone], [sales_floor, counter], [storage, staff_wc]]
+    between: [{room: counter, front: [sales_floor], back: [storage, staff_wc]}]   # staff reach it from the back, customers from the front
 
 precedents: []   # filled by pack-research with real, cited projects only
 

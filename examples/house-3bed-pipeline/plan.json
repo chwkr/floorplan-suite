@@ -18,7 +18,7 @@
       "thickness": 0.2,
       "provenance": {
         "key": "construction.wall.external.thickness",
-        "pack": "benchmark@0.6.0",
+        "pack": "benchmark@0.7.0",
         "status": "unverified",
         "fallback": true
       }
@@ -27,7 +27,7 @@
       "thickness": 0.15,
       "provenance": {
         "key": "construction.wall.internal.thickness",
-        "pack": "benchmark@0.6.0",
+        "pack": "benchmark@0.7.0",
         "status": "unverified",
         "fallback": true
       }
@@ -36,7 +36,7 @@
       "thickness": 0.1,
       "provenance": {
         "key": "construction.wall.partition.thickness",
-        "pack": "benchmark@0.6.0",
+        "pack": "benchmark@0.7.0",
         "status": "unverified",
         "fallback": true
       }

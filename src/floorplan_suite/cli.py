@@ -141,7 +141,7 @@ def _zoning(ns) -> int:
         write_json(doc, path)
         dxf_io.write_zoning(doc, path.with_suffix(".dxf"), site)  # editable zones; fps import reads them back
         pl = doc["placement"]
-        print(f"option {n}: {path.name} — private wing {pl['private_side']}, footprint "
+        print(f"option {n}: {path.name} — {doc['archetype']}, private side {pl['private_side']}, footprint "
               f"{pl['footprint']['width']:g} x {pl['footprint']['depth']:g} m, score {pl['score']:g}")
         for note in notes:
             print(f"  note: {note}")
@@ -301,7 +301,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("zoning", help="programme.json + site.json -> zoning.json (stage 1)")
     sp.add_argument("programme")
     sp.add_argument("site")
-    sp.add_argument("--archetype", default="linear", help="layout archetype (v0.1: linear)")
+    sp.add_argument("--archetype", default="auto", help="layout archetype (default: the first the type pack lists: linear, unit_facade or front_back)")
     sp.add_argument("--private-side", default="auto", choices=["auto", "north", "east", "south", "west"],
                     help="side of the private wing, across the road frontage (default: the vehicle-access side)")
     sp.add_argument("--variants", type=int, default=1, help="write up to N options, best first")

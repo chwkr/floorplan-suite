@@ -250,12 +250,31 @@ def test_narrow_frontage_would_fail():
     assert outcome(prog, "site_match", s)[0] == ["would_fail"]
 
 
-@pytest.mark.parametrize("name, s", [("condo-1bed", "unit-34"), ("condo-1bed", "site-3bed"), ("shop-small", "site-shop")])
-def test_zoning_never_lays_a_condo_or_shop_out_as_a_house(name, s):
+def approved(name, s):
     prog, s = made(name, s)
     prog["checkpoint"] = {"status": "approved", "approved_by": "test", "date": "2026-11-30"}
-    with pytest.raises(ZoningError, match="does not use the linear archetype"):
-        build_zoning(prog, s, dirs=[PACKS])
+    return prog, s
+
+
+@pytest.mark.parametrize("name, s, arch", [("condo-1bed", "unit-34", "unit_facade"), ("shop-small", "site-shop", "front_back"),
+                                           ("house-1bed", "site-14x16", "linear")])
+def test_each_type_is_zoned_with_its_own_archetype(name, s, arch):
+    prog, s = approved(name, s)
+    (doc, _), *_ = build_zoning(prog, s, dirs=[PACKS])
+    assert doc["archetype"] == arch
+
+
+@pytest.mark.parametrize("name, s, arch, why", [
+    ("condo-1bed", "site-3bed", "auto", "starts from a unit"),          # a condo brief on a house lot
+    ("house-1bed", "unit-34", "auto", "starts from a lot"),             # a house brief in a condo unit
+    ("condo-1bed", "unit-34", "linear", "does not use the linear archetype"),
+    ("shop-small", "site-shop", "linear", "does not use the linear archetype"),
+    ("house-1bed", "site-14x16", "front_back", "does not use the front_back archetype"),
+])
+def test_zoning_refuses_the_wrong_archetype_or_envelope(name, s, arch, why):
+    prog, s = approved(name, s)
+    with pytest.raises(ZoningError, match=why):
+        build_zoning(prog, s, archetype=arch, dirs=[PACKS])
 
 
 def test_unit_site_preview(tmp_path):

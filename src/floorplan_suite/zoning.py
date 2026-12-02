@@ -3,7 +3,8 @@
 The agent chooses the archetype and the relative placement (which side the private wing
 takes); this module solves exact zone polygons on the planning module.
 
-v0.1 thin slice: one archetype, ``linear``, on a rectangular, axis-aligned buildable envelope.
+Archetypes: ``linear`` (here), ``unit_facade`` (unit_facade.py) and ``front_back`` (front_back.py), each on a
+rectangular, axis-aligned envelope. The type pack says which a building uses.
 
     linear (local frame: u along the road frontage, v from the road into the lot)
 
@@ -36,7 +37,7 @@ from shapely.ops import unary_union
 from . import geometry as g
 from .packs import Resolver, load_pack
 
-ARCHETYPES = ("linear",)
+ARCHETYPES = ("linear", "unit_facade", "front_back")
 COMPASS = ("north", "east", "south", "west")
 
 
@@ -144,7 +145,8 @@ def load_inputs(prog: dict, site: dict, dirs=None) -> Inputs:
 def envelope(site: dict) -> tuple[Polygon, list[float], list[dict]]:
     """Buildable envelope (setbacks applied), setbacks per boundary edge, setbacks_applied."""
     if site.get("envelope_type") == "unit":
-        raise ZoningError("zoning inside a fixed unit envelope is not implemented yet")
+        from .zonecheck import unit_floor
+        return unit_floor(site), [0.0] * len(site["boundary"]), []
     n = len(site["boundary"])
     by_index = {}
     for e in site["edges"]:
@@ -632,7 +634,9 @@ def grid_doc(inp: Inputs, pts: list) -> dict:
 def envelope_doc(inp: Inputs, site: dict, env: Polygon) -> dict:
     """zoning.json `envelope`: the buildable polygon, its sources and the coverage limit of the code pack."""
     prov = []
-    for e in site["edges"]:
+    if site.get("envelope_type") == "unit":     # the shell is given; there are no setbacks to cite
+        prov.append({"key": "site.boundary", "pack": "site", "status": "user"})
+    for e in site["edges"] if not prov else []:
         if e["setback_provenance"] not in prov:
             prov.append(e["setback_provenance"])
     doc = {"polygon": g.ring_of(env), "area_m2": g.mm(env.area), "provenance": prov}
@@ -643,23 +647,49 @@ def envelope_doc(inp: Inputs, site: dict, env: Polygon) -> dict:
     return doc
 
 
-def build_zoning(prog: dict, site: dict, *, archetype: str = "linear", private_side: str = "auto",
+def build_zoning(prog: dict, site: dict, *, archetype: str = "auto", private_side: str = "auto",
                  variants: int = 1, dirs=None, refs: dict | None = None) -> list[tuple[dict, list[str]]]:
-    """Zoning options, best first: [(zoning, notes)]."""
+    """Zoning options, best first: [(zoning, notes)]. Each option has had the zoning gates' safe fixes applied
+    (zonefix and the rest); what they could not mend is left for the report."""
+    options = _solve(prog, site, archetype=archetype, private_side=private_side, variants=variants, dirs=dirs, refs=refs)
+    return [auto_fix(doc, notes, prog, site, dirs) for doc, notes in options]
+
+
+def auto_fix(doc: dict, notes: list[str], prog: dict, site: dict, dirs=None) -> tuple[dict, list[str]]:
+    """Apply the zoning gates' fixes (gates.run with fix=True) and say what changed."""
+    from .gates import run
+    report = run(doc, context={"programme": prog, "site": site}, fix=True, dirs=dirs)
+    if not report.changed:
+        return doc, notes
+    done = [f"auto-fix {f.gate}: {f.message}" for f in report.findings if f.outcome == "fixed"]
+    return report.doc, notes + done
+
+
+def _solve(prog: dict, site: dict, *, archetype: str, private_side: str, variants: int, dirs, refs) -> list[tuple[dict, list[str]]]:
     from . import SCHEMA_VERSION
 
     if prog["checkpoint"]["status"] != "approved":
         raise ZoningError("programme checkpoint is not approved: review programme.json and set checkpoint.status "
                           "to approved first")
-    if archetype not in ARCHETYPES:
-        raise ZoningError(f"archetype {archetype!r} is not implemented (v0.1: {', '.join(ARCHETYPES)})")
     from .packs import load_pack
     tp = load_pack("type", prog["packs"]["type"]["id"], dirs)
-    if archetype not in [a["id"] for a in tp.data["archetypes"]]:
-        raise ZoningError(f"{tp.ref} does not use the {archetype} archetype (it lists "
-                          f"{', '.join(a['id'] for a in tp.data['archetypes'])}, not implemented yet); zone it by hand")
+    listed = [a["id"] for a in tp.data["archetypes"]]
+    if archetype == "auto":     # the first one the type pack lists that is built
+        archetype = next((a for a in listed if a in ARCHETYPES), listed[0] if listed else "none")
+    if archetype not in ARCHETYPES:
+        raise ZoningError(f"archetype {archetype!r} is not implemented (built: {', '.join(ARCHETYPES)})")
+    if archetype not in listed:
+        raise ZoningError(f"{tp.ref} does not use the {archetype} archetype (it lists {', '.join(listed)})")
+    want = (tp.data.get("site") or {"envelope": "lot"})["envelope"]
+    kind = site.get("envelope_type", "lot")
+    if kind != want:
+        raise ZoningError(f"{archetype} starts from a {want} ({tp.ref}); the site is a {kind}")
     inp = load_inputs(prog, site, dirs)
     env, _setbacks, applied = envelope(site)
+    if archetype != "linear":
+        from . import front_back, unit_facade
+        solver = {"unit_facade": unit_facade, "front_back": front_back}[archetype]
+        return solver.solve(inp, site, env, applied, private_side=private_side, variants=variants, refs=refs, dirs=dirs)
     minx, miny, maxx, maxy = env.bounds
     if abs(env.area - (maxx - minx) * (maxy - miny)) > 1e-3:
         raise ZoningError("v0.1 zoning needs a rectangular, axis-aligned buildable envelope")

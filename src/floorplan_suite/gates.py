@@ -47,6 +47,7 @@ class Finding:
     message: str
     refs: list[str] = field(default_factory=list)
     would: str | None = None    # for a warn against an unverified value: the verdict it would give (pass | fail)
+    applies: bool = True        # False: an info that the gate has nothing to check for this building (one line in the report)
 
 
 @dataclass
@@ -75,8 +76,11 @@ class Report:
             if o == "pass":
                 continue
             for f in self.findings:
-                if f.outcome == o:
+                if f.outcome == o and f.applies:
                     out.append(f"  {o.upper():8s} {f.gate}: {f.message}")
+        idle = [f.gate for f in self.findings if not f.applies]
+        if idle:
+            out.append(f"  N/A      {', '.join(dict.fromkeys(idle))}")
         passed = [f.gate for f in self.findings if f.outcome == "pass"]
         if passed:
             out.append(f"  PASS     {', '.join(dict.fromkeys(passed))}")
@@ -457,6 +461,31 @@ def _building_points(ctx: Context) -> list[tuple[str, list[float]]]:
     return pts
 
 
+def _fixed_faces(ctx: Context) -> list[tuple]:
+    """Faces of a unit's shell, columns and shafts. They are surveyed, not designed, so they need not be on the module."""
+    site = ctx.others.get("site")
+    if not site or site.get("envelope_type") != "unit":
+        return []
+    rings = [site["boundary"], *site["unit"]["columns"], *site["unit"]["shafts"]]
+    faces = [(a, b) for r in rings for a, b in zip(r, r[1:] + r[:1])]
+    b = site["boundary"]
+    for e in site["edges"]:     # the party lines carry on across a balcony slab: its ends are given too
+        if e["kind"] == "balcony":
+            p, q = b[e["a"]], b[e["b"]]
+            L = math.dist(p, q)
+            out = ((q[1] - p[1]) / L, -(q[0] - p[0]) / L)      # outward of a CCW ring
+            reach = 10 * L      # far enough for any balcony depth: a search bound, not a design value
+            faces += [(c, [c[0] + out[0] * reach, c[1] + out[1] * reach]) for c in (p, q)]
+    return faces
+
+
+def _on_face(p, faces, axis: int) -> bool:
+    """p lies on a fixed face square to this axis (so that coordinate is given, not chosen)."""
+    o = 1 - axis
+    return any(abs(a[axis] - b[axis]) < g.EPS and abs(p[axis] - a[axis]) < g.EPS
+               and min(a[o], b[o]) - g.EPS <= p[o] <= max(a[o], b[o]) + g.EPS for a, b in faces)
+
+
 @gate("zoning", "plan")
 def module(ctx: Context):
     """Building geometry sits on the planning module, measured from the grid origin."""
@@ -469,8 +498,10 @@ def module(ctx: Context):
     if mod_rule is None:
         ctx.values.append({**zoning["module"]["provenance"], "value": mod, "unit": "m"})
     off = []
+    faces = _fixed_faces(ctx)
     for label, p in _building_points(ctx):
-        sx, sy = g.snap(p[0], mod, origin[0]), g.snap(p[1], mod, origin[1])
+        sx = p[0] if _on_face(p, faces, 0) else g.snap(p[0], mod, origin[0])
+        sy = p[1] if _on_face(p, faces, 1) else g.snap(p[1], mod, origin[1])
         d = math.dist(p, (sx, sy))
         if d > g.EPS:
             off.append((label, p, (sx, sy), d))
@@ -501,8 +532,11 @@ def module(ctx: Context):
 def _snap_building(ctx: Context, mod: float, origin) -> None:
     tol = ctx.lookup("construction.module_snap_tolerance").value
 
+    faces = _fixed_faces(ctx)
+
     def snap(p):
-        q = [g.snap(p[0], mod, origin[0]), g.snap(p[1], mod, origin[1])]
+        q = [p[0] if _on_face(p, faces, 0) else g.snap(p[0], mod, origin[0]),
+             p[1] if _on_face(p, faces, 1) else g.snap(p[1], mod, origin[1])]
         return q if math.dist(p, q) <= tol else p
 
     doc = ctx.doc
@@ -741,11 +775,552 @@ def _shapes(ctx: Context) -> dict[str, object] | None:
 
 @gate("zoning")
 def zones_in_envelope(ctx: Context):
-    env = g.polygon(ctx.doc["envelope"]["polygon"]).buffer(g.EPS)
-    out = [z["id"] for z in ctx.doc["zones"] if not env.contains(g.polygon(z["polygon"]))]
+    """Zones inside the setbacks and walls inside the lot; in a unit, zones inside the shell, clear of columns and
+    shafts, and open zones (a balcony) outside it along a balcony edge. Fix: move the whole building, or cut the
+    column or shaft out of the zone."""
+    from . import zonecheck as zc
+    site = ctx.others.get("site")
+    unit = bool(site) and site.get("envelope_type") == "unit"
+    zones = ctx.doc["zones"]
+    if not unit:
+        env = g.polygon(ctx.doc["envelope"]["polygon"])
+        out = [z["id"] for z in zones if not env.buffer(g.EPS).contains(g.polygon(z["polygon"]))]
+        found = []
+        if out:
+            shift = _shift_into(env, zones)
+            if shift and ctx.fix:
+                _move_building(ctx.doc, shift)
+                ctx.changed = True
+                found.append(Finding("zones_in_envelope", "fixed", f"moved the building by {shift[0]:g}, {shift[1]:g} m", out))
+            else:
+                found.append(Finding("zones_in_envelope", "fixable" if shift else "fail",
+                                     f"outside the buildable envelope: {', '.join(out)}"
+                                     + (f"; moving the building by {shift[0]:g}, {shift[1]:g} m fixes it" if shift else ""), out))
+        t_ext = ctx.lookup("construction.wall.external.thickness") if ctx.resolver() else None
+        if site and t_ext and not out:
+            lot = g.polygon(site["boundary"]).buffer(g.EPS)
+            over = [z["id"] for z in zones if z["enclosed"]
+                    and not lot.contains(g.polygon(z["polygon"]).buffer(t_ext.value / 2, join_style="mitre"))]
+            if over:
+                found.append(Finding("zones_in_envelope", "fail", f"walls cross the lot line: {', '.join(over)}", over))
+        return found or [Finding("zones_in_envelope", "pass", f"all {len(zones)} zones inside the envelope")]
+    shell, floor, fixed = g.polygon(site["boundary"]), zc.unit_floor(site), zc.unit_fixed(site)
+    b = site["boundary"]
+    from shapely.geometry import LineString
+    rails = [LineString([b[e["a"]], b[e["b"]]]) for e in site["edges"] if e["kind"] == "balcony"]
+    out, hit, loose = [], [], []
+    for z in zones:
+        p = g.polygon(z["polygon"])
+        if not z["enclosed"]:
+            if p.intersection(shell).area > 1e-3 or not any(p.boundary.intersection(r).length > g.EPS for r in rails):
+                loose.append(z["id"])
+        elif not shell.buffer(g.EPS).contains(p):
+            out.append(z["id"])
+        elif not floor.buffer(g.EPS).contains(p):
+            hit.append(z["id"])
+    found = []
     if out:
-        return [Finding("zones_in_envelope", "fail", f"outside the buildable envelope: {', '.join(out)}", out)]
-    return [Finding("zones_in_envelope", "pass", f"all {len(ctx.doc['zones'])} zones inside the envelope")]
+        found.append(Finding("zones_in_envelope", "fail", f"outside the unit: {', '.join(out)}", out))
+    if loose:
+        found.append(Finding("zones_in_envelope", "fail", f"not on a balcony edge outside the shell: {', '.join(loose)}", loose))
+    cut = {z["id"]: c for z in zones if z["id"] in hit
+           for c in [_single(g.polygon(z["polygon"]).difference(unary_union(fixed)))] if c is not None}
+    for i in hit:
+        if i not in cut:
+            found.append(Finding("zones_in_envelope", "fail", f"a column or shaft splits {i}", [i]))
+    if cut and ctx.fix:
+        for z in zones:
+            if z["id"] in cut:
+                _reshape(z, cut[z["id"]])
+        ctx.changed = True
+        found.append(Finding("zones_in_envelope", "fixed", f"cut columns and shafts out of {', '.join(cut)}", list(cut)))
+    elif cut:
+        found.append(Finding("zones_in_envelope", "fixable", f"run over a column or shaft: {', '.join(cut)}", list(cut)))
+    return found or [Finding("zones_in_envelope", "pass", f"all {len(zones)} zones inside the unit, clear of columns and shafts")]
+
+
+def _single(p):
+    p = p.buffer(0).simplify(0)
+    return p if p.geom_type == "Polygon" and not p.interiors and p.area > 0 else None
+
+
+def _reshape(zone: dict, p) -> None:
+    zone["polygon"] = g.ring_of(p)
+    zone["area_m2"] = g.mm(p.area)
+
+
+def _shift_into(env, zones) -> tuple[float, float] | None:
+    """The smallest move that brings the whole building inside the envelope (None if none does)."""
+    from shapely.affinity import translate
+    whole = unary_union([g.polygon(z["polygon"]) for z in zones])
+    d = []
+    for k in (0, 1):
+        lo, hi = env.bounds[k] - whole.bounds[k], env.bounds[k + 2] - whole.bounds[k + 2]
+        if lo > hi + g.EPS:
+            return None
+        d.append(g.mm(min(max(0.0, lo), hi) if hi >= 0 else hi))
+    return tuple(d) if env.buffer(g.EPS).contains(translate(whole, *d)) else None
+
+
+def _move_building(doc: dict, d) -> None:
+    def mv(p):
+        return [g.mm(p[0] + d[0]), g.mm(p[1] + d[1])]
+    for z in doc["zones"]:
+        z["polygon"] = [mv(p) for p in z["polygon"]]
+    for e in doc["entries"]:
+        e["point"] = mv(e["point"])
+    doc["spine"]["polyline"] = [mv(p) for p in doc["spine"]["polyline"]]
+    for r in doc["routes"]:      # the far end is the site's access point and stays
+        r["polyline"] = [r["polyline"][0]] + [mv(p) for p in r["polyline"][1:]]
+    for x in doc["leftover"]:
+        x["polygon"] = [mv(p) for p in x["polygon"]]
+    doc["grid"]["origin"] = mv(doc["grid"]["origin"])
+
+
+def _passage(ctx: Context) -> Resolved | None:
+    """The narrowest usable width: the packs' corridor width for this building type."""
+    r, bt = ctx.resolver(), ctx.building_type()
+    rules = [x for x in r.applicable(bt, ["corridor"], category="ergonomics")
+             if x.key.startswith("ergonomics.corridor.min_clear_width")] if r and bt else []
+    return rules[0] if rules else None
+
+
+@gate("zoning")
+def routes_cross(ctx: Context):
+    """Routes the packs keep apart (routes.must_not_cross) do not meet, outside or inside, and stay off other zones.
+    Fix: lead the outdoor part another way round the building."""
+    prog, tp = ctx.programme(), _type_pack(ctx)
+    if not prog or tp is None:
+        return [Finding("routes_cross", "skipped", "needs programme.json")]
+    by = {r["name"]: r for r in ctx.doc["routes"]}
+    entry = {e["id"]: e for e in ctx.doc["entries"]}
+    shapes = {z["id"]: g.polygon(z["polygon"]) for z in ctx.doc["zones"]}
+    solid = unary_union([g.polygon(z["polygon"]) for z in ctx.doc["zones"] if z["enclosed"]]).buffer(-g.EPS)
+    pairs = [p for p in prog["routes"]["must_not_cross"]]
+    out = []
+    for a, b in pairs:
+        missing = [n for n in (a, b) if n not in by]
+        if missing:
+            out.append(Finding("routes_cross", "info", f"no {' or '.join(missing)} route drawn"))
+            continue
+        bad = _outdoor_clash(by[a]["polyline"], by[b]["polyline"], solid)
+        if bad:
+            new = next(((n, line) for n in (b, a) for line in _ways_round(ctx, by[n]["polyline"])
+                        if not _outdoor_clash(line, by[a if n == b else b]["polyline"], solid)), None)
+            if new and ctx.fix:
+                by[new[0]]["polyline"] = new[1]
+                ctx.changed = True
+                out.append(Finding("routes_cross", "fixed", f"{new[0]} route led round the building, clear of the other"))
+            else:
+                out.append(Finding("routes_cross", "fixable" if new else "fail", f"{a}/{b}: {bad}", [a, b]))
+        # inside: each route reaches its zones from its own entry without the other's
+        for n, o in ((a, b), (b, a)):
+            start = entry[by[n]["to"]]["zone_id"]
+            lost = sorted(set(by[n]["zones"]) - _walk(ctx, shapes, start, set(by[o]["zones"]) - set(by[n]["zones"])))
+            if lost:
+                out.append(Finding("routes_cross", "fail", f"the {n} route reaches {', '.join(lost)} only through {o} rooms", lost))
+        both = sorted(set(by[a]["zones"]) & set(by[b]["zones"]))
+        if both:
+            out.append(Finding("routes_cross", "fail", f"{a} and {b} both use {', '.join(both)}", both))
+    if not [f for f in out if f.outcome != "info"]:
+        out.append(Finding("routes_cross", "pass", f"{len(pairs)} pair(s) of routes kept apart" if pairs
+                           else "the packs keep no routes apart for this building"))
+    return out
+
+
+def _outdoor_clash(la, lb, solid) -> str | None:
+    from shapely.geometry import LineString
+    a, b = LineString(la), LineString(lb)
+    if a.intersects(b):
+        return "the routes cross outside"
+    if any(x.intersection(solid).length > 1e-3 for x in (a, b)):
+        return "a route runs through the building before its own door"
+    return None
+
+
+def _ways_round(ctx: Context, line) -> list[list[list[float]]]:
+    """Other outdoor ways between a route's ends, inside the lot: round either side of the building."""
+    from shapely.geometry import LineString
+    site, w = ctx.others.get("site"), _passage(ctx)
+    if not site or w is None:
+        return []
+    lot = g.polygon(site["boundary"]).buffer(g.EPS)
+    x0, y0, x1, y1 = unary_union([g.polygon(z["polygon"]) for z in ctx.doc["zones"]]).bounds
+    h = w.value / 2
+    xs, ys = (g.mm(x0 - h), g.mm(x1 + h)), (g.mm(y0 - h), g.mm(y1 + h))
+    p, q = list(line[0]), list(line[-1])
+    mids = [[[p[0], q[1]]], [[q[0], p[1]]]]
+    for x in xs:
+        mids.append([[x, p[1]], [x, q[1]]])
+        mids += [[[x, p[1]], [x, y], [q[0], y]] for y in ys]
+    for y in ys:
+        mids.append([[p[0], y], [q[0], y]])
+        mids += [[[p[0], y], [x, y], [x, q[1]]] for x in xs]
+    ways = [[p, *m, q] for m in mids]
+    return sorted((x for x in ways if lot.contains(LineString(x))), key=lambda x: LineString(x).length)
+
+
+def _walk(ctx: Context, shapes: dict, start: str, closed: set, need: float = g.EPS) -> set:
+    """Zones reachable from `start` through shared walls, never through a closed zone or a room nobody passes through."""
+    from . import zonecheck as zc
+    types = zc.zone_types(ctx.doc["zones"], ctx.programme())
+    dead = {i for i, t in types.items() if t in _type_pack(ctx).data["routes"]["no_access_through"]}
+    seen, todo = {start}, [start]
+    while todo:
+        cur = todo.pop()
+        if cur in dead and cur != start:
+            continue
+        for k, p in shapes.items():
+            if k not in seen and k not in closed and shapes[cur].boundary.intersection(p.boundary).length > need - g.EPS:
+                seen.add(k)
+                todo.append(k)
+    return seen
+
+
+def _zone_net(ctx: Context):
+    from . import zonecheck as zc
+    prog, tp = ctx.programme(), _type_pack(ctx)
+    thick = zc.thicknesses(ctx.lookup) if prog and tp else None
+    if thick is None:
+        return None
+    return zc.net_areas(ctx.doc["zones"], prog, tp, thick, ctx.others.get("site")), thick
+
+
+def _try_fix(ctx: Context, goal: str, thick, tol: float):
+    """The wall-moving fix (zonefix); None when it cannot run or does not reach the goal."""
+    from . import zonefix
+    w, site = _passage(ctx), ctx.others.get("site")
+    if w is None or site is None:
+        return None
+    return zonefix.fix(ctx.doc, ctx.programme(), site, _type_pack(ctx), thick, tol, w.value, goal, ctx.dirs)
+
+
+@gate("zoning")
+def zone_areas(ctx: Context):
+    """Net area of each zone class (public, private, service) within tolerance of the programme's targets.
+
+    Enclosed rooms only, as in the programme's totals. Single rooms are held to their range by room_areas: one module
+    is more than the tolerance in a small room. Fix: move walls a module at a time (see zonefix for what it refuses).
+    """
+    from . import zonecheck as zc
+    got, tol = _zone_net(ctx), ctx.lookup("layout.zone_area.tolerance")
+    if got is None or tol is None:
+        return [Finding("zone_areas", "skipped", "needs programme.json and the wall and tolerance rules")]
+    net, thick = got
+    prog, tp = ctx.programme(), _type_pack(ctx)
+    classes = zc.class_areas(ctx.doc["zones"], prog, net)
+    misses = zc.class_misses(classes, tol.value)
+    fixed = None
+    if misses and ctx.fix:
+        fixed = _try_fix(ctx, "areas", thick, tol.value)
+        if fixed:
+            ctx.doc, ctx.changed = fixed[0], True
+            return [Finding("zone_areas", "fixed", f"moved walls in {fixed[1]} step(s); every zone class is now within {tol.value:g} %")]
+    target = {r["id"]: r["area_net_m2"]["target"] for r in prog["rooms"]}
+    what, refs = [], []
+    for k, (a, t) in classes.items():
+        d = 100 * (a / t - 1)
+        if k not in misses:
+            what.append(f"{k} {a:.1f} m² ({d:+.1f} %)")
+            continue
+        rooms = [(z["room_ids"][0], 100 * (net.rooms[z["id"]] / target[z["room_ids"][0]] - 1)) for z in ctx.doc["zones"]
+                 if z["zone_class"] == k and z["enclosed"] and z["kind"] == "room"]
+        rooms = [(i, r) for i, r in rooms if r * d > 0 and abs(r) > tol.value]
+        refs += [i for i, _ in rooms]
+        what.append(f"{k} {a:.1f} of {t:.1f} m² ({d:+.1f} %: " + ", ".join(f"{i} {r:+.0f} %" for i, r in rooms) + ")")
+    text = "; ".join(what) + ("; no wall move mends it" if misses and ctx.fix else "")
+    unverified = any(tp.data["areas"].get(r["room_type"], {}).get("status") == "unverified" for r in prog["rooms"])
+    if unverified:
+        return [Finding("zone_areas", "warn", f"{text} — would {'fail' if misses else 'pass'} against unverified area rules of "
+                        f"{tp.ref} (tolerance {tol.value:g} %)", refs, would="fail" if misses else "pass")]
+    return [ctx.judge("zone_areas", not misses, text, tol, refs)]
+
+
+@gate("zoning")
+def leftover(ctx: Context):
+    """No unusable floor: nothing uncovered inside the building or unit, no strip narrower than a passage in a zone,
+    in a slot of the outline or against the lot line. Pieces listed in `leftover` with a justification are accepted.
+    Fix: give an uncovered piece to the neighbour it shares most wall with, if that room stays in its range."""
+    got, w, limit = _zone_net(ctx), _passage(ctx), ctx.lookup("layout.dead_space.max_per_room")
+    if got is None or w is None or limit is None:
+        return [Finding("leftover", "skipped", "needs programme.json and the passage width and limit rules")]
+    net, thick = got
+    ctx.use(w)
+    site = ctx.others.get("site")
+    unit = bool(site) and site.get("envelope_type") == "unit"
+    listed = unary_union([g.polygon(x["polygon"]) for x in ctx.doc["leftover"]])
+    out = []
+    for bare in _uncovered(ctx.doc, site, unit, listed):
+        to = _taker(ctx, bare, net)
+        if to is None:
+            out.append(Finding("leftover", "fail", f"{bare.area:.2f} m² belongs to no zone, near "
+                                                   f"({bare.centroid.x:.1f}, {bare.centroid.y:.1f})"))
+        elif ctx.fix:
+            _reshape(to[0], to[1])
+            ctx.changed = True
+            out.append(Finding("leftover", "fixed", f"{bare.area:.2f} m² given to {to[0]['id']}", [to[0]["id"]]))
+        else:
+            out.append(Finding("leftover", "fixable", f"{bare.area:.2f} m² belongs to no zone; {to[0]['id']} can take it", [to[0]["id"]]))
+    for z in ctx.doc["zones"]:      # floor called circulation that nobody needs to pass through is leftover too
+        if z["kind"] == "circulation" and _idle(ctx, z):
+            out.append(Finding("leftover", "fail", f"{z['id']} ({net.rooms[z['id']]:.2f} m²) leads nowhere: it does not hold the "
+                                                   "entrance and every room is reached without it", [z["id"]]))
+    strips = []
+    for z in ctx.doc["zones"]:
+        if z["enclosed"]:
+            a = g.narrow_parts(net.shapes[z["id"]], w.value).area
+            if net.rooms[z["id"]] < g.polygon(z["polygon"]).area / 2:     # mostly wall: the whole zone is unusable
+                a = max(a, g.polygon(z["polygon"]).area)
+            if a > limit.value:
+                strips.append((z["id"], a))
+    if not unit:
+        whole = unary_union([g.polygon(z["polygon"]) for z in ctx.doc["zones"]])
+        face = whole.buffer(thick["external"] / 2, join_style="mitre")
+        m = ctx.doc["module"]["value"]
+        shut = face.buffer(w.value / 2 - g.EPS, join_style="mitre").buffer(-w.value / 2 + g.EPS, join_style="mitre")
+        slots = shut.difference(face)
+        if site:     # against the lot line: floor the setbacks would let the building have
+            yard = g.polygon(site["boundary"]).difference(face)
+            against = g.narrow_parts(yard, w.value).intersection(g.polygon(ctx.doc["envelope"]["polygon"]))
+            slots = unary_union([slots, against])
+        slots = slots.difference(g.narrow_parts(slots, m)).difference(listed)    # under a module: rounding, not floor
+        a = slots.area
+        if a > limit.value:
+            strips.append(("outside", a))
+    what = "unusable strips: " + ", ".join(f"{i} {a:.2f} m²" for i, a in strips) if strips else "no unusable strips"
+    out.append(ctx.judge("leftover", not strips, what, limit, [i for i, _ in strips]))
+    return out
+
+
+def _idle(ctx: Context, zone: dict) -> bool:
+    if any(e["zone_id"] == zone["id"] for e in ctx.doc["entries"]):
+        return False
+    shapes = {z["id"]: g.polygon(z["polygon"]) for z in ctx.doc["zones"] if z["enclosed"]}
+    main = next((e["zone_id"] for e in ctx.doc["entries"] if e["kind"] == "main"), None)
+    if main not in shapes:
+        return False
+    door = ctx.lookup("construction.door.leaf_width.sanitary")
+    jamb = ctx.lookup("construction.door.jamb")
+    need = door.value + 2 * jamb.value if door and jamb else g.EPS
+    return len(_walk(ctx, shapes, main, {zone["id"]}, need)) >= len(shapes) - 1
+
+
+def _uncovered(doc: dict, site, unit: bool, listed) -> list:
+    """Pieces of floor that belong to no zone."""
+    from . import zonecheck as zc
+    whole = unary_union([g.polygon(z["polygon"]) for z in doc["zones"]])
+    if unit:
+        bare = zc.unit_floor(site).difference(whole)
+    else:
+        bare = unary_union([g.Polygon(h) for p in getattr(whole, "geoms", [whole]) for h in p.interiors])
+    return [p for p in getattr(bare.difference(listed), "geoms", [bare.difference(listed)]) if p.area > 1e-3]
+
+
+def _taker(ctx: Context, bare, net):
+    """(zone, its new polygon) for an uncovered piece: longest shared wall first, within the room's area range."""
+    rooms = {r["id"]: r for r in (ctx.programme() or {"rooms": []})["rooms"]}
+    near = sorted(((g.polygon(z["polygon"]).boundary.intersection(bare.boundary).length, z) for z in ctx.doc["zones"] if z["enclosed"]),
+                  key=lambda x: -x[0])
+    for length, z in near:
+        if length < g.EPS:
+            break
+        p = _single(g.polygon(z["polygon"]).union(bare))
+        band = rooms[z["room_ids"][0]]["area_net_m2"] if z["room_ids"] else None
+        if p is not None and (band is None or net.rooms[z["id"]] + bare.area <= band["max"] + g.EPS):
+            return z, p
+    return None
+
+
+@gate("zoning")
+def room_shapes(ctx: Context):
+    """Every enclosed zone holds the clear rectangle its furniture needs (the programme's min_dims), so a layout cannot
+    meet the area gates with floor nobody can furnish."""
+    from .zonefix import holds_rect
+    got = _zone_net(ctx)
+    if got is None:
+        return [Finding("room_shapes", "skipped", "needs programme.json and the wall rules")]
+    rooms = {r["id"]: r for r in ctx.programme()["rooms"]}
+    bad, loose, n = [], False, 0
+    for z in ctx.doc["zones"]:
+        for rid in z["room_ids"]:
+            d = rooms[rid]["min_dims"]
+            if z["enclosed"] and d["short_side"]:
+                n += 1
+                loose |= any(p["status"] == "unverified" for p in rooms[rid]["provenance"] if p["key"].startswith("furniture_minimums"))
+                if not holds_rect(got[0].shapes[z["id"]], d["short_side"], d["long_side"]):
+                    bad.append((rid, d))
+    what = "; ".join(f"{r} holds no {d['short_side']:g} x {d['long_side']:g} m" for r, d in bad) or f"{n} rooms hold their rectangle"
+    refs = [r for r, _ in bad]
+    if loose:
+        return [Finding("room_shapes", "warn", f"{what} — would {'fail' if bad else 'pass'} against unverified furniture minimums",
+                        refs, would="fail" if bad else "pass")]
+    return [Finding("room_shapes", "fail" if bad else "pass", what, refs)]
+
+
+@gate("zoning")
+def circulation_fit(ctx: Context):
+    """In a unit nothing can grow, so corridors and partitions together must really fit the circulation allowance the
+    programme assumed (layout.circulation_allowance.*), measured against the net area of the rooms."""
+    site = ctx.others.get("site")
+    if not site or site.get("envelope_type") != "unit":
+        return [Finding("circulation_fit", "info", "only a fixed unit envelope has to hold its partitions", applies=False)]
+    got, r = _zone_net(ctx), ctx.resolver()
+    rules = [x for x in r.applicable(ctx.building_type(), category="layout")
+             if x.key.startswith("layout.circulation_allowance")] if got else []
+    if not rules:
+        return [Finding("circulation_fit", "skipped", "needs programme.json and the allowance rule")]
+    net, _ = got
+    ctx.use(rules[0])
+    zones = [z for z in ctx.doc["zones"] if z["enclosed"]]
+    rooms = sum(net.rooms[z["id"]] for z in zones if z["kind"] == "room")
+    ways = sum(net.rooms[z["id"]] for z in zones if z["kind"] == "circulation")
+    pct = 100 * (ways + net.partitions) / rooms
+    return [ctx.judge("circulation_fit", pct <= rules[0].value + 1e-6,
+                      f"corridor {ways:.2f} m² + partitions {net.partitions:.2f} m² = {pct:.1f} % of {rooms:.1f} m² of rooms", rules[0])]
+
+
+def _archetype(ctx: Context, name: str):
+    """(archetype spec, zone id -> room type, site), or a Finding saying why the gate does not apply."""
+    from . import zonecheck as zc
+    if ctx.doc.get("archetype") != {"street_front": "front_back", "counter_between": "front_back",
+                                    "facade_rooms": "unit_facade", "wet_rooms": "unit_facade"}[name]:
+        return Finding(name, "info", f"not a {ctx.doc.get('archetype')} check", applies=False)
+    prog, tp, site = ctx.programme(), _type_pack(ctx), ctx.others.get("site")
+    if not prog or tp is None or not site:
+        return Finding(name, "skipped", "needs programme.json and site.json")
+    spec = next((a for a in tp.data["archetypes"] if a["id"] == ctx.doc["archetype"]), None)
+    if spec is None:
+        return Finding(name, "skipped", f"{tp.ref} does not describe {ctx.doc['archetype']}")
+    return spec, zc.zone_types(ctx.doc["zones"], prog), site
+
+
+def _name(zone: dict) -> str:
+    """The programme room a zone holds (the id known issues and the user refer to), else the zone id."""
+    return zone["room_ids"][0] if zone["room_ids"] else zone["id"]
+
+
+def _faces_out(poly, whole, toward) -> float:
+    """Length of poly's edges on the outline of `whole` whose outward normal points along `toward` (a unit vector)."""
+    from shapely.geometry import LineString
+    from shapely.geometry.polygon import orient
+    ring = list(orient(poly, 1.0).exterior.coords)
+    skin = whole.exterior.buffer(g.EPS)
+    n = 0.0
+    for a, b in zip(ring, ring[1:]):
+        seg = LineString([a, b])
+        if seg.length < g.EPS:
+            continue
+        out = ((b[1] - a[1]) / seg.length, -(b[0] - a[0]) / seg.length)
+        if out[0] * toward[0] + out[1] * toward[1] > 1 - 1e-6:
+            n += seg.intersection(skin).length
+    return n
+
+
+@gate("zoning")
+def street_front(ctx: Context):
+    """front_back: the first band (the display) is the building's face to the street, at least
+    layout.street_frontage.min long. No fix: the band order is the solver's."""
+    got = _archetype(ctx, "street_front")
+    if isinstance(got, Finding):
+        return [got]
+    spec, types, site = got
+    rule = ctx.lookup("layout.street_frontage.min")
+    first = [z for z in ctx.doc["zones"] if types[z["id"]] in spec["bands"][0]]
+    roads = [e for e in site["edges"] if e["kind"] == "road"]
+    if not first or not roads or rule is None:
+        return [Finding("street_front", "skipped", "needs a first-band room, a road edge and layout.street_frontage.min")]
+    whole = unary_union([g.polygon(z["polygon"]) for z in ctx.doc["zones"] if z["enclosed"]])
+    b = site["boundary"]
+    out = []
+    for z in first:
+        n = 0.0
+        for e in roads:
+            p, q = b[e["a"]], b[e["b"]]
+            L = math.dist(p, q)
+            n = max(n, _faces_out(g.polygon(z["polygon"]), whole, ((q[1] - p[1]) / L, -(q[0] - p[0]) / L)))
+        if n < g.EPS:
+            out.append(Finding("street_front", "fail", f"{_name(z)} does not face the street", [_name(z)]))
+        else:
+            out.append(ctx.judge("street_front", n >= rule.value - g.EPS, f"{_name(z)} faces the street along {n:.2f} m", rule, [_name(z)]))
+    return out
+
+
+@gate("zoning")
+def counter_between(ctx: Context):
+    """front_back: each `between` room (the counter) touches a front room (sales) and shares at least a door's width
+    (construction.door.leaf_width.room + 2 jambs) with a back room (store, staff WC), so staff reach it without
+    crossing the sales floor. No fix: the band order is the solver's."""
+    got = _archetype(ctx, "counter_between")
+    if isinstance(got, Finding):
+        return [got]
+    spec, types, _site = got
+    leaf, jamb = ctx.lookup("construction.door.leaf_width.room"), ctx.lookup("construction.door.jamb")
+    if not spec.get("between") or leaf is None or jamb is None:
+        return [Finding("counter_between", "skipped", "needs archetypes[].between and the door leaf and jamb rules")]
+    shapes = {z["id"]: g.polygon(z["polygon"]) for z in ctx.doc["zones"]}
+    names = {z["id"]: _name(z) for z in ctx.doc["zones"]}
+
+    def shared(i, kinds):
+        return max([shapes[i].boundary.intersection(shapes[k].boundary).length for k in shapes if types[k] in kinds] or [0.0])
+    door = leaf.value + 2 * jamb.value
+    out = []
+    for rule in spec["between"]:
+        for i in [k for k in shapes if types[k] == rule["room"]]:
+            front, back = shared(i, rule["front"]), shared(i, rule["back"])
+            if front < g.EPS or back < g.EPS:
+                lost = " and ".join(x for x, n in (("the front", front), ("the back", back)) if n < g.EPS)
+                out.append(Finding("counter_between", "fail", f"{names[i]} does not touch {lost} ({', '.join(rule['front'] if front < g.EPS else rule['back'])})", [names[i]]))
+            else:
+                out.append(ctx.judge("counter_between", back >= door - g.EPS,
+                                     f"{names[i]} between front and back, {back:.2f} m to the back for a {door:g} m door", leaf, [names[i]]))
+    return out or [Finding("counter_between", "info", "no room the archetype puts between bands")]
+
+
+@gate("zoning")
+def facade_rooms(ctx: Context):
+    """unit_facade: every room type the archetype lists under `facade` has a window wall on the facade or balcony edge
+    (construction.window.width.habitable + 2 jambs). No fix: only the solver can trade the facade between rooms."""
+    from shapely.geometry import LineString
+    got = _archetype(ctx, "facade_rooms")
+    if isinstance(got, Finding):
+        return [got]
+    spec, types, site = got
+    win, jamb = ctx.lookup("construction.window.width.habitable"), ctx.lookup("construction.door.jamb")
+    if win is None or jamb is None:
+        return [Finding("facade_rooms", "skipped", "needs the window width and jamb rules")]
+    b = site["boundary"]
+    face = unary_union([LineString([b[e["a"]], b[e["b"]]]) for e in site["edges"] if e["kind"] in ("facade", "balcony")])
+    need = win.value + 2 * jamb.value
+    want = [z for z in ctx.doc["zones"] if z["enclosed"] and types[z["id"]] in spec.get("facade", [])]
+    have = {_name(z): g.polygon(z["polygon"]).boundary.intersection(face).length for z in want}
+    dark = [i for i, n in have.items() if n < need - g.EPS]
+    if not want:
+        return [Finding("facade_rooms", "info", "no room the archetype puts on the facade")]
+    what = (f"no {need:g} m window wall on the facade: " + ", ".join(f"{i} ({have[i]:.2f} m)" for i in dark)) if dark \
+        else f"{len(want)} facade room(s) each have a {need:g} m window wall"
+    return [ctx.judge("facade_rooms", not dark, what, win, dark)]
+
+
+@gate("zoning")
+def wet_rooms(ctx: Context):
+    """unit_facade: every room type the archetype lists under `shafts` lies within layout.wet_room.shaft_distance.max
+    of a shaft (zone outline to shaft). No fix: only the solver can move a wet room."""
+    got = _archetype(ctx, "wet_rooms")
+    if isinstance(got, Finding):
+        return [got]
+    spec, types, site = got
+    shafts = [g.polygon(p) for p in site["unit"]["shafts"]]
+    wet = [z for z in ctx.doc["zones"] if types[z["id"]] in spec.get("shafts", [])]
+    if not shafts or not wet:
+        return [Finding("wet_rooms", "info", "no shafts in the unit" if not shafts else "no wet rooms")]
+    rule = ctx.lookup("layout.wet_room.shaft_distance.max", types[wet[0]["id"]])
+    if rule is None:
+        return [Finding("wet_rooms", "skipped", "needs layout.wet_room.shaft_distance.max")]
+    gap = {_name(z): min(g.polygon(z["polygon"]).distance(s) for s in shafts) for z in wet}
+    far = [i for i, d in gap.items() if d > rule.value + g.EPS]
+    what = ("far from the shafts: " + ", ".join(f"{i} {gap[i]:.2f} m" for i in far)) if far \
+        else f"{len(wet)} wet room(s) within {max(gap.values()):.2f} m of a shaft"
+    return [ctx.judge("wet_rooms", not far, what, rule, far)]
 
 
 @gate("zoning", "plan")
@@ -763,6 +1338,8 @@ def room_areas(ctx: Context):
         allow = (t_ext.value + t_int.value) / 2
         nets = {rid: g.polygon(z["polygon"]).buffer(-allow / 2, join_style=2).area
                 for z in ctx.doc["zones"] for rid in z["room_ids"]}
+        if (ctx.others.get("site") or {}).get("envelope_type") == "unit":   # the shell takes nothing off a room
+            nets = {rid: _zone_net(ctx)[0].rooms[z["id"]] for z in ctx.doc["zones"] for rid in z["room_ids"]}
         how = "estimated net"
     else:
         nets = {r["programme_room"]: r["area_net_m2"] for r in ctx.doc["rooms"] if r.get("programme_room")}
@@ -817,6 +1394,12 @@ def adjacency(ctx: Context):
 
     apart = [f"{a}/{b}" for a, b in prog["adjacency"]["must_touch"] if (shared(a, b) or 0) < g.EPS]
     touching = [f"{a}/{b}" for a, b in prog["adjacency"]["never_touch"] if (shared(a, b) or 0) >= g.EPS]
+    if (apart or touching) and ctx.stage == "zoning" and ctx.fix:
+        got, tol = _zone_net(ctx), ctx.lookup("layout.zone_area.tolerance")
+        mended = _try_fix(ctx, "adjacency", got[1], tol.value) if got and tol else None
+        if mended:
+            ctx.doc, ctx.changed = mended[0], True
+            return [Finding("adjacency", "fixed", f"moved walls in {mended[1]} step(s); all pairs hold")]
     if apart:
         out.append(Finding("adjacency", "fail", f"must touch but do not: {', '.join(apart)}"))
     if touching:

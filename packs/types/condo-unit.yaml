@@ -4,7 +4,7 @@
 
 pack_kind: type
 pack_id: condo-unit
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: residential
 abstract: false
 description: Apartment unit inside a fixed envelope (boundary, columns, shafts, entrance, facade or balcony side).
@@ -47,8 +47,11 @@ routes:
     guest: [living, dining, balcony]
   must_not_cross: []
 
-archetypes:    # implemented in the zoning deepening; fps zoning refuses until then
-  - {id: unit_facade, description: "Fixed envelope: entrance and wet rooms at the corridor side and shafts, living and bedrooms on the facade."}
+archetypes:    # facade: who gets an outside wall first; shafts: who is drawn to the shafts
+  - id: unit_facade
+    description: "Fixed envelope: entrance and wet rooms at the corridor side and shafts, living and bedrooms on the facade."
+    facade: [living, bedroom_master, bedroom, home_office, dining]
+    shafts: [bathroom, ensuite, kitchen, laundry]
 
 blocks: [condo-blocks, residential-blocks]
 
@@ -76,3 +79,12 @@ rules:    # same keys as the benchmark: these replace it for a condo unit
     url: null
     status: unverified
     derived_from: [blocks.dining_table_1200, clearances.dining.chair_zone]
+  layout.wet_room.shaft_distance.max:
+    category: layout
+    applies_to: {building_types: [condo_unit], room_types: [bathroom, ensuite, kitchen, laundry]}
+    value: 0.9
+    unit: m
+    source: "Derived: ergonomics.corridor.min_clear_width.dwelling (0.9): at most one passage between a wet room and a shaft. Floorplan-suite convention; drain run limits to research"
+    url: null
+    status: unverified
+    derived_from: [ergonomics.corridor.min_clear_width.dwelling]

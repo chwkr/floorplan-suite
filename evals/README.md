@@ -38,5 +38,6 @@ A stage's pass rate counts the cases that reached it.
 reported as stale and left out of the mean. Without a fingerprint it counts as `unpinned`.
 
 **Slots** (`status: slot`) hold a place for building types without a pack yet. They are
-not run and not counted. Condo unit and shop run stage 0; zoning is expected to refuse them until
-it has their archetypes. Cases marked "caught" check that a brief that cannot work is reported.
+not run and not counted. Condo units are zoned with `unit_facade` and shops with `front_back`;
+their archetype gates (`facade_rooms`, `wet_rooms`, `street_front`, `counter_between`) say `info`
+for a house. Cases marked "caught" check that a brief that cannot work is reported.

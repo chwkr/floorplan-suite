@@ -11,7 +11,7 @@
 
 pack_kind: benchmark
 pack_id: benchmark
-pack_version: 0.6.0
+pack_version: 0.7.0
 extends: null
 description: Ergonomic and construction defaults shared by every building type.
 researched: 2026-11-28
@@ -490,5 +490,14 @@ rules:
     value: 5
     unit: percent
     source: floorplan-suite convention (a programme may differ from a stated area by this much before it is rescaled or fails)
+    url: null
+    status: benchmark
+
+  layout.zone_area.tolerance:
+    category: layout
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 5
+    unit: percent
+    source: floorplan-suite convention (net area of a zone class - public, private, service - may differ from the sum of its programme targets by this much)
     url: null
     status: benchmark

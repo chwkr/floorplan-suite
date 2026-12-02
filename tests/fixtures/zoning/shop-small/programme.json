@@ -1,0 +1,433 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "programme",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "shop-small",
+    "brief": "Small street shop, about 8 people at a time, 60 m2."
+  },
+  "building_type": "shop",
+  "refs": {
+    "site": "site.json"
+  },
+  "storeys": 1,
+  "packs": {
+    "type": {
+      "id": "shop",
+      "version": "0.1.0"
+    },
+    "code": {
+      "id": "th-mr55",
+      "version": "0.1.0"
+    },
+    "benchmark": {
+      "id": "benchmark",
+      "version": "0.7.0"
+    }
+  },
+  "checkpoint": {
+    "status": "approved",
+    "approved_by": "fps eval",
+    "date": "2026-12-02",
+    "note": "Approved by fps eval so later stages can run. Not reviewed."
+  },
+  "capacity": {
+    "occupants": 8,
+    "vehicles": 0,
+    "basis": "8 persons from the brief",
+    "provenance": [
+      {
+        "key": "brief.occupants",
+        "pack": "brief",
+        "status": "user"
+      }
+    ]
+  },
+  "occupant_load": {
+    "value": 8,
+    "method": "brief",
+    "provenance": [
+      {
+        "key": "brief.occupants",
+        "pack": "brief",
+        "status": "user"
+      }
+    ]
+  },
+  "area_stated": {
+    "basis": "net_with_circulation",
+    "min_m2": 60,
+    "max_m2": 60,
+    "source": "brief"
+  },
+  "rooms": [
+    {
+      "id": "R-sales-floor",
+      "room_type": "sales_floor",
+      "name": "Sales floor",
+      "zone": "public",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 32.988,
+        "min": 12.0,
+        "max": 120.0
+      },
+      "min_dims": {
+        "short_side": 3.0,
+        "long_side": 3.6
+      },
+      "required_blocks": {
+        "display_shelf_1200": 4,
+        "gondola_1200": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.sales_floor",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.sales_floor.short_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.sales_floor.long_side",
+          "pack": "benchmark@0.7.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-counter",
+      "room_type": "counter",
+      "name": "Counter",
+      "zone": "public",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 6.109,
+        "min": 4.9,
+        "max": 12.0
+      },
+      "min_dims": {
+        "short_side": 1.8,
+        "long_side": 2.7
+      },
+      "required_blocks": {
+        "cash_counter_1800": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.counter",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.counter.short_side",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.counter.long_side",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-storage",
+      "room_type": "storage",
+      "name": "Back-of-house store",
+      "zone": "service",
+      "requested_by": "brief",
+      "area_net_m2": {
+        "target": 9.183,
+        "min": 3.6,
+        "max": 40.0
+      },
+      "min_dims": {
+        "short_side": 1.5,
+        "long_side": 2.4
+      },
+      "required_blocks": {
+        "storage_rack_1200": 2
+      },
+      "provenance": [
+        {
+          "key": "areas.storage",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.shop_storage.short_side",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.shop_storage.long_side",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "R-display-zone",
+      "room_type": "display_zone",
+      "name": "Display zone",
+      "zone": "public",
+      "requested_by": "type_pack",
+      "area_net_m2": {
+        "target": 6.223,
+        "min": 2.3,
+        "max": 20.0
+      },
+      "min_dims": {
+        "short_side": 1.5,
+        "long_side": 1.5
+      },
+      "required_blocks": {
+        "display_platform_1500": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.display_zone",
+          "pack": "shop@0.1.0",
+          "status": "unverified",
+          "fallback": false
+        },
+        {
+          "key": "furniture_minimums.display_zone.short_side",
+          "pack": "shop@0.1.0",
+          "status": "unverified",
+          "fallback": false
+        },
+        {
+          "key": "furniture_minimums.display_zone.long_side",
+          "pack": "shop@0.1.0",
+          "status": "unverified",
+          "fallback": false
+        }
+      ]
+    },
+    {
+      "id": "R-staff-wc",
+      "room_type": "staff_wc",
+      "name": "Staff WC",
+      "zone": "service",
+      "requested_by": "type_pack",
+      "area_net_m2": {
+        "target": 2.64,
+        "min": 2.2,
+        "max": 4.0
+      },
+      "min_dims": {
+        "short_side": 1.4,
+        "long_side": 1.5
+      },
+      "required_blocks": {
+        "wc": 1,
+        "basin": 1
+      },
+      "provenance": [
+        {
+          "key": "areas.staff_wc",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.staff_wc.short_side",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        },
+        {
+          "key": "furniture_minimums.staff_wc.long_side",
+          "pack": "retail@0.2.0",
+          "status": "unverified",
+          "fallback": true
+        }
+      ]
+    }
+  ],
+  "circulation": {
+    "allowance_pct": 5,
+    "provenance": [
+      {
+        "key": "layout.circulation_allowance.retail",
+        "pack": "retail@0.2.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "adjacency": {
+    "must_touch": [
+      [
+        "R-display-zone",
+        "R-sales-floor"
+      ],
+      [
+        "R-sales-floor",
+        "R-counter"
+      ],
+      [
+        "R-sales-floor",
+        "R-storage"
+      ]
+    ],
+    "never_touch": [
+      [
+        "R-display-zone",
+        "R-staff-wc"
+      ],
+      [
+        "R-display-zone",
+        "R-storage"
+      ]
+    ],
+    "prefer_near": [
+      [
+        "R-counter",
+        "R-storage"
+      ],
+      [
+        "R-storage",
+        "R-staff-wc"
+      ]
+    ],
+    "open_plan": [
+      [
+        "R-display-zone",
+        "R-sales-floor"
+      ],
+      [
+        "R-sales-floor",
+        "R-counter"
+      ]
+    ]
+  },
+  "routes": {
+    "separate": [
+      {
+        "name": "customer",
+        "entry": "main",
+        "reaches": [
+          "R-sales-floor",
+          "R-counter",
+          "R-display-zone"
+        ]
+      },
+      {
+        "name": "staff",
+        "entry": "service",
+        "reaches": [
+          "R-sales-floor",
+          "R-counter",
+          "R-storage",
+          "R-display-zone",
+          "R-staff-wc"
+        ]
+      }
+    ],
+    "must_not_cross": []
+  },
+  "sanitary": {
+    "wc": 1,
+    "basin": 1,
+    "shower": 0,
+    "required_min": {},
+    "provenance": []
+  },
+  "egress": {
+    "exits_min": 1,
+    "exit_clear_width_min": 0.9,
+    "provenance": [
+      {
+        "key": "egress.exits_min",
+        "pack": "assumption",
+        "status": "assumption"
+      },
+      {
+        "key": "egress.door.min_clear_width.exit",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    ]
+  },
+  "totals": {
+    "net_m2": 57.143,
+    "net_with_circulation_m2": 60.0
+  },
+  "assumptions": [
+    {
+      "id": "A-01",
+      "status": "to_confirm",
+      "text": "Added a display zone: shop@0.1.0 requires one and the brief did not mention it.",
+      "source": "shop@0.1.0 programme.required",
+      "refs": [
+        "R-display-zone"
+      ]
+    },
+    {
+      "id": "A-02",
+      "status": "to_confirm",
+      "text": "Added a staff wc: shop@0.1.0 requires one and the brief did not mention it.",
+      "source": "shop@0.1.0 programme.required",
+      "refs": [
+        "R-staff-wc"
+      ]
+    },
+    {
+      "id": "A-03",
+      "status": "to_confirm",
+      "text": "1 exit(s) assumed: th-mr55 has no exit-count rule for a shop.",
+      "source": "assumption",
+      "refs": [
+        "egress.exits_min"
+      ]
+    },
+    {
+      "id": "A-04",
+      "status": "to_confirm",
+      "text": "Circulation allowance 5 % is an unverified value.",
+      "source": "retail@0.2.0",
+      "refs": [
+        "circulation"
+      ],
+      "value": 5
+    },
+    {
+      "id": "A-05",
+      "status": "to_confirm",
+      "text": "Area targets for counter, display_zone, sales_floor, staff_wc, storage are unverified starter values from the type pack.",
+      "source": "shop@0.1.0",
+      "refs": [
+        "areas"
+      ]
+    },
+    {
+      "id": "A-06",
+      "status": "to_confirm",
+      "text": "Room targets scaled inside their ranges towards the stated 60 m2 (net_with_circulation): R-sales-floor, R-counter, R-storage, R-display-zone, R-staff-wc.",
+      "source": "area_stated (brief)",
+      "refs": [
+        "area_fit"
+      ]
+    }
+  ]
+}

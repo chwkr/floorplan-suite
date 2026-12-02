@@ -37,7 +37,8 @@ def test_one_case_end_to_end(tmp_path, capsys):
     args = ["eval", "--only", "house-terrace", "house-3bed-nothai", "--results", str(tmp_path)]
     assert main(args) == 0
     out = capsys.readouterr().out
-    assert "zoning     2/2 pass" in out and "interior   1/1 pass" in out
+    # house-3bed-nothai's zoning carries a known zone_areas issue (evals/cases.yaml): counted, but the run passes
+    assert "zoning     1/2 pass (50 %), 1 known issue(s)" in out and "interior   1/1 pass" in out
     run = next(p for p in tmp_path.iterdir() if p.is_dir())
     doc = load_json(run / "results.json")
     r = {x["id"]: x for x in doc["results"]}

@@ -1,0 +1,140 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "site",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "id": "unit-34",
+  "name": "Condo unit shell 4.2 x 8.4 m",
+  "jurisdiction": "th-mr55",
+  "envelope_type": "unit",
+  "boundary": [
+    [
+      0,
+      0
+    ],
+    [
+      4.2,
+      0
+    ],
+    [
+      4.2,
+      8.4
+    ],
+    [
+      0,
+      8.4
+    ]
+  ],
+  "north_deg": 0,
+  "edges": [
+    {
+      "id": "S",
+      "a": 0,
+      "b": 1,
+      "kind": "balcony",
+      "openings_allowed": true
+    },
+    {
+      "id": "E",
+      "a": 1,
+      "b": 2,
+      "kind": "party",
+      "openings_allowed": false
+    },
+    {
+      "id": "N",
+      "a": 2,
+      "b": 3,
+      "kind": "corridor",
+      "openings_allowed": false
+    },
+    {
+      "id": "W",
+      "a": 3,
+      "b": 0,
+      "kind": "party",
+      "openings_allowed": false
+    }
+  ],
+  "unit": {
+    "columns": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.3,
+          0
+        ],
+        [
+          0.3,
+          0.6
+        ],
+        [
+          0,
+          0.6
+        ]
+      ]
+    ],
+    "shafts": [
+      [
+        [
+          0,
+          7.2
+        ],
+        [
+          0.6,
+          7.2
+        ],
+        [
+          0.6,
+          8.4
+        ],
+        [
+          0,
+          8.4
+        ]
+      ]
+    ],
+    "entrance": {
+      "edge": "N",
+      "point": [
+        2.1,
+        8.4
+      ],
+      "width": 1.0
+    }
+  },
+  "access_points": [],
+  "climate": {
+    "zone": "tropical_humid",
+    "latitude": 13.75,
+    "hemisphere": "north",
+    "prevailing_winds": [
+      {
+        "season": "southwest monsoon (May-Oct)",
+        "from_deg": 225
+      },
+      {
+        "season": "northeast monsoon (Nov-Feb)",
+        "from_deg": 45
+      }
+    ],
+    "strategies": [
+      "shading",
+      "cross_ventilation",
+      "deep_eaves",
+      "minimise_west_glazing"
+    ],
+    "provenance": {
+      "key": "site.climate",
+      "pack": "assumption",
+      "status": "assumption"
+    }
+  },
+  "assumptions": []
+}

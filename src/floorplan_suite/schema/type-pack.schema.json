@@ -110,7 +110,18 @@
         "type": "object",
         "properties": {
           "id": {"$ref": "common.schema.json#/$defs/slug"},
-          "description": {"type": "string"}
+          "description": {"type": "string"},
+          "facade": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"},
+                     "description": "unit_facade: room types that want an outside wall, most important first."},
+          "shafts": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"},
+                     "description": "unit_facade: wet room types drawn to the shafts."},
+          "bands": {"type": "array", "items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}},
+                    "description": "front_back: room types per band, from the street to the back."},
+          "between": {"type": "array", "description": "front_back: a room type that must touch a front room type and a back room type.",
+                      "items": {"type": "object", "required": ["room", "front", "back"], "additionalProperties": false,
+                                "properties": {"room": {"$ref": "common.schema.json#/$defs/slug"},
+                                               "front": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}},
+                                               "back": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/slug"}}}}}
         },
         "required": ["id", "description"],
         "additionalProperties": false

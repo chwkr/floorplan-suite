@@ -1,0 +1,138 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "site",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "id": "site-shop",
+  "name": "6 x 16 m shop lot, road on the south",
+  "jurisdiction": "th-mr55",
+  "boundary": [
+    [
+      0,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      6,
+      16
+    ],
+    [
+      0,
+      16
+    ]
+  ],
+  "north_deg": 0,
+  "edges": [
+    {
+      "id": "S",
+      "a": 0,
+      "b": 1,
+      "kind": "road",
+      "setback": 2.7,
+      "openings_allowed": true,
+      "setback_provenance": {
+        "key": "site.setback.front",
+        "pack": "user",
+        "status": "assumption"
+      }
+    },
+    {
+      "id": "E",
+      "a": 1,
+      "b": 2,
+      "kind": "neighbour",
+      "setback": 0.0,
+      "openings_allowed": false,
+      "setback_provenance": {
+        "key": "site.setback.side",
+        "pack": "user",
+        "status": "assumption"
+      }
+    },
+    {
+      "id": "N",
+      "a": 2,
+      "b": 3,
+      "kind": "neighbour",
+      "setback": 2.0,
+      "openings_allowed": true,
+      "setback_provenance": {
+        "key": "planning.setback.wall_with_openings.low_rise",
+        "pack": "th-mr55@0.1.0",
+        "status": "unverified",
+        "fallback": false
+      }
+    },
+    {
+      "id": "W",
+      "a": 3,
+      "b": 0,
+      "kind": "neighbour",
+      "setback": 0.0,
+      "openings_allowed": false,
+      "setback_provenance": {
+        "key": "site.setback.side",
+        "pack": "user",
+        "status": "assumption"
+      }
+    }
+  ],
+  "roads": [
+    {
+      "edge": "S",
+      "name": "Soi (local road)",
+      "width": 6.0,
+      "provenance": {
+        "key": "site.road.width",
+        "pack": "user",
+        "status": "assumption"
+      }
+    }
+  ],
+  "access_points": [
+    {
+      "id": "AP-main",
+      "kind": "pedestrian",
+      "edge": "S",
+      "point": [
+        3,
+        0
+      ],
+      "width": 2.0
+    }
+  ],
+  "trees": [],
+  "climate": {
+    "zone": "tropical_humid",
+    "latitude": 13.75,
+    "hemisphere": "north",
+    "prevailing_winds": [
+      {
+        "season": "southwest monsoon (May-Oct)",
+        "from_deg": 225
+      },
+      {
+        "season": "northeast monsoon (Nov-Feb)",
+        "from_deg": 45
+      }
+    ],
+    "strategies": [
+      "shading",
+      "cross_ventilation",
+      "deep_eaves",
+      "minimise_west_glazing"
+    ],
+    "provenance": {
+      "key": "site.climate",
+      "pack": "assumption",
+      "status": "assumption"
+    }
+  },
+  "assumptions": []
+}

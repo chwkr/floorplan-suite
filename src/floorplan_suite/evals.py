@@ -93,7 +93,8 @@ def metrics(plan: dict, type_pack, passage: float = 0.0) -> dict:
     circulation_pct  net area of corridor rooms / net area of all enclosed rooms
     compactness      4*pi*area / perimeter^2 of the gross enclosed footprint (a circle is 1, a square 0.785)
     dead_space_m2    net floor in strips narrower than the pack's corridor width (passage), summed over the rooms
-    daylit_room_pct  habitable rooms (type pack room_types) with at least one window / all habitable rooms
+    daylit_room_pct  habitable rooms (type pack room_types) with at least one window / all habitable rooms;
+                     None when there are none (a shop), and left out of the mean
     """
     from shapely.ops import unary_union
     rt = type_pack.data["room_types"]
@@ -112,7 +113,7 @@ def metrics(plan: dict, type_pack, passage: float = 0.0) -> dict:
     return {"dead_space_m2": round(waste, 2), "net_to_gross": plan["totals"]["net_to_gross"],
             "circulation_pct": round(100 * circ / net, 1) if net else 0.0,
             "compactness": round(4 * math.pi * solid.area / per ** 2, 3) if per else 0.0,
-            "daylit_room_pct": round(100 * sum(r["id"] in lit for r in habitable) / len(habitable), 1) if habitable else 0.0,
+            "daylit_room_pct": round(100 * sum(r["id"] in lit for r in habitable) / len(habitable), 1) if habitable else None,
             "gross_m2": plan["totals"]["gross_m2"], "net_m2": plan["totals"]["net_m2"], "habitable_rooms": len(habitable)}
 
 
@@ -293,7 +294,8 @@ def run_set(folder: Path, out_root: Path, *, only: list[str] | None = None, dirs
            "schema_version": SCHEMA_VERSION, "only": only or None, "results": results, "slots": slots,
            "stages": stage_rates(results)}
     ok = [r["metrics"] for r in results if r["metrics"]]
-    doc["metrics_mean"] = {k: round(sum(m[k] for m in ok) / len(ok), 3) if ok else None for k in METRICS}
+    doc["metrics_mean"] = {k: round(sum(v) / len(v), 3) if v else None
+                           for k in METRICS for v in [[m[k] for m in ok if m.get(k) is not None]]}
     sc = [r["score"] for r in results if r["score_state"] in ("current", "unpinned")]
     doc["score_mean"] = round(sum(sc) / len(sc), 2) if sc else None
     write_json(doc, out / "results.json")
@@ -360,6 +362,10 @@ def save_baseline(doc: dict, folder: Path) -> Path:
     return write_json(keep, folder / "baseline.json")
 
 
+def _num(v) -> str:
+    return "—" if v is None else f"{v:g}"
+
+
 def compare(old: dict, new: dict) -> list[str]:
     """What changed for the cases both runs have."""
     out = []
@@ -378,7 +384,7 @@ def compare(old: dict, new: dict) -> list[str]:
             if va != vb:
                 out.append(f"{r['id']}: {s} {va} -> {vb}")
         if o["metrics"] and r["metrics"]:
-            ch = [f"{METRICS[k]} {o['metrics'][k]:g} -> {r['metrics'][k]:g}" for k in METRICS
+            ch = [f"{METRICS[k]} {_num(o['metrics'][k])} -> {_num(r['metrics'][k])}" for k in METRICS
                   if k in o["metrics"] and o["metrics"][k] != r["metrics"][k]]
             if ch:
                 out.append(f"{r['id']}: " + ", ".join(ch))
@@ -402,7 +408,7 @@ def lines(doc: dict, limit: int = 12) -> list[str]:
         out.append(f"  {s:<10} {t['passed']}/{t['reached']} pass ({t['rate']:g} %){extra}")
     m = doc["metrics_mean"]
     if m["net_to_gross"] is not None:
-        out.append("  mean metrics: " + ", ".join(f"{METRICS[k]} {m[k]:g}" for k in METRICS))
+        out.append("  mean metrics: " + ", ".join(f"{METRICS[k]} {_num(m[k])}" for k in METRICS))
     n = sum(r["score"] is not None for r in doc["results"])
     out.append(f"  architect score: {n} of {len(doc['results'])} cases scored"
                + (f", mean {doc['score_mean']:g}" if doc["score_mean"] is not None else " (type 1-5 into evals/scores.csv)"))
@@ -457,7 +463,7 @@ def contact_sheet(doc: dict, out_dir: Path, name: str = "contact_sheet.png", col
             img = plt.imread(out_dir / c["preview"])
             ax.imshow(img[128:, :])   # the preview's own title is replaced by the cell's
             m = c["metrics"]
-            txt = " · ".join(f"{METRICS[k]} {m[k]:g}" for k in METRICS) if m else "\n".join(textwrap.wrap("stopped: " + stop, 62)[:2])
+            txt = " · ".join(f"{METRICS[k]} {_num(m[k])}" for k in METRICS) if m else "\n".join(textwrap.wrap("stopped: " + stop, 62)[:2])
             score = f"score {c['score']:g}" + ("" if c["score_state"] == "current" else f" ({c['score_state']})") if c["score"] is not None else "score —"
             ax.text(0, -0.02, f"{txt}\n{score} · id {c['fingerprint'] or '—'}", transform=ax.transAxes, fontsize=9, va="top", color="#444444")
         else:
