@@ -19,7 +19,7 @@
     },
     "code": {
       "id": "th-mr55",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "benchmark": {
       "id": "benchmark",
@@ -642,13 +642,13 @@
     "provenance": [
       {
         "key": "sanitary.dwelling.wc_min",
-        "pack": "th-mr55@0.1.0",
+        "pack": "th-mr55@0.2.0",
         "status": "unverified",
         "fallback": false
       },
       {
         "key": "sanitary.dwelling.shower_min",
-        "pack": "th-mr55@0.1.0",
+        "pack": "th-mr55@0.2.0",
         "status": "unverified",
         "fallback": false
       }

@@ -10,7 +10,7 @@
 
 pack_kind: code
 pack_id: ibc-2021
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: null
 jurisdiction: US (model code; adopted locally with amendments)
 description: IBC 2021 model code values for low-rise buildings.
@@ -74,6 +74,50 @@ rules:
     value: 6.096
     unit: m
     source: "IBC 2021 Chapter 10, dead-end corridor limit 20 ft (longer limits apply with sprinklers in some groups); section to confirm"
+    url: null
+    status: unverified
+
+  egress.travel_distance.max:
+    category: egress
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 60.96
+    unit: m
+    source: "IBC 2021 Chapter 10, exit access travel distance table: 200 ft for groups R and M without sprinklers (250 ft with); section to confirm"
+    url: null
+    status: unverified
+    note: Unsprinklered limit; measured along the natural path of travel.
+  egress.exits.single_exit.max_load:
+    category: egress
+    applies_to: {building_types: [shop], room_types: ["*"]}
+    value: 49
+    unit: persons
+    source: "IBC 2021 Chapter 10, spaces with one exit or exit access doorway: group M up to 49 occupants (common path of travel 75 ft); section to confirm"
+    url: null
+    status: unverified
+    note: Above this load the space needs egress.exits.min_count exits.
+  egress.exits.min_count:
+    category: egress
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 2
+    unit: count
+    source: "IBC 2021 Chapter 10, minimum number of exits for occupant load: 2 for 1-500 occupants per story; section to confirm"
+    url: null
+    status: unverified
+    note: Applies where one exit is not allowed (egress.exits.single_exit.max_load).
+  egress.exit_width.per_100_occupants:
+    category: egress
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 0.508
+    unit: m
+    source: "IBC 2021 Chapter 10, egress width per occupant: 0.2 in for components other than stairways (0.508 m per 100 occupants); section to confirm"
+    url: null
+    status: unverified
+  egress.door.swing_with_egress.min_load:
+    category: egress
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    value: 50
+    unit: persons
+    source: "IBC 2021 Chapter 10, side-hinged egress doors swing in the direction of egress travel where serving 50 or more occupants; section to confirm"
     url: null
     status: unverified
 

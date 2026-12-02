@@ -41,7 +41,7 @@ def test_unverified_rule_is_a_warning_not_pass_or_fail(house):
     report = gates.run(house["plan"], context=ctx_of(house, "zoning", "site", "programme"))
     (f,) = by_gate(report, "open_space")
     assert f.outcome == "warn"
-    assert "would pass" in f.message and "unverified" in f.message and "th-mr55@0.1.0" in f.message
+    assert "would pass" in f.message and "unverified" in f.message and "th-mr55@0.2.0" in f.message
 
 
 def test_report_names_fallback_values(house):

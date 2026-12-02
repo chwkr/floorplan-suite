@@ -62,7 +62,7 @@ cases:
      {stage: zoning, gate: facade_rooms, got: would_fail, refs: [R-bedroom-master], why: "the 4.2 m facade holds one window wall: living takes it (first in the pack's facade list)"},
      {stage: zoning, gate: wet_rooms, got: would_fail, refs: [R-bathroom], why: "unit_facade weighs the facade over the shafts: the bathroom lands at the facade end, the shaft is at the corridor end"},
      {stage: plan, gate: room_areas, got: would_fail, refs: [R-kitchen, R-living], why: "follows room_shapes: walls take the narrow parts below their range"},
-     {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bedroom-master, R-living], why: "the plan puts windows only in walls to the outside, never onto the balcony (an open room); the bedroom has no outside wall"},
+     {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bedroom-master], why: "the bedroom has no outside wall (the living room takes its window through the balcony wall)"},
      {stage: plan, gate: dead_space, got: would_fail, refs: [R-kitchen, R-living], why: "follows room_shapes"},
      {stage: interior, gate: required_blocks, got: fail, refs: [R-bathroom, R-kitchen, R-living], why: "interior does not yet fit these blocks in the rooms unit_facade gives"}]}
   - {id: condo-2bed, brief: condo-2bed, site: unit-72, title: "condo 2 bed, 74 m2 unit",
@@ -72,9 +72,9 @@ cases:
      {stage: zoning, gate: room_shapes, got: would_fail, refs: [R-kitchen], why: "kitchen squeezed between living and the shaft"},
      {stage: zoning, gate: facade_rooms, got: would_fail, refs: [R-bedroom, R-dining], why: "the 8.4 m facade holds living and the master bedroom; the second bedroom is inside"},
      {stage: zoning, gate: wet_rooms, got: would_fail, refs: [R-ensuite], why: "the ensuite sits next to the master bedroom mid-plan, 3.4 m from a shaft"},
-     {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bedroom, R-dining, R-living], why: "the plan puts windows only in walls to the outside, never onto the balcony (an open room); bedroom 2 and dining have no outside wall"},
+     {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bedroom, R-dining], why: "bedroom 2 and dining have no outside wall (the living room takes its window through the balcony wall)"},
      {stage: plan, gate: sanitary_windows, got: would_fail, refs: [R-bathroom, R-ensuite], why: "bathrooms inside the unit: mechanical ventilation, usual in a condo; the benchmark asks for a window"},
-     {stage: interior, gate: required_blocks, got: fail, refs: [R-bedroom, R-dining, R-kitchen, R-living], why: "interior does not yet fit these blocks in the rooms unit_facade gives"}]}
+     {stage: interior, gate: required_blocks, got: fail, refs: [R-bedroom, R-dining, R-living], why: "interior does not yet fit these blocks in the rooms unit_facade gives"}]}
   - {id: condo-2bed-tight, brief: condo-2bed-tight, site: unit-34, title: "condo 2 bed in 34 m2 (caught)",
      expected: {programme: {area_total: fail}, zoning: {error: "clear floor"}}}
   - {id: condo-on-lot, brief: condo-1bed, site: site-3bed, title: "condo on a lot (caught)",

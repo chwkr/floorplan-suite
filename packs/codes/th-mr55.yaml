@@ -10,7 +10,7 @@
 
 pack_kind: code
 pack_id: th-mr55
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: null
 jurisdiction: TH
 description: Thai building control rules for low-rise buildings (default code pack).
@@ -107,3 +107,28 @@ rules:
     url: null
     status: unverified
     note: 1:12. Single-family houses are generally outside its scope; confirm.
+
+# Keys Thai rules govern that have no researched value yet. Gates that need one warn that the
+# check was not judged; a value from another code (e.g. the IBC) is never borrowed.
+pending_research:
+  - key: egress.travel_distance.max
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    note: "Thai fire-safety regulations under the Building Control Act; regulation and clause to identify"
+  - key: egress.exits.single_exit.max_load
+    applies_to: {building_types: [shop, cafe, restaurant, clinic, office], room_types: ["*"]}
+    note: "Thai regulations on exits for buildings open to the public; regulation and clause to identify"
+  - key: egress.exits.min_count
+    applies_to: {building_types: [shop, cafe, restaurant, clinic, office], room_types: ["*"]}
+    note: "Thai regulations on exits for buildings open to the public; regulation and clause to identify"
+  - key: egress.exit_width.per_100_occupants
+    applies_to: {building_types: [shop, cafe, restaurant, clinic, office], room_types: ["*"]}
+    note: "Thai regulations on exit width by occupant load; regulation and clause to identify"
+  - key: egress.door.swing_with_egress.min_load
+    applies_to: {building_types: [shop, cafe, restaurant, clinic, office], room_types: ["*"]}
+    note: "Thai fire-safety regulations on exit door swing; regulation and clause to identify"
+  - key: egress.dead_end.max_length
+    applies_to: {building_types: [shop, cafe, restaurant, clinic, office], room_types: [corridor]}
+    note: "Thai fire-safety regulations on dead-end corridors; regulation and clause to identify"
+  - key: climate.shading.projection_factor.min
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    note: "Thai building energy code (envelope and shading); whether it applies at this scale and the value to research"

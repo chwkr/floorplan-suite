@@ -239,15 +239,19 @@ def test_lobby_keeps_the_only_bedroom_off_the_carport():
 
 
 def test_window_gate(staged):
-    def result(plan):
-        rep = run(plan, context={k: v for k, v in staged.items() if k != "plan"}, dirs=[PACKS])
-        return next(f for f in rep.findings if f.gate == "habitable_windows")
-    ok = result(staged["plan"])
+    def result(plan, **kw):
+        rep = run(plan, context={k: v for k, v in staged.items() if k != "plan"}, dirs=[PACKS], **kw)
+        return [f for f in rep.findings if f.gate == "habitable_windows"], rep
+    (ok,), _ = result(staged["plan"])
     assert (ok.outcome, ok.would) == ("warn", "pass")          # unverified value: never pass or fail
     plan = copy.deepcopy(staged["plan"])
     plan["windows"] = [w for w in plan["windows"] if w["room_id"] not in ("R-bed2", "R-bathroom")]
-    bad = result(plan)
+    (bad,), _ = result(plan, check_only=True)
     assert (bad.outcome, bad.would, bad.refs) == ("warn", "fail", ["R-bed2"])   # a bathroom is not habitable
+    (dry,), _ = result(plan)
+    assert (dry.outcome, dry.refs) == ("fixable", ["R-bed2"])   # the bedroom has an outside wall with room
+    found, rep = result(plan, fix=True)
+    assert [f.outcome for f in found][0] == "fixed" and "R-bed2" in [w["room_id"] for w in rep.doc["windows"]]
 
 
 def test_dining_is_open_to_the_corridor(staged):

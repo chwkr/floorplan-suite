@@ -10,13 +10,14 @@ An open-source toolkit for architects and urban designers. It turns an architect
 |---|---|---|---|
 | 0 Programme | `fps programme brief.json [--site site.json]` | `brief.json` (the brief in structured form) + building-type pack + code pack | `programme.json`: rooms, net areas, adjacency, routes, capacity, occupant load, sanitary and exit counts, **every assumption listed** |
 | 1 Zoning | `fps zoning programme.json site.json [--private-side west] [--variants 3]` | `programme.json` + `site.json` + code pack | `zoning.json`: buildable envelope, structural grid, zone polygons, entries, main spine, guest / family / service routes |
-| 2 Plan | `fps plan zoning.json` | `zoning.json` (from stage 1, or your own zone drawing through `fps import`) | `plan.json` + `plan.dxf`: walls, doors, windows, circulation |
+| 2 Plan | `fps plan zoning.json` | `zoning.json` (from stage 1, or your own zone drawing through `fps import`) | `plan.json` + `plan.dxf`: walls, doors, windows, circulation, with the plan gates' safe fixes applied (access, egress, room fit, windows) |
 | 3 Interior | `fps interior plan.json` | `plan.json` | `interior.json` + `interior.dxf`: the **furnished plan** (walls, openings, furniture and fixtures) |
 
 Other commands:
 - `fps check <file.json> [--fix]`: runs the gates for a stage and prints a short plain-language report (works now).
   - **pass / fail** for checks against geometry or verified values;
-  - **warn** for checks against an *unverified* value, phrased "would pass" or "would fail";
+  - **warn** for checks against an *unverified* value, phrased "would pass" or "would fail" (the CLI lists the
+    "would pass" ones on one line), or "not judged" where a code pack lists the key as pending research;
   - **fixable** for safe automatic fixes (mm rounding, snapping a vertex less than 5 cm off the module). Nothing changes until you add `--fix`.
   - The report lists every value that came from a parent pack or the benchmark.
 - `fps preview <file.json> [--format svg|png] [-o folder]`: draws any stage file, loading the files it refers to (works now).

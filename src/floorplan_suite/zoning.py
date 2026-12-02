@@ -854,7 +854,7 @@ def unserved_rooms(zoning: dict, prog: dict, site: dict, inp: Inputs, dirs=None)
     """Rooms fps plan cannot give a door, and habitable rooms it cannot give the windows the packs ask for."""
     from .plan import PlanError, build_plan, unreachable
     try:
-        plan, _ = build_plan(zoning, prog, site, dirs=dirs)
+        plan, _ = build_plan(zoning, prog, site, dirs=dirs, fix=False)
     except PlanError:
         return sorted(z["id"] for z in zoning["zones"])
     out = set(unreachable(plan))
@@ -872,7 +872,7 @@ def unfurnished_rooms(zoning: dict, prog: dict, site: dict, dirs=None) -> list[s
     from .interior import build_interior
     from .plan import PlanError, build_plan
     try:
-        plan, _ = build_plan(zoning, prog, site, dirs=dirs)
+        plan, _ = build_plan(zoning, prog, site, dirs=dirs, fix=False)
     except PlanError:
         return sorted(z["room_ids"][0] for z in zoning["zones"] if z["room_ids"])
     interior, _ = build_interior(plan, prog, dirs=dirs, site=site, cover_windows=False)

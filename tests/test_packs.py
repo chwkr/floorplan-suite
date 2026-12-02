@@ -15,7 +15,7 @@ def test_code_child_overrides_one_value_and_inherits_the_rest(fixture_dirs):
     child = load_pack("code", "th-test-city", fixture_dirs)
     key = "planning.open_space.min_ratio.residential"
 
-    assert child.chain == ["th-test-city@0.0.1", "th-mr55@0.1.0"]
+    assert child.chain == ["th-test-city@0.0.1", "th-mr55@0.2.0"]
     assert child.data["rules"][key]["value"] == 40
     assert child.origin_of("rules", key) == "th-test-city@0.0.1"
     assert set(child.data["rules"]) == set(parent.data["rules"])
@@ -23,7 +23,7 @@ def test_code_child_overrides_one_value_and_inherits_the_rest(fixture_dirs):
         if k == key:
             continue
         assert child.data["rules"][k] == rule
-        assert child.origin_of("rules", k) == "th-mr55@0.1.0"
+        assert child.origin_of("rules", k) == "th-mr55@0.2.0"
         assert child.is_inherited("rules", k)
     # metadata the child did not restate is inherited too
     assert child.data["jurisdiction"] == parent.data["jurisdiction"]
@@ -87,7 +87,7 @@ def test_lookup_reports_fallbacks(fixture_dirs):
     own = r.lookup("planning.open_space.min_ratio.residential", "house")
     assert own.value == 40 and own.pack == "th-test-city@0.0.1" and not own.fallback
     parent = r.lookup("planning.setback.wall_with_openings.low_rise", "house")
-    assert parent.pack == "th-mr55@0.1.0" and parent.fallback
+    assert parent.pack == "th-mr55@0.2.0" and parent.fallback
     bench = r.lookup("ergonomics.corridor.min_clear_width.dwelling", "house", "corridor")
     assert bench.pack == "benchmark@0.7.0" and bench.fallback
     assert bench.provenance() == {"key": bench.key, "pack": "benchmark@0.7.0", "status": "unverified", "fallback": True}

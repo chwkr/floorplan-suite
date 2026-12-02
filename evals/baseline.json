@@ -1,7 +1,7 @@
 {
-  "run": "20261130-214416",
-  "time": "2026-11-30T21:44:16",
-  "commit": "760b0d0",
+  "run": "20261203-063433",
+  "time": "2026-12-03T06:34:33",
+  "commit": "6561d2d",
   "dirty": true,
   "schema_version": "0.2.0",
   "stages": {
@@ -14,32 +14,32 @@
     },
     "zoning": {
       "reached": 22,
-      "passed": 22,
-      "known": 0,
+      "passed": 7,
+      "known": 15,
       "failed": 0,
-      "rate": 100.0
+      "rate": 31.8
     },
     "plan": {
-      "reached": 13,
-      "passed": 12,
-      "known": 1,
+      "reached": 17,
+      "passed": 14,
+      "known": 3,
       "failed": 0,
-      "rate": 92.3
+      "rate": 82.4
     },
     "interior": {
-      "reached": 13,
+      "reached": 17,
       "passed": 13,
-      "known": 0,
+      "known": 4,
       "failed": 0,
-      "rate": 100.0
+      "rate": 76.5
     }
   },
   "metrics_mean": {
-    "net_to_gross": 0.887,
-    "circulation_pct": 7.3,
-    "compactness": 0.608,
-    "daylit_room_pct": 96.923,
-    "dead_space_m2": 0.017
+    "net_to_gross": 0.882,
+    "circulation_pct": 5.582,
+    "compactness": 0.636,
+    "daylit_room_pct": 90.667,
+    "dead_space_m2": 0.249
   },
   "score_mean": null,
   "results": [
@@ -62,7 +62,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -74,7 +74,7 @@
     },
     {
       "id": "house-2bed",
-      "fingerprint": "385d26d6",
+      "fingerprint": "6ef84817",
       "metrics": {
         "dead_space_m2": 0.0,
         "net_to_gross": 0.886,
@@ -91,7 +91,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -103,7 +103,7 @@
     },
     {
       "id": "house-2bed-1car",
-      "fingerprint": "c3396fa7",
+      "fingerprint": "5c9331c6",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.883,
@@ -120,7 +120,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -132,7 +132,7 @@
     },
     {
       "id": "house-1bed",
-      "fingerprint": "a0bb33b0",
+      "fingerprint": "5bc930be",
       "metrics": {
         "dead_space_m2": 0.0,
         "net_to_gross": 0.879,
@@ -149,7 +149,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -178,7 +178,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -207,7 +207,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -236,7 +236,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -265,7 +265,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -294,7 +294,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -323,7 +323,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -352,7 +352,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -381,7 +381,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "known"
@@ -438,7 +438,7 @@
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
         },
         "plan": {
           "verdict": "pass"
@@ -450,29 +450,59 @@
     },
     {
       "id": "condo-1bed",
-      "fingerprint": null,
-      "metrics": null,
+      "fingerprint": "f6ef06f3",
+      "metrics": {
+        "dead_space_m2": 3.8,
+        "net_to_gross": 0.823,
+        "circulation_pct": 0.0,
+        "compactness": 0.672,
+        "daylit_room_pct": 50.0,
+        "gross_m2": 36.685,
+        "net_m2": 30.177,
+        "habitable_rooms": 2
+      },
       "score": null,
       "stages": {
         "programme": {
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "known"
         }
       }
     },
     {
       "id": "condo-2bed",
-      "fingerprint": null,
-      "metrics": null,
+      "fingerprint": "b86d4713",
+      "metrics": {
+        "dead_space_m2": 0.21,
+        "net_to_gross": 0.873,
+        "circulation_pct": 0.0,
+        "compactness": 0.763,
+        "daylit_room_pct": 50.0,
+        "gross_m2": 76.92,
+        "net_m2": 67.18,
+        "habitable_rooms": 4
+      },
       "score": null,
       "stages": {
         "programme": {
           "verdict": "pass"
         },
         "zoning": {
-          "verdict": "pass"
+          "verdict": "known"
+        },
+        "plan": {
+          "verdict": "known"
+        },
+        "interior": {
+          "verdict": "known"
         }
       }
     },
@@ -506,8 +536,17 @@
     },
     {
       "id": "shop-small",
-      "fingerprint": null,
-      "metrics": null,
+      "fingerprint": "090e48c5",
+      "metrics": {
+        "dead_space_m2": 0.0,
+        "net_to_gross": 0.885,
+        "circulation_pct": 0.0,
+        "compactness": 0.708,
+        "daylit_room_pct": null,
+        "gross_m2": 66.67,
+        "net_m2": 58.985,
+        "habitable_rooms": 0
+      },
       "score": null,
       "stages": {
         "programme": {
@@ -515,13 +554,28 @@
         },
         "zoning": {
           "verdict": "pass"
+        },
+        "plan": {
+          "verdict": "pass"
+        },
+        "interior": {
+          "verdict": "known"
         }
       }
     },
     {
       "id": "shop-ibc",
-      "fingerprint": null,
-      "metrics": null,
+      "fingerprint": "f341f428",
+      "metrics": {
+        "dead_space_m2": 0.0,
+        "net_to_gross": 0.871,
+        "circulation_pct": 0.0,
+        "compactness": 0.758,
+        "daylit_room_pct": null,
+        "gross_m2": 50.74,
+        "net_m2": 44.195,
+        "habitable_rooms": 0
+      },
       "score": null,
       "stages": {
         "programme": {
@@ -529,6 +583,12 @@
         },
         "zoning": {
           "verdict": "pass"
+        },
+        "plan": {
+          "verdict": "pass"
+        },
+        "interior": {
+          "verdict": "known"
         }
       }
     },

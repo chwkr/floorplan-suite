@@ -76,8 +76,11 @@ class Report:
             if o == "pass":
                 continue
             for f in self.findings:
-                if f.outcome == o and f.applies:
+                if f.outcome == o and f.applies and not (o == "warn" and f.would == "pass"):
                     out.append(f"  {o.upper():8s} {f.gate}: {f.message}")
+        held = [f.gate for f in self.findings if f.outcome == "warn" and f.would == "pass" and f.applies]
+        if held:    # a warn that would pass: one line, like PASS (the values are in the Fallback line and the file)
+            out.append(f"  WARN     would pass against unverified values: {', '.join(dict.fromkeys(held))}")
         idle = [f.gate for f in self.findings if not f.applies]
         if idle:
             out.append(f"  N/A      {', '.join(dict.fromkeys(idle))}")
@@ -98,6 +101,7 @@ class Context:
     others: dict[str, dict]
     fix: bool = False
     dirs: list[Path] | None = None
+    check_only: bool = False    # verdicts only: no fix is tried, not even as a dry run (zoning's trial plans)
     values: list[dict] = field(default_factory=list)
     changed: bool = False
     _resolver: Resolver | None = None
@@ -165,10 +169,12 @@ def gate(*stages: str):
 
 
 def run(doc: dict, stage: str | None = None, context: dict[str, dict] | None = None, *,
-        fix: bool = False, dirs: list[Path] | None = None) -> Report:
-    """Run every gate for the stage. With fix=True, safe fixes are applied to a copy (Report.changed)."""
+        fix: bool = False, dirs: list[Path] | None = None, check_only: bool = False) -> Report:
+    """Run every gate for the stage. With fix=True, safe fixes are applied to a copy (Report.changed).
+    check_only=True skips the fixes' dry runs: a gate that could be fixed reports fail (faster; for trial plans)."""
     stage = stage or doc.get("kind", "?")
-    ctx = Context(doc=copy.deepcopy(doc) if fix else doc, stage=stage, others=context or {}, fix=fix, dirs=dirs)
+    ctx = Context(doc=copy.deepcopy(doc) if fix else doc, stage=stage, others=context or {}, fix=fix, dirs=dirs,
+                  check_only=check_only and not fix)
     findings: list[Finding] = []
     errors = validate_stage(doc, stage)
     if errors:
@@ -588,73 +594,12 @@ def open_space(ctx: Context):
     return out
 
 
-@gate("plan")
-def reachability(ctx: Context):
-    """Every room can be reached from outside through doors and open (virtual) edges."""
-    from .plan import unreachable
-    plan = ctx.doc
-    lost = unreachable(plan)
-    if lost:
-        return [Finding("reachability", "fail", f"no door path from outside to {', '.join(lost)}", lost)]
-    return [Finding("reachability", "pass", f"all {len(plan['rooms'])} rooms reachable from outside")]
 
 
-@gate("plan")
-def habitable_windows(ctx: Context):
-    """Every habitable room has its own window(s): the count per room type comes from the packs.
-
-    A window in the room next door does not count, even across an open-plan edge.
-    """
-    tp = _type_pack(ctx)
-    if tp is None:
-        return [Finding("habitable_windows", "skipped", "needs programme.json to know the packs")]
-    have: dict[str, int] = {}
-    for w in ctx.doc["windows"]:
-        have[w["room_id"]] = have.get(w["room_id"], 0) + 1
-    groups: dict[tuple, tuple] = {}     # rule -> (rule, rooms checked, rooms short)
-    for r in ctx.doc["rooms"]:
-        if not r["enclosed"] or not tp.data["room_types"].get(r["room_type"], {}).get("habitable"):
-            continue
-        rule = ctx.lookup("layout.windows_min.habitable", r["room_type"])
-        if rule is None:
-            continue
-        _, checked, short = groups.setdefault((rule.key, rule.pack), (rule, [], []))
-        checked.append(r["id"])
-        if have.get(r["id"], 0) < rule.value:
-            short.append(r["id"])
-    if not groups:
-        return [Finding("habitable_windows", "info", "no window rule for these rooms in the packs")]
-    return [ctx.judge("habitable_windows", not short,
-                      f"too few windows in {', '.join(short)}" if short else f"{len(checked)} habitable rooms have windows",
-                      rule, short) for rule, checked, short in groups.values()]
 
 
-@gate("plan")
-def sanitary_windows(ctx: Context):
-    """Every bathroom has its own window(s); the count comes from the packs."""
-    tp = _type_pack(ctx)
-    if tp is None:
-        return [Finding("sanitary_windows", "skipped", "needs programme.json to know the packs")]
-    rooms = [r for r in ctx.doc["rooms"] if tp.data["room_types"].get(r["room_type"], {}).get("sanitary")]
-    rule = next((x for r in rooms for x in [ctx.lookup("layout.windows_min.sanitary", r["room_type"])] if x), None)
-    if rule is None:
-        return [Finding("sanitary_windows", "info", "no bathrooms, or no window rule for them in the packs")]
-    have = [w["room_id"] for w in ctx.doc["windows"]]
-    short = [r["id"] for r in rooms if have.count(r["id"]) < rule.value]
-    what = f"no window in {', '.join(short)}" if short else f"{len(rooms)} bathroom(s) have a window"
-    return [ctx.judge("sanitary_windows", not short, what, rule, short)]
 
 
-@gate("plan")
-def door_swings(ctx: Context):
-    """No two doors sweep the same floor."""
-    walls = {w["id"]: w for w in ctx.doc["walls"]}
-    sw = [(d["id"], g.door_swing(d, walls[d["wall_id"]])) for d in ctx.doc["doors"]]
-    hits = [(a, b) for i, (a, pa) in enumerate(sw) for b, pb in sw[i + 1:] if pa.intersection(pb).area > 1e-3]
-    if hits:
-        return [Finding("door_swings", "fail", "doors swing into each other: " + ", ".join(f"{a}/{b}" for a, b in hits),
-                        sorted({x for h in hits for x in h}))]
-    return [Finding("door_swings", "pass", f"{len(sw)} doors swing clear of each other")]
 
 
 @gate("plan")
@@ -1432,3 +1377,7 @@ def required_blocks(ctx: Context):
         return [Finding("required_blocks", "fail", "required items missing — " + "; ".join(short))]
     total = sum(sum(r["required_blocks"].values()) for r in prog["rooms"])
     return [Finding("required_blocks", "pass", f"all {total} required items placed")]
+
+
+# the plan gates live in their own module; registered last so they run after the shared ones
+from . import plangates  # noqa: E402,F401

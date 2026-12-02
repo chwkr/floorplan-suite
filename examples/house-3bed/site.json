@@ -52,7 +52,7 @@
       "openings_allowed": true,
       "setback_provenance": {
         "key": "planning.setback.wall_with_openings.low_rise",
-        "pack": "th-mr55@0.1.0",
+        "pack": "th-mr55@0.2.0",
         "status": "unverified",
         "fallback": false
       },
@@ -67,7 +67,7 @@
       "openings_allowed": true,
       "setback_provenance": {
         "key": "planning.setback.wall_with_openings.low_rise",
-        "pack": "th-mr55@0.1.0",
+        "pack": "th-mr55@0.2.0",
         "status": "unverified",
         "fallback": false
       }
@@ -81,7 +81,7 @@
       "openings_allowed": true,
       "setback_provenance": {
         "key": "planning.setback.wall_with_openings.low_rise",
-        "pack": "th-mr55@0.1.0",
+        "pack": "th-mr55@0.2.0",
         "status": "unverified",
         "fallback": false
       }

@@ -27,6 +27,20 @@
       "type": "object",
       "propertyNames": {"$ref": "common.schema.json#/$defs/rule_key"},
       "additionalProperties": {"$ref": "common.schema.json#/$defs/rule_code"}
+    },
+    "pending_research": {
+      "description": "Keys this jurisdiction regulates that have no researched value yet. A gate that needs one warns that it was not judged; a value is never borrowed from another code.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {"$ref": "common.schema.json#/$defs/rule_key"},
+          "applies_to": {"$ref": "common.schema.json#/$defs/applies_to"},
+          "note": {"type": "string", "minLength": 1}
+        },
+        "required": ["key", "applies_to", "note"],
+        "additionalProperties": false
+      }
     }
   },
   "required": ["pack_kind", "pack_id", "pack_version", "extends", "researched", "review", "rules"],
