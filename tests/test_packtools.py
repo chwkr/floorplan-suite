@@ -8,7 +8,7 @@ from floorplan_suite import packs as P
 from floorplan_suite import packtools as pt
 from floorplan_suite.packs import PackError, Resolver, load_pack, search_dirs
 
-from conftest import PACKS
+from conftest import FIXTURES, PACKS
 
 
 def test_keys_read_finds_literals_patterns_prefixes_and_categories():
@@ -48,21 +48,26 @@ def test_rule_and_block_on_one_key_is_refused(tmp_path):
         load_pack("code", "clash", [tmp_path, PACKS])
 
 
-def test_drafts_are_off_the_default_path(monkeypatch):
+def test_drafts_are_off_the_default_path(monkeypatch, tmp_path):
+    drafts = tmp_path / "drafts"
+    (drafts / "codes").mkdir(parents=True)
+    text = (FIXTURES / "packs" / "codes" / "ibc-test-blocked.yaml").read_text().replace(
+        "pack_id: ibc-test-blocked", "pack_id: draft-only")
+    (drafts / "codes" / "draft-only.yaml").write_text(text)
+    monkeypatch.setattr(P, "DRAFTS_DIR", drafts)
     monkeypatch.delenv("FPS_DRAFTS", raising=False)
-    assert P.DRAFTS_DIR not in search_dirs()
-    assert P.DRAFTS_DIR in search_dirs(drafts=True)
+    assert drafts not in search_dirs()
+    assert drafts in search_dirs(drafts=True)
     with pytest.raises(PackError):
-        load_pack("code", "uk-england", search_dirs())
+        load_pack("code", "draft-only", search_dirs())
     monkeypatch.setenv("FPS_DRAFTS", "1")
-    assert load_pack("code", "uk-england", search_dirs()).id == "uk-england"
+    assert load_pack("code", "draft-only", search_dirs()).id == "draft-only"
 
 
 @pytest.mark.parametrize("kind,pid", [("code", "uk-england"), ("type", "townhouse")])
 def test_research_drafts_validate(kind, pid):
     v = pt.validate(kind, pid, building_types=["townhouse"])
-    assert v.ok, v.errors
-    assert any("draft" in i for i in v.infos)
+    assert v.ok, v.errors      # draft or, once approved, active
 
 
 def test_uk_england_supplies_or_decides_every_townhouse_key():
@@ -99,7 +104,9 @@ def test_activate_moves_the_draft_and_records_the_review(tmp_path, monkeypatch):
     for sub in ("codes", "base", "types", "blocks"):
         shutil.copytree(PACKS / sub, root / sub)
     (root / "drafts" / "codes").mkdir(parents=True)
-    shutil.copy(PACKS / "drafts" / "codes" / "uk-england.yaml", root / "drafts" / "codes")
+    src = P.find_pack_file("code", "uk-england", [PACKS / "drafts", PACKS])   # still a draft, or activated
+    shutil.copy(src, root / "drafts" / "codes")
+    (root / "codes" / "uk-england.yaml").unlink(missing_ok=True)
     for mod in (P, pt):
         monkeypatch.setattr(mod, "DEFAULT_PACKS_DIR", root)
         monkeypatch.setattr(mod, "DRAFTS_DIR", root / "drafts")
