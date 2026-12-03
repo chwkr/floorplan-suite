@@ -4,7 +4,7 @@
 
 pack_kind: blocks
 pack_id: residential-blocks
-pack_version: 0.3.0
+pack_version: 0.4.0
 extends: null
 description: Furniture and fixtures for dwellings.
 researched: 2026-11-28
@@ -51,6 +51,7 @@ blocks:
     d: 0.4
     h: 0.55
     clearance: {front: 0.0, back: 0.0, left: 0.0, right: 0.0}
+    attach: {to: bed, at: beside_head}
     applies_to: {building_types: [house, condo_unit, townhouse, hotel], room_types: [bedroom_master, bedroom]}
     source: Typical catalogue dimension; citation to add at review
     url: null
@@ -106,6 +107,7 @@ blocks:
     d: 0.6
     h: 0.4
     clearance: {front: 0.45, back: 0.45, left: 0.0, right: 0.0}
+    attach: {to: sofa, at: front}
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living]}
     source: Typical catalogue dimension; citation to add at review
     url: null
@@ -117,6 +119,7 @@ blocks:
     d: 0.45
     h: 0.5
     clearance: {front: 0.0, back: 0.0, left: 0.0, right: 0.0}
+    attach: {to: sofa, at: facing}
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [living, bedroom_master]}
     source: Typical catalogue dimension; viewing distance handled by living minimums; citation to add at review
     url: null
@@ -139,6 +142,8 @@ blocks:
     d: 0.5
     h: 0.9
     clearance: {front: 0.0, back: 0.4, left: 0.0, right: 0.0}
+    attach: {to: dining_table, at: around}
+    reach: false    # reached through its pull-out zone at the table
     applies_to: {building_types: [house, condo_unit, townhouse], room_types: [dining]}
     source: Typical catalogue dimension; back = pull-out zone; citation to add at review
     url: null

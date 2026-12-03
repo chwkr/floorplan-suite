@@ -36,12 +36,40 @@
             "required": ["front", "back", "left", "right"],
             "additionalProperties": false
           },
+          "attach": {
+            "type": "object",
+            "description": "Placed with another block (its anchor), not on its own: around a table, beside a bed head, in front of a sofa, facing it.",
+            "properties": {
+              "to": {"$ref": "common.schema.json#/$defs/slug", "description": "Anchor: any block whose id starts with this."},
+              "at": {"enum": ["around", "beside_head", "front", "facing"]}
+            },
+            "required": ["to", "at"],
+            "additionalProperties": false
+          },
+          "reach": {"type": "boolean", "description": "Needs a walking path to its use side (default true)."},
           "applies_to": {"$ref": "common.schema.json#/$defs/applies_to"},
           "source": {"type": "string", "minLength": 1},
           "url": {"type": ["string", "null"]},
           "status": {"$ref": "common.schema.json#/$defs/status_bench"}
         },
         "required": ["name", "category", "w", "d", "h", "clearance", "applies_to", "source", "url", "status"],
+        "additionalProperties": false
+      }
+    },
+    "placeholders": {
+      "type": "object",
+      "description": "Nominal footprint of a block a type pack names but no library draws yet: its placeholder is drawn at this size (with a warning) instead of the benchmark's square.",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/slug"},
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "w": {"type": "number", "exclusiveMinimum": 0},
+          "d": {"type": "number", "exclusiveMinimum": 0},
+          "source": {"type": "string", "minLength": 1},
+          "url": {"type": ["string", "null"]},
+          "status": {"$ref": "common.schema.json#/$defs/status_bench"}
+        },
+        "required": ["w", "d", "source", "url", "status"],
         "additionalProperties": false
       }
     }

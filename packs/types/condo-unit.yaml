@@ -4,7 +4,7 @@
 
 pack_kind: type
 pack_id: condo-unit
-pack_version: 0.2.0
+pack_version: 0.3.0
 extends: residential
 abstract: false
 description: Apartment unit inside a fixed envelope (boundary, columns, shafts, entrance, facade or balcony side).
@@ -55,6 +55,9 @@ archetypes:    # facade: who gets an outside wall first; shafts: who is drawn to
 
 blocks: [condo-blocks, residential-blocks]
 
+interior:    # kitchen and bathroom fixtures stand on walls next to the shafts (layout.wet_fixture.shaft_distance.max)
+  at_shaft: {kitchen: [kitchen], bathroom: [sanitary], ensuite: [sanitary], laundry: [laundry]}
+
 furnishing:
   living:  {required: {sofa_2: 1, coffee_table_1200: 1, tv_unit_1800: 1}, optional: {armchair: 1}}
   dining:  {required: {dining_table_1200: 1, dining_chair: 4}, optional: {}}
@@ -88,3 +91,12 @@ rules:    # same keys as the benchmark: these replace it for a condo unit
     url: null
     status: unverified
     derived_from: [ergonomics.corridor.min_clear_width.dwelling]
+  layout.wet_fixture.shaft_distance.max:
+    category: layout
+    applies_to: {building_types: [condo_unit], room_types: [bathroom, ensuite, kitchen, laundry]}
+    value: 1.5
+    unit: m
+    source: "floorplan-suite v0.1 starter value (a short drain run from the fixture to the stack); drain run limits to research"
+    url: null
+    status: unverified
+    note: Distance from a fixture's footprint to the nearest shaft.

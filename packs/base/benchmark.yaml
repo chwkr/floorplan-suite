@@ -11,7 +11,7 @@
 
 pack_kind: benchmark
 pack_id: benchmark
-pack_version: 0.7.0
+pack_version: 0.8.0
 extends: null
 description: Ergonomic and construction defaults shared by every building type.
 researched: 2026-11-28
@@ -208,6 +208,25 @@ rules:
     source: floorplan-suite v0.1 starter value; check accessibility rules of the code pack
     url: null
     status: unverified
+
+  ergonomics.path.min_clear_width.room:
+    category: ergonomics
+    applies_to: {building_types: [house, condo_unit, townhouse, shop], room_types: ["*"]}
+    value: 0.6
+    unit: m
+    source: "floorplan-suite v0.1 starter value (one person walking between furniture; the same as clearances.bed.side); citation to add at review"
+    url: null
+    status: unverified
+    note: Clear width of the walking path inside a room, from each door to each item's use side.
+  ergonomics.path.min_clear_width.customer:
+    category: ergonomics
+    applies_to: {building_types: [shop], room_types: [sales_floor, display_zone, counter]}
+    value: 0.9
+    unit: m
+    source: "Derived: ergonomics.retail.aisle.min_clear_width (0.9): where customers walk, the path is an aisle"
+    url: null
+    status: unverified
+    derived_from: [ergonomics.retail.aisle.min_clear_width]
 
   # ---------------------------------------------------------------- clearances
   clearances.bed.side:

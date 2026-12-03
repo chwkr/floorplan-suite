@@ -3,7 +3,7 @@
 
 pack_kind: type
 pack_id: retail
-pack_version: 0.2.0
+pack_version: 0.3.0
 extends: null
 abstract: true
 description: Shared needs of small retail premises. Not used directly; extend it.
@@ -67,6 +67,10 @@ archetypes:    # bands from the street to the back; a room type not in the progr
 precedents: []   # filled by pack-research with real, cited projects only
 
 blocks: [retail, residential-blocks]
+
+interior:    # a counter with staff space behind it; shelving on the store's walls
+  staff_behind: {counter: [counter]}
+  against_wall: {storage: [storage]}
 
 furnishing:
   sales_floor: {required: {display_shelf_1200: 4, gondola_1200: 1}, optional: {clothes_rail_1200: 2, fitting_room_1000: 1}}

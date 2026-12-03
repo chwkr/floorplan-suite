@@ -1,7 +1,7 @@
 {
-  "run": "20261203-063433",
-  "time": "2026-12-03T06:34:33",
-  "commit": "6561d2d",
+  "run": "20261203-073156",
+  "time": "2026-12-03T07:31:56",
+  "commit": "be108bb",
   "dirty": true,
   "schema_version": "0.2.0",
   "stages": {
@@ -28,10 +28,10 @@
     },
     "interior": {
       "reached": 17,
-      "passed": 13,
-      "known": 4,
+      "passed": 15,
+      "known": 2,
       "failed": 0,
-      "rate": 76.5
+      "rate": 88.2
     }
   },
   "metrics_mean": {
@@ -45,7 +45,7 @@
   "results": [
     {
       "id": "house-3bed",
-      "fingerprint": "11b0825d",
+      "fingerprint": "757e79fd",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.888,
@@ -74,7 +74,7 @@
     },
     {
       "id": "house-2bed",
-      "fingerprint": "6ef84817",
+      "fingerprint": "27d6ec97",
       "metrics": {
         "dead_space_m2": 0.0,
         "net_to_gross": 0.886,
@@ -103,7 +103,7 @@
     },
     {
       "id": "house-2bed-1car",
-      "fingerprint": "5c9331c6",
+      "fingerprint": "133916dd",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.883,
@@ -132,7 +132,7 @@
     },
     {
       "id": "house-1bed",
-      "fingerprint": "5bc930be",
+      "fingerprint": "d914e588",
       "metrics": {
         "dead_space_m2": 0.0,
         "net_to_gross": 0.879,
@@ -161,7 +161,7 @@
     },
     {
       "id": "house-4bed",
-      "fingerprint": "e65a7c84",
+      "fingerprint": "9d24fbf2",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.895,
@@ -190,7 +190,7 @@
     },
     {
       "id": "house-3bed-north",
-      "fingerprint": "20485b4e",
+      "fingerprint": "18446b99",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.889,
@@ -219,7 +219,7 @@
     },
     {
       "id": "house-3bed-east",
-      "fingerprint": "ec50b203",
+      "fingerprint": "7038918f",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.889,
@@ -248,7 +248,7 @@
     },
     {
       "id": "house-3bed-wide",
-      "fingerprint": "11b0825d",
+      "fingerprint": "757e79fd",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.888,
@@ -277,7 +277,7 @@
     },
     {
       "id": "house-3bed-nothai",
-      "fingerprint": "7e28dc4c",
+      "fingerprint": "4626ff13",
       "metrics": {
         "dead_space_m2": 0.01,
         "net_to_gross": 0.889,
@@ -306,7 +306,7 @@
     },
     {
       "id": "house-3bed-office",
-      "fingerprint": "a192c68f",
+      "fingerprint": "1f6d6bf2",
       "metrics": {
         "dead_space_m2": 0.03,
         "net_to_gross": 0.886,
@@ -335,7 +335,7 @@
     },
     {
       "id": "house-3bed-ibc",
-      "fingerprint": "11b0825d",
+      "fingerprint": "757e79fd",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.888,
@@ -364,7 +364,7 @@
     },
     {
       "id": "house-3bed-blindwest",
-      "fingerprint": "ee406626",
+      "fingerprint": "7debe450",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.888,
@@ -421,7 +421,7 @@
     },
     {
       "id": "house-3bed-range",
-      "fingerprint": "e5eace5f",
+      "fingerprint": "8c967a3c",
       "metrics": {
         "dead_space_m2": 0.02,
         "net_to_gross": 0.889,
@@ -450,7 +450,7 @@
     },
     {
       "id": "condo-1bed",
-      "fingerprint": "f6ef06f3",
+      "fingerprint": "6abacd8c",
       "metrics": {
         "dead_space_m2": 3.8,
         "net_to_gross": 0.823,
@@ -479,7 +479,7 @@
     },
     {
       "id": "condo-2bed",
-      "fingerprint": "b86d4713",
+      "fingerprint": "48359c9b",
       "metrics": {
         "dead_space_m2": 0.21,
         "net_to_gross": 0.873,
@@ -536,7 +536,7 @@
     },
     {
       "id": "shop-small",
-      "fingerprint": "090e48c5",
+      "fingerprint": "0d709a69",
       "metrics": {
         "dead_space_m2": 0.0,
         "net_to_gross": 0.885,
@@ -559,13 +559,13 @@
           "verdict": "pass"
         },
         "interior": {
-          "verdict": "known"
+          "verdict": "pass"
         }
       }
     },
     {
       "id": "shop-ibc",
-      "fingerprint": "f341f428",
+      "fingerprint": "1a84460a",
       "metrics": {
         "dead_space_m2": 0.0,
         "net_to_gross": 0.871,
@@ -588,7 +588,7 @@
           "verdict": "pass"
         },
         "interior": {
-          "verdict": "known"
+          "verdict": "pass"
         }
       }
     },

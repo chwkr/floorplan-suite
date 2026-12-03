@@ -149,8 +149,9 @@ def downstream(doc: dict, prog: dict, site: dict, dirs=None) -> dict[str, int]:
         docs["plan"], _ = build_plan(doc, prog, site, dirs=dirs, fix=False)
         out |= {f"plan.{k}": _severity(v)
                 for k, v in gate_outcomes(run(docs["plan"], context=docs, dirs=dirs, check_only=True)).items()}
-        docs["interior"], _ = build_interior(docs["plan"], prog, dirs=dirs, site=site)
-        out |= {f"interior.{k}": _severity(v) for k, v in gate_outcomes(run(docs["interior"], context=docs, dirs=dirs)).items()}
+        docs["interior"], _ = build_interior(docs["plan"], prog, dirs=dirs, site=site, fix=False)
+        out |= {f"interior.{k}": _severity(v)
+                for k, v in gate_outcomes(run(docs["interior"], context=docs, dirs=dirs, check_only=True)).items()}
     except PlanError:
         out["plan.error"] = 9
     return out

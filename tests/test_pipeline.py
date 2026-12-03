@@ -321,8 +321,8 @@ def test_no_furniture_covers_a_window(staged):
         i = copy.deepcopy(staged["interior"])
         it = next(x for x in i["items"] if x["block"] == "wardrobe_1800" and x["room_id"] == "R-bed2")
         it.update(block=block, insert=[round(c.x, 3), round(c.y, 3)])
-        f = _gate(i, staged, "window_cover")
-        assert f.outcome == outcome and f.refs == ([it["id"]] if outcome == "fail" else [])
+        f = _gate(i, staged, "window_cover")   # caught: a fix (moving the wardrobe) is offered; findings cite rooms
+        assert f.outcome == ("fixable" if outcome == "fail" else "pass") and f.refs == (["R-bed2"] if outcome == "fail" else [])
 
 
 def test_furniture_still_goes_in_when_a_window_must_be_covered(staged):

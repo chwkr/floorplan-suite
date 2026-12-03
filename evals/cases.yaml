@@ -18,7 +18,9 @@ defaults:
               routes_cross: pass, zone_areas: would_pass, leftover: would_pass, room_shapes: would_pass, circulation_fit: info,
               street_front: info, counter_between: info, facade_rooms: info, wet_rooms: info}
   plan:      {schema: pass, module: pass, reachability: pass, clean_outlines: pass, adjacency: pass, open_space: would_pass, room_areas: would_pass, habitable_windows: would_pass, sanitary_windows: would_pass, door_swings: pass, dead_space: would_pass}
-  interior:  {schema: pass, furniture_fit: pass, required_blocks: pass, car_direction: pass, window_cover: pass}
+  interior:  {schema: pass, furniture_fit: pass, required_blocks: pass, car_direction: pass, window_cover: pass,
+              doors_clear: pass, clearances: would_pass, missing_blocks: pass, chair_layout: pass, walking_paths: would_pass,
+              at_shaft: info, along_frontage: info, staff_behind: info, against_wall: info}
 
 cases:
   - {id: house-3bed, brief: house-3bed, site: site-3bed, title: "3 bed, 15x20, road S",
@@ -57,36 +59,38 @@ cases:
   # condo unit (unit_facade) and shop (front_back): their own archetype gates instead of the house's info
   - {id: condo-1bed, brief: condo-1bed, site: unit-34, title: "condo 1 bed, 34 m2 unit",
      expected: {programme: {area_total: pass}, zoning: {circulation_fit: would_pass, facade_rooms: would_pass, wet_rooms: would_pass, open_space: info},
-     plan: {open_space: info}, interior: {car_direction: info}},
+     plan: {open_space: info}, interior: {car_direction: info, at_shaft: would_pass, chair_layout: info}},
      known: [{stage: zoning, gate: room_shapes, got: would_fail, refs: [R-kitchen, R-living], why: "34 m2 shell, 4.2 m wide: the living room wraps round the bathroom and the kitchen is a strip by the shaft"},
      {stage: zoning, gate: facade_rooms, got: would_fail, refs: [R-bedroom-master], why: "the 4.2 m facade holds one window wall: living takes it (first in the pack's facade list)"},
      {stage: zoning, gate: wet_rooms, got: would_fail, refs: [R-bathroom], why: "unit_facade weighs the facade over the shafts: the bathroom lands at the facade end, the shaft is at the corridor end"},
      {stage: plan, gate: room_areas, got: would_fail, refs: [R-kitchen, R-living], why: "follows room_shapes: walls take the narrow parts below their range"},
      {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bedroom-master], why: "the bedroom has no outside wall (the living room takes its window through the balcony wall)"},
      {stage: plan, gate: dead_space, got: would_fail, refs: [R-kitchen, R-living], why: "follows room_shapes"},
-     {stage: interior, gate: required_blocks, got: fail, refs: [R-bathroom, R-kitchen, R-living], why: "interior does not yet fit these blocks in the rooms unit_facade gives"}]}
+     {stage: interior, gate: required_blocks, got: fail, refs: [R-bathroom, R-kitchen], why: "follows room_shapes: the kitchen strip is 1.15 m deep net, too shallow for a counter and its aisle; the bathroom door's swing leaves no wc place (one fits with the door moved: door changes are not built yet)"},
+     {stage: interior, gate: at_shaft, got: would_fail, refs: [R-bathroom], why: "follows wet_rooms: the bathroom is at the facade end, its fixtures more than 1.5 m from the shaft"},
+     {stage: interior, gate: walking_paths, got: would_fail, refs: [R-kitchen, R-living], why: "follows room_shapes: the fridge in the kitchen strip leaves the entrance path below 0.6 m"}]}
   - {id: condo-2bed, brief: condo-2bed, site: unit-72, title: "condo 2 bed, 74 m2 unit",
      expected: {programme: {area_total: pass}, zoning: {circulation_fit: would_pass, facade_rooms: would_pass, wet_rooms: would_pass, open_space: info},
-     plan: {open_space: info}, interior: {car_direction: info}},
+     plan: {open_space: info}, interior: {car_direction: info, at_shaft: would_pass}},
      known: [{stage: zoning, gate: zone_areas, got: would_fail, refs: [R-dining], why: "dining takes the middle of the 9 m deep plan and the spare floor with it (+28 %)"},
      {stage: zoning, gate: room_shapes, got: would_fail, refs: [R-kitchen], why: "kitchen squeezed between living and the shaft"},
      {stage: zoning, gate: facade_rooms, got: would_fail, refs: [R-bedroom, R-dining], why: "the 8.4 m facade holds living and the master bedroom; the second bedroom is inside"},
      {stage: zoning, gate: wet_rooms, got: would_fail, refs: [R-ensuite], why: "the ensuite sits next to the master bedroom mid-plan, 3.4 m from a shaft"},
      {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-bedroom, R-dining], why: "bedroom 2 and dining have no outside wall (the living room takes its window through the balcony wall)"},
      {stage: plan, gate: sanitary_windows, got: would_fail, refs: [R-bathroom, R-ensuite], why: "bathrooms inside the unit: mechanical ventilation, usual in a condo; the benchmark asks for a window"},
-     {stage: interior, gate: required_blocks, got: fail, refs: [R-bedroom, R-dining, R-living], why: "interior does not yet fit these blocks in the rooms unit_facade gives"}]}
+     {stage: interior, gate: required_blocks, got: fail, refs: [R-bedroom], why: "the bedroom door's position leaves no place for the bed with its clearances (door changes are not built yet)"},
+     {stage: interior, gate: at_shaft, got: would_fail, refs: [R-bathroom, R-ensuite], why: "follows wet_rooms (ensuite 3.4 m from a shaft); the bathroom wc is 1.65 m from it against 1.5 m"},
+     {stage: interior, gate: walking_paths, got: would_fail, refs: [R-dining, R-kitchen, R-living], why: "plan defect: the entrance in the dining room joins the living room only through a 0.3 m opening (wall W-022); plan reachability counts it as a way through"}]}
   - {id: condo-2bed-tight, brief: condo-2bed-tight, site: unit-34, title: "condo 2 bed in 34 m2 (caught)",
      expected: {programme: {area_total: fail}, zoning: {error: "clear floor"}}}
   - {id: condo-on-lot, brief: condo-1bed, site: site-3bed, title: "condo on a lot (caught)",
      expected: {programme: {site_match: fail}, zoning: {error: "starts from a unit"}}}
   - {id: shop-small, brief: shop-small, site: site-shop, title: "shop 60 m2, 6x16",
      expected: {programme: {area_total: pass, sanitary_counts: info, site_match: would_pass}, zoning: {street_front: would_pass, counter_between: would_pass, open_space: info},
-     plan: {open_space: info, habitable_windows: info, sanitary_windows: info}, interior: {car_direction: info}},
-     known: [{stage: interior, gate: required_blocks, got: fail, refs: [R-counter, R-sales-floor], why: "interior does not yet fit a gondola in the sales floor or the cash counter in the counter zone"}]}
+     plan: {open_space: info, habitable_windows: info, sanitary_windows: info}, interior: {car_direction: info, chair_layout: info, along_frontage: would_pass, staff_behind: would_pass, against_wall: would_pass}}}
   - {id: shop-ibc, brief: shop-ibc, site: site-shop, title: "shop, ibc-2021 load",
      expected: {programme: {site_match: would_pass}, zoning: {street_front: would_pass, counter_between: would_pass, open_space: info},
-     plan: {open_space: info, habitable_windows: info, sanitary_windows: info}, interior: {car_direction: info}},
-     known: [{stage: interior, gate: required_blocks, got: fail, refs: [R-counter, R-sales-floor], why: "interior does not yet fit a gondola in the sales floor or the cash counter in the counter zone"}]}
+     plan: {open_space: info, habitable_windows: info, sanitary_windows: info}, interior: {car_direction: info, chair_layout: info, along_frontage: would_pass, staff_behind: would_pass, against_wall: would_pass}}}
   - {id: shop-no-frontage, brief: shop-small, site: site-shop-inner, title: "shop, no street (caught)",
      expected: {programme: {area_total: pass, sanitary_counts: info, site_match: fail}, zoning: {error: "street frontage"}}}
   - {id: shop-no-load, brief: shop-no-load, site: site-shop, title: "shop, no occupants (refused)",

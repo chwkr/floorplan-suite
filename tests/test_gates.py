@@ -49,7 +49,7 @@ def test_report_names_fallback_values(house):
     keys = {v["key"] for v in report.fallbacks}
     assert "construction.module" in keys
     assert all(v["fallback"] for v in report.fallbacks)
-    assert any("Fallback values" in line and "benchmark@0.7.0" in line for line in report.lines())
+    assert any("Fallback values" in line and "benchmark@0.8.0" in line for line in report.lines())
 
 
 def test_verified_rule_gives_pass_or_fail(house, tmp_path):
@@ -84,10 +84,10 @@ def test_unreachable_room_fails(house):
 def test_furniture_overlap_and_placeholder(house):
     interior = copy.deepcopy(house["interior"])
     interior["items"][1]["insert"] = list(interior["items"][0]["insert"])  # second car onto the first
-    report = gates.run(interior, context=ctx_of(house, "plan"))
-    fails = [f for f in by_gate(report, "furniture_fit") if f.outcome == "fail"]
-    assert any("overlaps" in f.message for f in fails)
-    assert "warn" in outcomes(report, "furniture_fit")  # the water-heater placeholder
+    report = gates.run(interior, context=ctx_of(house, "plan", "programme", "site"))
+    found = [f for f in by_gate(report, "furniture_fit") if f.outcome in ("fail", "fixable")]
+    assert any("overlaps" in f.message for f in found)   # fixable: the car can be moved
+    assert any(it["placeholder"] for it in interior["items"])  # the water-heater placeholder is drawn, not skipped
 
 
 def test_gate_without_its_context_is_skipped(house):

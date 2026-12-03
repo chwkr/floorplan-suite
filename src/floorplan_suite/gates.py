@@ -625,32 +625,6 @@ def dead_space(ctx: Context):
 
 
 @gate("interior")
-def window_cover(ctx: Context):
-    """Nothing taller than its sill stands in front of a window (sanitary rooms are not checked)."""
-    from .interior import WINDOW_REACH
-    from .packs import load_blocks
-    plan, tp = ctx.others.get("plan"), _type_pack(ctx)
-    if not plan or tp is None:
-        return [Finding("window_cover", "skipped", "needs plan.json and programme.json")]
-    blocks = load_blocks(tp.data["blocks"], ctx.dirs)
-    walls = {w["id"]: w for w in plan["walls"]}
-    wet = {r["id"] for r in plan["rooms"] if tp.data["room_types"].get(r["room_type"], {}).get("sanitary")}
-    hits = []
-    for w in plan["windows"]:
-        if w["room_id"] in wet:
-            continue
-        front = g.window_front(w, walls[w["wall_id"]], w["room_id"], WINDOW_REACH)
-        hits += [(it, w["id"]) for it in ctx.doc["items"]
-                 if it["room_id"] == w["room_id"] and it["block"] in blocks and blocks[it["block"]][1]["h"] > w["sill"]
-                 and g.rect_footprint(it["insert"], it["w"], it["d"], it["rotation_deg"]).intersection(front).area > 1e-6]
-    if hits:
-        return [Finding("window_cover", "fail", "taller than the sill in front of a window: "
-                        + ", ".join(f"{it['block']} at {wid} in {it['room_id']}" for it, wid in hits),
-                        [it["id"] for it, _ in hits])]
-    return [Finding("window_cover", "pass", "no window is covered by furniture")]
-
-
-@gate("interior")
 def car_direction(ctx: Context):
     """Cars stand along the way they drive in from the road."""
     cars = [it for it in ctx.doc["items"] if it["block"].startswith("car_")]
@@ -666,41 +640,6 @@ def car_direction(ctx: Context):
     if across:
         return [Finding("car_direction", "fail", f"parked across the driveway: {', '.join(across)}", across)]
     return [Finding("car_direction", "pass", f"{len(cars)} car(s) face the road")]
-
-
-@gate("interior")
-def furniture_fit(ctx: Context):
-    """Every item sits inside its room's net floor, and no two items overlap."""
-    plan = ctx.others.get("plan")
-    if not plan:
-        return [Finding("furniture_fit", "skipped", "needs plan.json")]
-    rooms = {r["id"]: r for r in plan["rooms"]}
-    nets = {rid: g.room_net(plan, r) for rid, r in rooms.items()}
-    out, feet = [], []
-    for it in ctx.doc["items"]:
-        if it["room_id"] not in rooms:
-            out.append(Finding("furniture_fit", "fail", f"{it['id']} is in unknown room {it['room_id']}", [it["id"]]))
-            continue
-        fp = g.rect_footprint(it["insert"], it["w"], it["d"], it["rotation_deg"])
-        if not g.contains(nets[it["room_id"]], fp):
-            out.append(Finding("furniture_fit", "fail", f"{it['id']} ({it['block']}) crosses the walls of {it['room_id']}",
-                               [it["id"]]))
-        feet.append((it, fp))
-    for i in range(len(feet)):
-        for j in range(i + 1, len(feet)):
-            if feet[i][1].intersection(feet[j][1]).area > 1e-6:
-                a, b = feet[i][0], feet[j][0]
-                out.append(Finding("furniture_fit", "fail", f"{a['id']} ({a['block']}) overlaps {b['id']} ({b['block']})",
-                                   [a["id"], b["id"]]))
-    placeholders = [it for it in ctx.doc["items"] if it["placeholder"]]
-    if placeholders:
-        out.append(Finding("furniture_fit", "warn",
-                           f"{len(placeholders)} placeholder(s) for blocks missing from the libraries: "
-                           + ", ".join(f"{it['block']} ({it['id']})" for it in placeholders),
-                           [it["id"] for it in placeholders]))
-    if not [f for f in out if f.outcome == "fail"]:
-        out.append(Finding("furniture_fit", "pass", f"{len(feet)} items inside their rooms, no overlaps"))
-    return out
 
 
 # --------------------------------------------------------------------------- gates: phase 2 basics
@@ -1355,29 +1294,6 @@ def adjacency(ctx: Context):
     return out
 
 
-@gate("interior")
-def required_blocks(ctx: Context):
-    """Every block the programme requires in a room is placed there."""
-    plan = ctx.others.get("plan")
-    prog = ctx.others.get("programme")
-    if not plan or not prog:
-        return [Finding("required_blocks", "skipped", "needs plan.json and programme.json")]
-    by_room = {r["programme_room"]: r["id"] for r in plan["rooms"] if r.get("programme_room")}
-    placed: dict[tuple[str, str], int] = {}
-    for it in ctx.doc["items"]:
-        placed[(it["room_id"], it["block"])] = placed.get((it["room_id"], it["block"]), 0) + 1
-    short = []
-    for r in prog["rooms"]:
-        rid = by_room.get(r["id"])
-        for blk, n in r["required_blocks"].items():
-            have = placed.get((rid, blk), 0)
-            if have < n:
-                short.append(f"{r['id']}: {blk} {have}/{n}")
-    if short:
-        return [Finding("required_blocks", "fail", "required items missing — " + "; ".join(short))]
-    total = sum(sum(r["required_blocks"].values()) for r in prog["rooms"])
-    return [Finding("required_blocks", "pass", f"all {total} required items placed")]
-
-
 # the plan gates live in their own module; registered last so they run after the shared ones
 from . import plangates  # noqa: E402,F401
+from . import interiorgates  # noqa: E402,F401  (the interior gates, after car_direction)

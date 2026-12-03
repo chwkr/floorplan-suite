@@ -2,7 +2,7 @@
 
 pack_kind: type
 pack_id: shop
-pack_version: 0.1.0
+pack_version: 0.2.0
 extends: retail
 abstract: false
 description: Small street-front shop with display zone, sales floor, counter, store and staff WC.
@@ -11,7 +11,7 @@ researched: 2026-11-30
 review: {status: draft, by: null, date: null}
 
 room_types:
-  display_zone: {label: Display zone, enclosed: true, habitable: false}
+  display_zone: {label: Display zone, enclosed: true, habitable: false, windows_clear: false}   # the shop window is for display
 
 programme:
   required: [display_zone, sales_floor, counter, storage, staff_wc]
@@ -32,10 +32,22 @@ routes:
   reach:
     customer: [display_zone, sales_floor, counter]
 
+interior:    # display fixtures along the shop front (layout.frontage.max_distance)
+  along_frontage: {display_zone: [display]}
+
 furnishing:
   display_zone: {required: {display_platform_1500: 1}, optional: {mannequin: 2}}
 
 rules:
+  layout.frontage.max_distance:
+    category: layout
+    applies_to: {building_types: [shop], room_types: [display_zone]}
+    value: 0.6
+    unit: m
+    source: "Derived: display_platform_1500 depth (0.6): a display stands within its own depth of the shop front"
+    url: null
+    status: unverified
+    derived_from: [blocks.display_platform_1500]
   furniture_minimums.display_zone.short_side:
     category: furniture_minimums
     applies_to: {building_types: [shop], room_types: [display_zone]}

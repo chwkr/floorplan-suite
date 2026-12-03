@@ -400,26 +400,25 @@ plan = {
 
 # ---------------------------------------------------------------- interior (relative insert points)
 ITEMS = [  # room, block, (x, y), rotation
-    ("R-carport", "car_sedan", (1.35, 2.65), 0), ("R-carport", "car_sedan", (3.95, 2.65), 0),
+    ("R-carport", "car_sedan", (1.525, 2.949), 180), ("R-carport", "car_sedan", (3.575, 2.949), 180),
     ("R-living", "sofa_3", (10.25, 2.7), 90), ("R-living", "coffee_table_1200", (9.2, 2.7), 90),
     ("R-living", "tv_unit_1800", (5.725, 2.4), 270),
     ("R-dining", "dining_table_1800", (8.7, 6.9), 0),
     *[("R-dining", "dining_chair", (x, 7.6), 180) for x in (8.1, 8.7, 9.3)],
     *[("R-dining", "dining_chair", (x, 6.2), 0) for x in (8.1, 8.7, 9.3)],
-    ("R-kitchen", "kitchen_counter_2400", (10.4, 9.9), 90), ("R-kitchen", "fridge", (7.1, 10.95), 0),
+    ("R-kitchen", "kitchen_counter_2400", (8.175, 8.776), 0), ("R-kitchen", "fridge", (7.026, 10.975), 270),
     ("R-thai-kitchen", "thai_counter_1800", (9.6, 12.825), 180),
-    ("R-laundry", "washing_machine", (7.65, 14.6), 180), ("R-laundry", "laundry_tub", (8.4, 14.65), 180),
-    ("R-laundry", "drying_rack_1500", (9.6, 14.6), 180),
-    ("R-bed3", "bed_double_1500", (1.1, 6.45), 270), ("R-bed3", "wardrobe_1800", (1.6, 8.025), 180),
-    ("R-bed3", "desk_1200", (3.6, 5.8), 0),
-    ("R-bathroom", "shower_900", (4.1, 9.1), 0), ("R-bathroom", "wc", (4.0, 8.25), 270),
-    ("R-bathroom", "basin", (3.875, 7.6), 270),
-    ("R-bed2", "bed_double_1500", (1.1, 10.35), 270), ("R-bed2", "wardrobe_1800", (1.6, 8.775), 0),
-    ("R-bed2", "desk_1200", (4.5, 11.025), 180),
+    # laundry, bedrooms 2 and 3 and bathroom: each item's clearance kept (the interior gates); the optional
+    # desks and drying rack do not fit with them, so they are left out
+    ("R-laundry", "washing_machine", (7.551, 14.6), 270), ("R-laundry", "laundry_tub", (9.6, 14.649), 180),
+    ("R-bed3", "bed_double_1500", (2.15, 6.501), 0), ("R-bed3", "wardrobe_1800", (4.4, 5.801), 0),
+    ("R-bathroom", "shower_900", (4.101, 7.7), 270), ("R-bathroom", "wc", (4.001, 8.675), 270),
+    ("R-bathroom", "basin", (5.075, 9.324), 180),
+    ("R-bed2", "bed_double_1500", (2.175, 10.324), 180), ("R-bed2", "wardrobe_1800", (4.425, 11.024), 180),
     ("R-master", "bed_king_1800", (2.4, 13.9), 180), ("R-master", "nightstand", (1.2, 14.7), 180),
     ("R-master", "nightstand", (3.6, 14.7), 180), ("R-master", "wardrobe_1800", (0.4, 12.6), 270),
-    ("R-ensuite", "shower_900", (6.7, 14.45), 0), ("R-ensuite", "wc", (6.8, 13.5), 90),
-    ("R-ensuite", "basin", (6.6, 12.9), 0),
+    ("R-ensuite", "shower_900", (6.7, 14.449), 180), ("R-ensuite", "wc", (6.725, 13.001), 0),
+    ("R-ensuite", "basin", (5.7, 14.674), 180),
 ]
 items = []
 for n, (room, blk, (x, y), rot) in enumerate(ITEMS, 1):
@@ -428,7 +427,7 @@ for n, (room, blk, (x, y), rot) in enumerate(ITEMS, 1):
     items.append({"id": f"F-{n:03d}", "room_id": room, "block": blk, "library": lib_ref.split("@")[0],
                   "insert": A(x, y), "rotation_deg": rot, "w": w, "d": d, "placeholder": False})
 items.append({"id": f"F-{len(items) + 1:03d}", "room_id": "R-laundry", "block": "water_heater_tank",
-              "library": None, "insert": A(10.3, 13.6), "rotation_deg": 0, "w": 0.4, "d": 0.4, "placeholder": True})
+              "library": None, "insert": A(9.7, 13.476), "rotation_deg": 0, "w": 0.4, "d": 0.4, "placeholder": True})
 interior = {
     "schema_version": SV, "kind": "interior", "units": UNITS,
     "refs": {"plan": "plan.json"},

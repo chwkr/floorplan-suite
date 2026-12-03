@@ -99,12 +99,19 @@ def _leaves(data: Any, path: Path_ = ()) -> Iterable[Path_]:
         yield path
 
 
+def _whole(path: Path_) -> bool:
+    """Values a child pack replaces whole instead of merging: a room's furnishing list (furnishing.<room>.required
+    or .optional) is that room's list, so a condo's two-seat sofa replaces the house's three-seat one."""
+    return len(path) == 3 and path[0] == "furnishing"
+
+
 def _merge(parent: dict, child: dict, origin: dict[Path_, str], child_ref: str, path: Path_ = ()) -> dict:
     out = dict(parent)
     for k, cv in child.items():
         p = path + (str(k),)
         pv = parent.get(k)
-        if isinstance(pv, dict) and isinstance(cv, dict) and not _is_atomic(pv) and not _is_atomic(cv):
+        if (isinstance(pv, dict) and isinstance(cv, dict) and not _is_atomic(pv) and not _is_atomic(cv)
+                and not _whole(p)):
             out[k] = _merge(pv, cv, origin, child_ref, p)
         else:
             # replaced whole: drop the parent's origins below this path

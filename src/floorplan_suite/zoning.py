@@ -875,7 +875,7 @@ def unfurnished_rooms(zoning: dict, prog: dict, site: dict, dirs=None) -> list[s
         plan, _ = build_plan(zoning, prog, site, dirs=dirs, fix=False)
     except PlanError:
         return sorted(z["room_ids"][0] for z in zoning["zones"] if z["room_ids"])
-    interior, _ = build_interior(plan, prog, dirs=dirs, site=site, cover_windows=False)
+    interior, _ = build_interior(plan, prog, dirs=dirs, site=site, cover_windows=False, fix=False)
     return sorted({w["ref"] for w in interior["warnings"] if w["code"] == "UNPLACED"})
 
 

@@ -23,7 +23,8 @@
           "label": {"type": "string"},
           "enclosed": {"type": "boolean"},
           "habitable": {"type": "boolean"},
-          "sanitary": {"type": "boolean", "description": "Room with WC/shower fixtures; its walls to other rooms are partitions (plumbing walls). Default false."}
+          "sanitary": {"type": "boolean", "description": "Room with WC/shower fixtures; its walls to other rooms are partitions (plumbing walls). Default false."},
+          "windows_clear": {"type": "boolean", "description": "Items taller than a sill keep clear of its windows. Default: true, false in a sanitary room."}
         },
         "required": ["label", "enclosed", "habitable"],
         "additionalProperties": false
@@ -159,6 +160,17 @@
         "required": ["required", "optional"],
         "additionalProperties": false
       }
+    },
+    "interior": {
+      "type": "object",
+      "description": "Where blocks must stand, as room type -> block categories. at_shaft: back on a wall within layout.shaft.max_distance of a shaft (a unit); along_frontage: long side along the road edge, within layout.frontage.max_distance of it; staff_behind: back clearance free and reached from the room's way in; against_wall: back on a wall.",
+      "properties": {
+        "at_shaft": {"type": "object", "propertyNames": {"$ref": "common.schema.json#/$defs/slug"}, "additionalProperties": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
+        "along_frontage": {"type": "object", "propertyNames": {"$ref": "common.schema.json#/$defs/slug"}, "additionalProperties": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
+        "staff_behind": {"type": "object", "propertyNames": {"$ref": "common.schema.json#/$defs/slug"}, "additionalProperties": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
+        "against_wall": {"type": "object", "propertyNames": {"$ref": "common.schema.json#/$defs/slug"}, "additionalProperties": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
+      },
+      "additionalProperties": false
     },
     "rules": {
       "type": "object",

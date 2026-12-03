@@ -12,7 +12,7 @@
   "block_libraries": [
     {
       "id": "residential-blocks",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ],
   "items": [
@@ -233,7 +233,7 @@
       "library": "residential-blocks",
       "insert": [
         8.026,
-        5.4
+        5.45
       ],
       "rotation_deg": 270,
       "w": 1.8,
@@ -247,7 +247,7 @@
       "library": "residential-blocks",
       "insert": [
         10.8,
-        9.713
+        9.7
       ],
       "rotation_deg": 0,
       "w": 1.8,
@@ -261,7 +261,7 @@
       "library": "residential-blocks",
       "insert": [
         10.2,
-        10.414
+        10.401
       ],
       "rotation_deg": 180,
       "w": 0.45,
@@ -275,7 +275,7 @@
       "library": "residential-blocks",
       "insert": [
         10.8,
-        10.414
+        10.401
       ],
       "rotation_deg": 180,
       "w": 0.45,
@@ -289,7 +289,7 @@
       "library": "residential-blocks",
       "insert": [
         11.4,
-        10.414
+        10.401
       ],
       "rotation_deg": 180,
       "w": 0.45,
@@ -303,7 +303,7 @@
       "library": "residential-blocks",
       "insert": [
         10.2,
-        9.012
+        8.999
       ],
       "rotation_deg": 0,
       "w": 0.45,
@@ -317,7 +317,7 @@
       "library": "residential-blocks",
       "insert": [
         10.8,
-        9.012
+        8.999
       ],
       "rotation_deg": 0,
       "w": 0.45,
@@ -331,7 +331,7 @@
       "library": "residential-blocks",
       "insert": [
         11.4,
-        9.012
+        8.999
       ],
       "rotation_deg": 0,
       "w": 0.45,
