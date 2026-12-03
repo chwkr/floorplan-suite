@@ -579,6 +579,10 @@ def open_space(ctx: Context):
         return [Finding("open_space", "skipped", "needs programme.json to know the packs")]
     rules = [x for x in r.applicable(bt, category="planning") if x.key.startswith("planning.open_space.min_ratio")]
     if not rules:
+        from .packs import applies
+        for p in r.code.data.get("pending_research") or []:
+            if p["key"].startswith("planning.open_space.min_ratio") and applies(p, bt):
+                return [Finding("open_space", "warn", f"not judged: {p['key']} is pending research in {r.code.ref} ({p['note']})")]
         return [Finding("open_space", "info", f"no open-space rule for {bt} in {r.code.ref}")]
     lot = g.polygon(site["boundary"]).area
     if ctx.stage == "plan":

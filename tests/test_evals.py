@@ -19,7 +19,7 @@ def test_set_is_complete_and_consistent():
     live = [c for c in cases if c.get("status") != "slot"]
     assert 10 <= len(live) <= 30
     briefs = [load_json(SET / "briefs" / f"{c['brief']}.json") for c in live]
-    assert {b["building_type"] for b in briefs} == {"house", "condo_unit", "shop"}
+    assert {b["building_type"] for b in briefs} == {"house", "condo_unit", "shop", "townhouse"}
     for c in live:
         assert (SET / "briefs" / f"{c['brief']}.json").is_file() and (SET / "sites" / f"{c['site']}.json").is_file()
     from floorplan_suite.gates import GATES

@@ -149,12 +149,14 @@ def run_case(case: dict, folder: Path, out_dir: Path, dirs=None) -> dict:
     """Run the four stages of one case. Never raises for a design failure: it records it."""
     from .gates import run
     from .interior import build_interior
-    from .packs import PackError, load_pack
+    from .packs import PackError, load_pack, search_dirs
     from .plan import PlanError, build_plan
     from .programme import BriefError, build_programme
     from .zoning import ZoningError, build_zoning
     res: dict = {"id": case["id"], "title": case.get("title", case["id"]), "stages": {}, "metrics": None,
                  "fingerprint": None, "preview": None}
+    if case.get("drafts"):     # a case for a pack still in review (packs/drafts/)
+        dirs = search_dirs(dirs, drafts=True)
     brief = load_json(folder / "briefs" / f"{case['brief']}.json")
     site = load_json(folder / "sites" / f"{case['site']}.json")
     cdir = out_dir / case["id"]

@@ -41,6 +41,23 @@
         "required": ["key", "applies_to", "note"],
         "additionalProperties": false
       }
+    },
+    "not_regulated": {
+      "description": "Keys this jurisdiction does not regulate for the building types named (a parent pack's value for them is not inherited). A gate that needs one says it does not apply. Each entry cites where that is shown.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {"$ref": "common.schema.json#/$defs/rule_key"},
+          "applies_to": {"$ref": "common.schema.json#/$defs/applies_to"},
+          "note": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "minLength": 1},
+          "url": {"type": ["string", "null"]},
+          "status": {"$ref": "common.schema.json#/$defs/status_code"}
+        },
+        "required": ["key", "applies_to", "note", "source", "url", "status"],
+        "additionalProperties": false
+      }
     }
   },
   "required": ["pack_kind", "pack_id", "pack_version", "extends", "researched", "review", "rules"],

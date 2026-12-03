@@ -1,0 +1,60 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "brief",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "project": {
+    "name": "townhouse-2bed-uk",
+    "text": "Single-storey 2-bedroom mid-terrace townhouse in England, 7.2 m wide plot, street south, garden north."
+  },
+  "building_type": "townhouse",
+  "packs": {
+    "type": "townhouse",
+    "code": "uk-england",
+    "benchmark": "benchmark"
+  },
+  "rooms": [
+    {
+      "room_type": "living",
+      "count": 1
+    },
+    {
+      "room_type": "dining",
+      "count": 1
+    },
+    {
+      "room_type": "kitchen",
+      "count": 1
+    },
+    {
+      "room_type": "bedroom_master",
+      "count": 1,
+      "ids": [
+        "R-master"
+      ]
+    },
+    {
+      "room_type": "bedroom",
+      "count": 1,
+      "ids": [
+        "R-bed2"
+      ],
+      "names": [
+        "Bedroom 2"
+      ]
+    },
+    {
+      "room_type": "bathroom",
+      "count": 1
+    }
+  ],
+  "excluded": [],
+  "capacity": {
+    "occupants": null,
+    "vehicles": 0
+  },
+  "notes": []
+}

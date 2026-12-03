@@ -1,0 +1,82 @@
+# Townhouse: a single-storey terraced (row) dwelling on a narrow, deep plot, party walls both sides.
+#
+# DRAFT written by pack-research on 2026-12-03. Not active until reviewed and moved into packs/types
+# with `fps pack activate type townhouse --by <name>`.
+# v1 scope is single-storey: most English townhouses have two or three storeys; this pack is the
+# one-level case (terraced bungalow / courtyard row house). Precedents are reasoning only, never traced
+# plans; where a precedent is multi-storey, only a principle that works on one level is taken.
+# Areas, capacity, grid and furnishing are inherited from residential (starter values, unverified):
+# no townhouse-specific value was found with a source, so none is invented here.
+
+pack_kind: type
+pack_id: townhouse
+pack_version: 0.1.0
+extends: residential
+abstract: false
+description: Single-storey terraced house on a narrow deep plot; party walls both sides, street front and rear garden.
+building_types: [townhouse]
+researched: 2026-12-03
+review: {status: draft, by: null, date: null}
+
+site: {envelope: lot, street_frontage: true}   # light and entry come only from the street and garden ends
+
+programme:
+  required: [living, dining, kitchen, bedroom_master, bathroom]
+  optional: [bedroom]   # what two-room bands on a 7 m plot hold; laundry goes in the kitchen, storage and ensuite need a wider plot
+
+adjacency:
+  must_touch:  [[kitchen, dining], [dining, living], [bedroom_master, ensuite]]
+  never_touch: [[kitchen, bathroom], [kitchen, ensuite], [living, bedroom_master]]
+  prefer_near: [[kitchen, laundry], [bathroom, bedroom]]
+  open_plan:   [[living, dining], [living, corridor], [dining, corridor]]
+
+zones:
+  public:      [living, dining]
+  private:     [bedroom_master, bedroom, bathroom, ensuite, home_office]
+  service:     [kitchen, laundry, storage]
+  circulation: [corridor]
+
+routes:      # one street door; the garden is reached through the house
+  separate: [guest, family]
+  entry: {guest: main, family: main, service: main}
+  reach:
+    guest:   [living, dining]
+    family:  ["*"]
+    service: [kitchen, laundry, storage]
+  must_not_cross: []
+  no_access_through: [bedroom, bedroom_master, bathroom, ensuite]
+
+archetypes:   # bands from the street to the garden; a room type not in the programme is skipped
+  - id: front_back
+    description: "Living at the street with the kitchen behind it, dining and the bathroom in the middle, bedrooms at the quiet garden end; windows only at the two ends."
+    bands: [[living, kitchen], [dining, bathroom], [bedroom_master, bedroom]]
+  - {id: linear, description: "Rooms along one side of a corridor running from the street to the garden."}
+
+precedents:
+  - name: Kingo Houses
+    architect: Jørn Utzon
+    year: 1958
+    location: Helsingør, Denmark
+    principle: "Each house is an L that closes two sides of its own courtyard, with walls on the other two; living and sleeping wings take light and privacy from the court rather than from side windows, so a blind-sided row plot can still daylight its rooms from an internal court."
+    source: Wikipedia, Kingo Houses
+    url: https://en.wikipedia.org/wiki/Kingo_Houses
+  - name: Fredensborg Houses
+    architect: Jørn Utzon
+    year: 1963
+    location: Fredensborg, Denmark
+    principle: "Courtyard and terraced homes closed by their outer walls and open to their own court, each L-plan keeping living and study in one wing and kitchen, bedroom and bathroom in the other: a clear day/night split on one level."
+    source: Wikipedia, Fredensborg Houses
+    url: https://en.wikipedia.org/wiki/Fredensborg_Houses
+  - name: Goldsmith Street
+    architect: Mikhail Riches with Cathy Hawley
+    location: Norwich, England
+    principle: "Terraces chosen for their compact form factor and laid out for a southerly orientation, with street widths and roof forms set by the winter sun angle: put the living end of a narrow plan on the sunny end and keep the terrace compact."
+    source: Mikhail Riches, project page (RIBA Stirling Prize 2019)
+    url: https://www.mikhailriches.com/project/goldsmith-street/
+  - name: Donnybrook Quarter
+    architect: Peter Barber Architects
+    year: 2006
+    location: Tower Hamlets, London, England
+    principle: "Low-rise, high-density street-based housing with many front doors directly on narrow tree-lined streets: each dwelling is entered straight from the street, with the day rooms addressing it (the scheme itself is two and three storeys)."
+    source: Peter Barber Architects, project page
+    url: https://www.peterbarberarchitects.com/donnybrook-quarter

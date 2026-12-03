@@ -1,0 +1,123 @@
+# England: Building Regulations 2010 Approved Documents, plus the Nationally Described Space Standard.
+#
+# DRAFT written by pack-research on 2026-12-03 for dwellings (townhouse, house). Not active until
+# reviewed and moved into packs/codes with `fps pack activate code uk-england --by <name>`.
+# Values and citations only; no code text is copied. Each value was read in the official document
+# at its url. Keys researched: the ones `fps pack keys --code ibc-2021 --building-type townhouse`
+# lists. Every other key is inherited from ibc-2021 and shows as a fallback (see the review table).
+
+pack_kind: code
+pack_id: uk-england
+pack_version: 0.1.0
+extends: ibc-2021
+jurisdiction: GB-ENG
+description: >-
+  England (Building Regulations 2010, Approved Documents B, G, M, O; NDSS where a local plan adopts it).
+  Researched for dwellings; other building types inherit ibc-2021 values as fallbacks.
+researched: 2026-12-03
+review: {status: draft, by: null, date: null}
+
+rules:
+  egress.corridor.min_width.dwelling_unit:
+    category: egress
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 0.9
+    unit: m
+    source: "Approved Document M Vol 1 (2015 incl. 2016 amendments), M4(1), Table 1.1: 900 mm corridor for a 750 mm door approached head-on"
+    url: https://assets.publishing.service.gov.uk/media/5a7f8a82ed915d74e622b17b/BR_PDF_AD_M1_2015_with_2016_amendments_V3.pdf
+    status: code
+    note: "Entrance storey (all of a single-storey dwelling). A 750 mm door approached from the side needs 1200 mm; a 775 mm door from the side 1050 mm (same table)."
+  egress.door.min_clear_width:
+    category: egress
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 0.75
+    unit: m
+    source: "Approved Document M Vol 1, M4(1), para 1.15 and Table 1.1: clear opening of doors to habitable rooms and the WC"
+    url: https://assets.publishing.service.gov.uk/media/5a7f8a82ed915d74e622b17b/BR_PDF_AD_M1_2015_with_2016_amendments_V3.pdf
+    status: code
+  egress.door.min_clear_width.exit:
+    category: egress
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 0.775
+    unit: m
+    source: "Approved Document M Vol 1, M4(1), para 1.14a: clear opening of the principal private entrance door"
+    url: https://assets.publishing.service.gov.uk/media/5a7f8a82ed915d74e622b17b/BR_PDF_AD_M1_2015_with_2016_amendments_V3.pdf
+    status: code
+  room_minimums.habitable.min_area:
+    category: room_minimums
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: [bedroom, bedroom_master]}
+    value: 7.5
+    unit: m2
+    source: "Technical housing standards - nationally described space standard (2015), para 10(c): single bedroom"
+    url: https://www.gov.uk/government/publications/technical-housing-standards-nationally-described-space-standard/technical-housing-standards-nationally-described-space-standard
+    status: code
+    note: "A planning standard, not a building regulation: applies only where the local planning authority adopts it in its Local Plan. A double/twin bedroom needs 11.5 m2 (para 10(d)); one key holds one value, so the single-bedroom minimum is the floor here."
+  room_minimums.habitable.min_dimension:
+    category: room_minimums
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: [bedroom, bedroom_master]}
+    value: 2.15
+    unit: m
+    source: "Nationally described space standard (2015), para 10(c): single bedroom width"
+    url: https://www.gov.uk/government/publications/technical-housing-standards-nationally-described-space-standard/technical-housing-standards-nationally-described-space-standard
+    status: code
+    note: "Planning standard where adopted (see min_area). One double bedroom at least 2.75 m wide, other doubles 2.55 m (para 10(e))."
+  sanitary.dwelling.wc_min:
+    category: sanitary
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 1
+    unit: count
+    source: "Approved Document G (2015 incl. 2016 and 2024 amendments), requirement G4, para 4.8: at least one WC with hand washing per dwelling"
+    url: https://assets.publishing.service.gov.uk/media/66f6c6ce3b919067bb4828cc/ADG_with_2024_amendments.pdf
+    status: code
+    note: "M4(1) puts it on the entrance storey."
+  sanitary.dwelling.shower_min:
+    category: sanitary
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    value: 1
+    unit: count
+    source: "Approved Document G, requirement G5, para 5.6: at least one bathroom with a fixed bath or shower and a washbasin"
+    url: https://assets.publishing.service.gov.uk/media/66f6c6ce3b919067bb4828cc/ADG_with_2024_amendments.pdf
+    status: code
+    note: "A bath satisfies it as well as a shower."
+
+# England does not regulate these for dwellinghouses; ibc-2021's values are not inherited for them.
+not_regulated:
+  - key: egress.occupant_load_factor.residential
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    note: "floor space factors are for buildings other than dwellings; a dwelling's occupants are the number it is designed for"
+    source: "Approved Document B Vol 1 (2019 edition with amendments), Appendix D, para D1"
+    url: https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf
+    status: code
+  - key: egress.travel_distance.max
+    applies_to: {building_types: [house, townhouse], room_types: ["*"]}
+    note: "Section 2 (dwellinghouses) sets no travel distance: each ground-storey habitable room opens onto a hall leading to a final exit, or has an emergency escape window or door"
+    source: "Approved Document B Vol 1, Section 2, para 2.1"
+    url: https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf
+    status: code
+  - key: egress.exits.min_count
+    applies_to: {building_types: [house, townhouse], room_types: ["*"]}
+    note: "Section 2 asks for a hall leading to a final exit (or escape windows), not a count of exits"
+    source: "Approved Document B Vol 1, Section 2, para 2.1"
+    url: https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf
+    status: code
+  - key: egress.exit_width.per_100_occupants
+    applies_to: {building_types: [house, townhouse], room_types: ["*"]}
+    note: "no exit width by occupant load for dwellinghouses (Section 2); door widths come from Approved Document M"
+    source: "Approved Document B Vol 1, Section 2"
+    url: https://assets.publishing.service.gov.uk/media/6aa3bb335f6e942efe37f150/AD_B1_2026.pdf
+    status: code
+  - key: climate.shading.projection_factor.min
+    applies_to: {building_types: [house, townhouse, condo_unit], room_types: ["*"]}
+    note: "overheating is limited by maximum glazing areas and ventilation; shading (shutters, low g-value glass, or 50-degree cut-off overhangs on south facades) is asked only in the high-risk location"
+    source: "Approved Document O (2021), paras 1.4-1.9"
+    url: https://assets.publishing.service.gov.uk/media/6218c5aad3bf7f4f0b29b624/ADO.pdf
+    status: code
+
+# England regulates these, but no value has been researched yet; gates warn "not judged".
+pending_research:
+  - key: egress.door.swing_with_egress.min_load
+    applies_to: {building_types: [house, townhouse], room_types: ["*"]}
+    note: "ADB Vol 1 para 3.97 (doors open in the direction of escape above 60 people) sits in the flats section; no dwellinghouse provision confirmed"
+  - key: planning.open_space.min_ratio.residential
+    applies_to: {building_types: [house, townhouse], room_types: ["*"]}
+    note: "no national ratio: garden and amenity space are set by each local planning authority's Local Plan; research in a city pack (e.g. uk-england-<city>)"

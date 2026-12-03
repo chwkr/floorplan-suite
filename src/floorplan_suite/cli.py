@@ -9,9 +9,7 @@ from pathlib import Path
 from . import SCHEMA_VERSION, __version__
 
 # subcommand -> (help, phase that implements it)
-STUBS = {
-    "pack": ("list / validate / show packs", "phase 5"),
-}
+STUBS: dict[str, tuple[str, str]] = {}
 
 
 MAX_CHANGES = 20     # lines of the fps import change list
@@ -283,6 +281,84 @@ def _eval(ns) -> int:
     return 1 if evals.failed(doc) else 0
 
 
+def _pack(ns) -> int:
+    from . import packtools as pt
+    from .packs import PackError, list_packs, search_dirs
+    dirs = search_dirs(drafts=True)
+    try:
+        if ns.action == "list":
+            active, drafts = list_packs(search_dirs(drafts=False)), list_packs([pt.DRAFTS_DIR])
+            for kind in ("code", "type", "benchmark", "blocks"):
+                d = [f"{x} (draft)" for x in drafts[kind]]
+                print(f"{kind:9s} {', '.join(active[kind] + d) or '—'}")
+            return 0
+        if ns.action == "keys":
+            return _pack_keys(ns, pt, dirs)
+        if ns.action == "validate":
+            v = pt.validate(ns.kind, ns.id, dirs=dirs, building_types=ns.building_type and [ns.building_type])
+            print(f"{ns.kind} pack {ns.id}: " + ("valid" if v.ok else f"{len(v.errors)} error(s)") +
+                  (f", {len(v.warnings)} warning(s)" if v.warnings else ""))
+            for tag, items in (("ERROR", v.errors), ("WARN", v.warnings), ("INFO", v.infos)):
+                for i in items[:ns.limit]:
+                    print(f"  {tag:5s} {i}")
+                if len(items) > ns.limit:
+                    print(f"  {tag:5s} ... {len(items) - ns.limit} more")
+            return 0 if v.ok else 1
+        if ns.action == "table":
+            print("\n".join(pt.review_table(ns.kind, ns.id, dirs=dirs, building_type=ns.building_type)))
+            return 0
+        if ns.action == "activate":
+            if not ns.by:
+                print("fps pack activate: --by <reviewer> is required", file=sys.stderr)
+                return 1
+            print(f"activated: {pt.activate(ns.kind, ns.id, ns.by)}")
+            return 0
+    except PackError as e:
+        print(f"fps pack {ns.action}: {e}", file=sys.stderr)
+        return 1
+    return 2
+
+
+def _pack_keys(ns, pt, dirs) -> int:
+    kinds = "all" if ns.all else "code"
+    if ns.kind == "type":
+        kr = pt.keys_read()
+        print("type-pack sections the stages read:")
+        for sec in pt.TYPE_SECTIONS:
+            files = kr.sections.get(sec)
+            print(f"  {sec:12s} {', '.join(sorted(files)) if files else '(not read by a stage)'}")
+        return 0
+    if not ns.code:
+        kr = pt.keys_read()
+        print(f"rule keys the stages read ({'all categories' if ns.all else 'code categories; --all adds the benchmark'}):")
+        for k in sorted(kr.exact):
+            if ns.all or k.split(".")[0] in pt.CODE_CATEGORIES:
+                print(f"  {k}")
+        for p in sorted(kr.patterns):
+            if ns.all or p.split(".")[0] in pt.CODE_CATEGORIES:
+                print(f"  {p}   (pattern)")
+        cats = [c for c in sorted(kr.categories) if ns.all or c in pt.CODE_CATEGORIES]
+        print(f"  whole categories: {', '.join(cats)}")
+        return 0
+    bt = ns.building_type or "house"
+    rows = pt.supply(ns.code, bt, type_id=ns.type, dirs=dirs, kinds=kinds)
+    print(f"keys the stages read for a {bt} under {ns.code}" + (f" + {ns.type}" if ns.type else "") + ":")
+    for s in rows:
+        if s.state == "n/a" and not ns.verbose:
+            continue
+        what = {"own": f"{s.value} ({s.status})", "inherited": f"{s.value} ({s.status}) FALLBACK from {s.pack}",
+                "benchmark": f"{s.value} ({s.status}) FALLBACK from {s.pack}",
+                "type": f"{s.value} ({s.status}) from type pack {s.pack}",
+                "pending": f"pending research: {s.note}", "not_regulated": f"not regulated: {s.note}",
+                "missing": "MISSING (gate says n/a)", "n/a": "rule exists for other building types only"}[s.state]
+        print(f"  {s.key:48s} {what}")
+    counts = {}
+    for s in rows:
+        counts[s.state] = counts.get(s.state, 0) + 1
+    print("  " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="fps", description="floorplan-suite: brief -> furnished 2D floor plan.")
     p.add_argument("--version", action="version",
@@ -291,6 +367,19 @@ def build_parser() -> argparse.ArgumentParser:
     for name, (help_, _phase) in STUBS.items():
         sp = sub.add_parser(name, help=help_)
         sp.add_argument("args", nargs="*", help="arguments (not implemented yet)")
+
+    sp = sub.add_parser("pack", help="list, keys, validate, table (review), activate packs")
+    sp.add_argument("action", choices=["list", "keys", "validate", "table", "activate"])
+    sp.add_argument("kind", nargs="?", choices=["code", "type", "benchmark", "blocks"])
+    sp.add_argument("id", nargs="?")
+    sp.add_argument("--code", help="keys: code pack whose supply to show (a fallback report)")
+    sp.add_argument("--type", help="keys: type pack to include in the lookup")
+    sp.add_argument("--building-type", help="keys/validate/table: building type to check (default: house for keys)")
+    sp.add_argument("--all", action="store_true", help="keys: include benchmark categories, not only code ones")
+    sp.add_argument("--verbose", action="store_true", help="keys: also list rules scoped to other building types")
+    sp.add_argument("--by", help="activate: reviewer name recorded in review")
+    sp.add_argument("--limit", type=int, default=20, help="validate: lines per section")
+    sp.set_defaults(func=_pack)
 
     sp = sub.add_parser("programme", help="brief.json + type pack -> programme.json (stage 0, checkpoint draft)")
     sp.add_argument("brief")

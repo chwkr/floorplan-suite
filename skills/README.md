@@ -11,5 +11,6 @@ in `src/floorplan_suite/`.
 | `fps-zoning/` | 1 programme + site → zoning.json (options) |
 | `fps-plan/` | 2 zoning → plan.json + plan.dxf |
 | `fps-interior/` | 3 plan → interior.json + interior.dxf (furnished plan) |
+| `pack-research/` | a new jurisdiction or building type → draft pack + review table (packs/drafts/) |
 
 Claude Code picks these up from the plugin's `skills/` folder.

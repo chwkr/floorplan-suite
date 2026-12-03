@@ -56,13 +56,26 @@ def read_yaml(path: Path) -> Any:
         raise PackError(f"{path}: YAML error: {e}") from e
 
 
-def search_dirs(extra: Iterable[Path | str] | None = None) -> list[Path]:
-    """Pack search path: extra dirs first, then $FPS_PACKS (os.pathsep-separated), then the repo packs/."""
+DRAFTS_DIR = DEFAULT_PACKS_DIR / "drafts"
+
+
+def drafts_on() -> bool:
+    return os.environ.get("FPS_DRAFTS", "").lower() in ("1", "true", "yes")
+
+
+def search_dirs(extra: Iterable[Path | str] | None = None, drafts: bool | None = None) -> list[Path]:
+    """Pack search path: extra dirs first, then $FPS_PACKS (os.pathsep-separated), then the repo packs/.
+
+    Draft packs (packs/drafts/, written by pack-research and not yet approved) are searched only when asked
+    for (drafts=True or FPS_DRAFTS=1), after the active packs, so an active pack always wins.
+    """
     dirs = [Path(p) for p in (extra or [])]
     env = os.environ.get("FPS_PACKS")
     if env:
         dirs += [Path(p) for p in env.split(os.pathsep) if p]
     dirs.append(DEFAULT_PACKS_DIR)
+    if drafts if drafts is not None else drafts_on():
+        dirs.append(DRAFTS_DIR)
     return dirs
 
 
@@ -221,6 +234,7 @@ def _load_pack(kind: str, pack_id: str, dirs: list[Path], _seen: tuple[str, ...]
         parent = _load_pack(kind, parent_id, dirs, _seen + (pack_id,))
         origin = dict(parent.origin)
         data = _merge(parent.data, raw, origin, ref)
+        _unborrow(data, raw, origin, path)
         chain = [ref, *parent.chain]
         files = [path, *parent.files]
     else:
@@ -239,6 +253,24 @@ def _load_pack(kind: str, pack_id: str, dirs: list[Path], _seen: tuple[str, ...]
                         + ", ".join(uncited[:8]))
     return Pack(kind=kind, id=raw["pack_id"], version=raw["pack_version"], data=data,
                 chain=chain, origin=origin, files=files)
+
+
+BLOCKING = ("pending_research", "not_regulated")
+
+
+def _unborrow(data: dict, raw: dict, origin: dict[Path_, str], path: Path) -> None:
+    """A key the child lists as pending research or not regulated is never taken from a parent pack:
+    the parent's rule is dropped from the merged rules (and from the provenance)."""
+    own = raw.get("rules") or {}
+    for section in BLOCKING:
+        for item in raw.get(section) or []:
+            key = item["key"]
+            if key in own:
+                raise PackError(f"{path}: {key} is both a rule and listed under {section}")
+            if key in (data.get("rules") or {}):
+                del data["rules"][key]
+                for op in [op for op in origin if op[:2] == ("rules", key)]:
+                    del origin[op]
 
 
 # --------------------------------------------------------------------------- rules

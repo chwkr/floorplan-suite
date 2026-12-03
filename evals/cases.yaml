@@ -95,3 +95,13 @@ cases:
      expected: {programme: {area_total: pass, sanitary_counts: info, site_match: fail}, zoning: {error: "street frontage"}}}
   - {id: shop-no-load, brief: shop-no-load, site: site-shop, title: "shop, no occupants (refused)",
      expected: {programme: {error: "no occupant count"}}}
+  # townhouse + uk-england: both packs are drafts (packs/drafts) until reviewed; `drafts: true` lets the case find them
+  - {id: townhouse-2bed-uk, brief: townhouse-2bed-uk, site: site-terrace-7x24, title: "townhouse 2 bed, uk-england", drafts: true,
+     expected: {programme: {site_match: pass, sanitary_counts: pass}, zoning: {open_space: warn, street_front: skipped, counter_between: skipped},
+     plan: {open_space: warn, private_access: pass, habitable_windows: would_pass, sanitary_windows: would_pass},
+     interior: {car_direction: info}},
+     known: [{stage: zoning, gate: room_areas, got: would_fail, refs: [R-living], why: "the 7 m wide front band gives living the width less the kitchen nested behind it: 15.3 m2, just under the 16 m2 starter minimum"},
+     {stage: zoning, gate: zone_areas, got: would_fail, refs: [R-kitchen], why: "the kitchen nested in the living band's back corner is held to a module step: -13 % of its target"},
+     {stage: plan, gate: private_access, got: fail, refs: [R-bed2], why: "front_back nests the bathroom in the dining band's back corner on bedroom 2's side: bedroom 2 is entered through the bathroom and no wall is left for a door from dining"},
+     {stage: plan, gate: habitable_windows, got: would_fail, refs: [R-dining], why: "party walls both sides: the middle band has no outside wall; a courtyard (Kingo Houses principle) is not an archetype yet"},
+     {stage: plan, gate: sanitary_windows, got: would_fail, refs: [R-bathroom], why: "internal bathroom in the middle band: mechanical extract, usual in England; the benchmark asks for a window"}]}

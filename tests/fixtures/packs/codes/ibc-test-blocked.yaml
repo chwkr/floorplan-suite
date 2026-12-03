@@ -1,0 +1,19 @@
+# Test fixture: a child of ibc-2021 that blocks two inherited keys.
+pack_kind: code
+pack_id: ibc-test-blocked
+pack_version: 0.0.1
+extends: ibc-2021
+researched: 2026-12-03
+review: {status: draft, by: null, date: null}
+rules: {}
+not_regulated:
+  - key: egress.travel_distance.max
+    applies_to: {building_types: [house], room_types: ["*"]}
+    note: test
+    source: test document
+    url: https://example.org/doc
+    status: code
+pending_research:
+  - key: egress.exits.min_count
+    applies_to: {building_types: ["*"], room_types: ["*"]}
+    note: test

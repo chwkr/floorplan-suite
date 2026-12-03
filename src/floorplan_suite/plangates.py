@@ -60,6 +60,10 @@ def need(ctx: Context, name: str, key: str, room_type: str | None = None) -> tup
         for p in pack.data.get("pending_research") or []:
             if p["key"] == key and applies(p, bt, rts):
                 return None, Finding(name, "warn", f"not judged: {key} is pending research in {pack.ref} ({p['note']})")
+        for p in pack.data.get("not_regulated") or []:
+            if p["key"] == key and applies(p, bt, rts):
+                return None, Finding(name, "info", f"{pack.ref} does not regulate {key} for a {bt} ({p['note']})",
+                                     applies=False)
     return None, Finding(name, "info", f"no {key} rule applies to a {bt} in {r.code.ref}", applies=False)
 
 
