@@ -18,7 +18,6 @@ from floorplan_suite.zoning import ZoningError, build_zoning
 from conftest import EXAMPLES, PACKS, ROOT, load_json
 
 PIPE = EXAMPLES / "house-3bed-pipeline"
-PIPE_FILES = ["programme", "zoning", "zoning-option-2", "zoning-option-3", "plan", "interior"]
 
 
 @pytest.fixture(scope="module")
@@ -49,15 +48,24 @@ def staged(approved, site):
 # ---------------------------------------------------------------- the committed pipeline example
 
 
-def test_pipeline_example_matches_script(tmp_path):
-    subprocess.run([sys.executable, str(ROOT / "tools" / "make_pipeline_example.py"), str(tmp_path)],
+PIPELINE_EXAMPLES = {  # folder -> generator arguments (see tools/make_pipeline_example.py)
+    "house-3bed-pipeline": [],
+    "condo-2bed-pipeline": ["--brief", "evals/briefs/condo-2bed.json", "--site", "evals/sites/unit-72.json"],
+    "shop-small-pipeline": ["--brief", "evals/briefs/shop-small.json", "--site", "evals/sites/site-shop.json"],
+}
+
+
+@pytest.mark.parametrize("folder", PIPELINE_EXAMPLES)
+def test_pipeline_example_matches_script(folder, tmp_path):
+    args = [str(ROOT / a) if a.endswith(".json") else a for a in PIPELINE_EXAMPLES[folder]]
+    subprocess.run([sys.executable, str(ROOT / "tools" / "make_pipeline_example.py"), str(tmp_path), *args],
                    check=True, capture_output=True)
-    for name in PIPE_FILES:
-        new = load_json(tmp_path / f"{name}.json")
-        old = load_json(PIPE / f"{name}.json")
-        if "refs" in new:  # the temp folder sits elsewhere, so relative refs differ
-            new.pop("refs"), old.pop("refs")
-        assert new == old, f"{name}.json is out of date: re-run tools/make_pipeline_example.py"
+    names = [p.stem for p in (EXAMPLES / folder).glob("*.json")]
+    assert {"brief", "site", "programme", "zoning", "plan", "interior"} <= set(names)
+    for name in names:
+        assert load_json(tmp_path / f"{name}.json") == load_json(EXAMPLES / folder / f"{name}.json"), (
+            f"{folder}/{name}.json is out of date: re-run tools/make_pipeline_example.py")
+    assert (tmp_path / "check.txt").read_text(encoding="utf-8") == (EXAMPLES / folder / "check.txt").read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------- stage 0

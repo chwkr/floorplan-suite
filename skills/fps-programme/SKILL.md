@@ -1,6 +1,6 @@
 ---
 name: fps-programme
-description: Stage 0 of floorplan-suite. Turns a client brief (free text, any language) into brief.json and runs `fps programme` to get programme.json - rooms, net areas, adjacency, routes, capacity, sanitary and exit counts, with every assumption listed. Use when starting a new floor plan or when rooms, areas or capacity must change.
+description: Stage 0 of floorplan-suite. Turns a client brief (free text, any language) for a house, condo unit or small shop into brief.json and runs `fps programme` to get programme.json - rooms, net areas, adjacency, routes, capacity, sanitary and exit counts, with every assumption listed. Use when starting a new floor plan or shop layout, or when rooms, areas or capacity must change.
 ---
 
 # fps-programme (stage 0)

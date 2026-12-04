@@ -1,0 +1,12 @@
+{
+  "name": "floorplan-suite",
+  "owner": {"name": "floorplan-suite contributors"},
+  "description": "floorplan-suite: brief to furnished 2D floor plan in four re-runnable stages.",
+  "plugins": [
+    {
+      "name": "floorplan-suite",
+      "source": "./",
+      "description": "Brief -> programme -> zoning -> plan -> furnished 2D floor plan for single-storey low-rise buildings, backed by reviewed building-type and code packs. Needs the fps CLI: pip install git+https://github.com/chwkr/floorplan-suite"
+    }
+  ]
+}

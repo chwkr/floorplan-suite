@@ -1,0 +1,1004 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "plan",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "refs": {
+    "zoning": "zoning.json",
+    "source_dxf": null,
+    "programme": "programme.json",
+    "site": "site.json"
+  },
+  "building_type": "condo_unit",
+  "wall_types": {
+    "external": {
+      "thickness": 0.2,
+      "provenance": {
+        "key": "construction.wall.external.thickness",
+        "pack": "benchmark@0.8.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    },
+    "internal": {
+      "thickness": 0.15,
+      "provenance": {
+        "key": "construction.wall.internal.thickness",
+        "pack": "benchmark@0.8.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    },
+    "partition": {
+      "thickness": 0.1,
+      "provenance": {
+        "key": "construction.wall.partition.thickness",
+        "pack": "benchmark@0.8.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    },
+    "virtual": {
+      "thickness": 0.0,
+      "provenance": {
+        "key": "plan.wall.virtual",
+        "pack": "floorplan-suite",
+        "status": "benchmark"
+      }
+    }
+  },
+  "walls": [
+    {
+      "id": "W-001",
+      "type": "virtual",
+      "a": [
+        0.0,
+        -0.75
+      ],
+      "b": [
+        4.2,
+        -0.75
+      ],
+      "thickness": 0.0,
+      "left": "R-balcony",
+      "right": "outside"
+    },
+    {
+      "id": "W-002",
+      "type": "virtual",
+      "a": [
+        0.0,
+        -0.75
+      ],
+      "b": [
+        0.0,
+        0.0
+      ],
+      "thickness": 0.0,
+      "left": "outside",
+      "right": "R-balcony"
+    },
+    {
+      "id": "W-003",
+      "type": "virtual",
+      "a": [
+        4.2,
+        -0.75
+      ],
+      "b": [
+        4.2,
+        0.0
+      ],
+      "thickness": 0.0,
+      "left": "R-balcony",
+      "right": "outside"
+    },
+    {
+      "id": "W-004",
+      "type": "virtual",
+      "a": [
+        0.0,
+        0.0
+      ],
+      "b": [
+        0.3,
+        0.0
+      ],
+      "thickness": 0.0,
+      "left": "outside",
+      "right": "R-balcony"
+    },
+    {
+      "id": "W-005",
+      "type": "external",
+      "a": [
+        0.3,
+        0.0
+      ],
+      "b": [
+        4.2,
+        0.0
+      ],
+      "thickness": 0.2,
+      "left": "R-living",
+      "right": "R-balcony"
+    },
+    {
+      "id": "W-006",
+      "type": "external",
+      "a": [
+        0.3,
+        0.0
+      ],
+      "b": [
+        0.3,
+        0.6
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-living"
+    },
+    {
+      "id": "W-007",
+      "type": "external",
+      "a": [
+        4.2,
+        0.0
+      ],
+      "b": [
+        8.1,
+        0.0
+      ],
+      "thickness": 0.2,
+      "left": "R-bedroom-master",
+      "right": "outside"
+    },
+    {
+      "id": "W-008",
+      "type": "internal",
+      "a": [
+        4.2,
+        0.0
+      ],
+      "b": [
+        4.2,
+        3.15
+      ],
+      "thickness": 0.15,
+      "left": "R-living",
+      "right": "R-bedroom-master"
+    },
+    {
+      "id": "W-009",
+      "type": "external",
+      "a": [
+        8.1,
+        0.0
+      ],
+      "b": [
+        8.1,
+        0.6
+      ],
+      "thickness": 0.2,
+      "left": "R-bedroom-master",
+      "right": "outside"
+    },
+    {
+      "id": "W-010",
+      "type": "external",
+      "a": [
+        0.0,
+        0.6
+      ],
+      "b": [
+        0.3,
+        0.6
+      ],
+      "thickness": 0.2,
+      "left": "R-living",
+      "right": "outside"
+    },
+    {
+      "id": "W-011",
+      "type": "external",
+      "a": [
+        0.0,
+        0.6
+      ],
+      "b": [
+        0.0,
+        5.25
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-living"
+    },
+    {
+      "id": "W-012",
+      "type": "external",
+      "a": [
+        8.1,
+        0.6
+      ],
+      "b": [
+        8.4,
+        0.6
+      ],
+      "thickness": 0.2,
+      "left": "R-bedroom-master",
+      "right": "outside"
+    },
+    {
+      "id": "W-013",
+      "type": "external",
+      "a": [
+        8.4,
+        0.6
+      ],
+      "b": [
+        8.4,
+        3.45
+      ],
+      "thickness": 0.2,
+      "left": "R-bedroom-master",
+      "right": "outside"
+    },
+    {
+      "id": "W-014",
+      "type": "partition",
+      "a": [
+        2.4,
+        3.15
+      ],
+      "b": [
+        4.2,
+        3.15
+      ],
+      "thickness": 0.1,
+      "left": "R-ensuite",
+      "right": "R-living"
+    },
+    {
+      "id": "W-015",
+      "type": "partition",
+      "a": [
+        2.4,
+        3.15
+      ],
+      "b": [
+        2.4,
+        4.95
+      ],
+      "thickness": 0.1,
+      "left": "R-living",
+      "right": "R-ensuite"
+    },
+    {
+      "id": "W-016",
+      "type": "partition",
+      "a": [
+        4.2,
+        3.15
+      ],
+      "b": [
+        5.4,
+        3.15
+      ],
+      "thickness": 0.1,
+      "left": "R-ensuite",
+      "right": "R-bedroom-master"
+    },
+    {
+      "id": "W-017",
+      "type": "partition",
+      "a": [
+        5.4,
+        3.15
+      ],
+      "b": [
+        5.4,
+        3.45
+      ],
+      "thickness": 0.1,
+      "left": "R-ensuite",
+      "right": "R-bedroom-master"
+    },
+    {
+      "id": "W-018",
+      "type": "internal",
+      "a": [
+        5.4,
+        3.45
+      ],
+      "b": [
+        8.4,
+        3.45
+      ],
+      "thickness": 0.15,
+      "left": "R-bedroom",
+      "right": "R-bedroom-master"
+    },
+    {
+      "id": "W-019",
+      "type": "partition",
+      "a": [
+        5.4,
+        3.45
+      ],
+      "b": [
+        5.4,
+        4.95
+      ],
+      "thickness": 0.1,
+      "left": "R-ensuite",
+      "right": "R-bedroom"
+    },
+    {
+      "id": "W-020",
+      "type": "external",
+      "a": [
+        8.4,
+        3.45
+      ],
+      "b": [
+        8.4,
+        7.35
+      ],
+      "thickness": 0.2,
+      "left": "R-bedroom",
+      "right": "outside"
+    },
+    {
+      "id": "W-021",
+      "type": "partition",
+      "a": [
+        2.4,
+        4.95
+      ],
+      "b": [
+        5.4,
+        4.95
+      ],
+      "thickness": 0.1,
+      "left": "R-dining",
+      "right": "R-ensuite"
+    },
+    {
+      "id": "W-022",
+      "type": "virtual",
+      "a": [
+        2.4,
+        4.95
+      ],
+      "b": [
+        2.4,
+        5.25
+      ],
+      "thickness": 0.0,
+      "left": "R-living",
+      "right": "R-dining"
+    },
+    {
+      "id": "W-023",
+      "type": "internal",
+      "a": [
+        5.4,
+        4.95
+      ],
+      "b": [
+        5.4,
+        7.35
+      ],
+      "thickness": 0.15,
+      "left": "R-dining",
+      "right": "R-bedroom"
+    },
+    {
+      "id": "W-024",
+      "type": "virtual",
+      "a": [
+        0.0,
+        5.25
+      ],
+      "b": [
+        2.4,
+        5.25
+      ],
+      "thickness": 0.0,
+      "left": "R-kitchen",
+      "right": "R-living"
+    },
+    {
+      "id": "W-025",
+      "type": "external",
+      "a": [
+        0.0,
+        5.25
+      ],
+      "b": [
+        0.0,
+        7.8
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-kitchen"
+    },
+    {
+      "id": "W-026",
+      "type": "internal",
+      "a": [
+        2.4,
+        5.25
+      ],
+      "b": [
+        2.4,
+        9.0
+      ],
+      "thickness": 0.15,
+      "left": "R-kitchen",
+      "right": "R-dining"
+    },
+    {
+      "id": "W-027",
+      "type": "partition",
+      "a": [
+        5.4,
+        7.35
+      ],
+      "b": [
+        8.4,
+        7.35
+      ],
+      "thickness": 0.1,
+      "left": "R-bathroom",
+      "right": "R-bedroom"
+    },
+    {
+      "id": "W-028",
+      "type": "partition",
+      "a": [
+        5.4,
+        7.35
+      ],
+      "b": [
+        5.4,
+        9.0
+      ],
+      "thickness": 0.1,
+      "left": "R-dining",
+      "right": "R-bathroom"
+    },
+    {
+      "id": "W-029",
+      "type": "external",
+      "a": [
+        8.4,
+        7.35
+      ],
+      "b": [
+        8.4,
+        7.8
+      ],
+      "thickness": 0.2,
+      "left": "R-bathroom",
+      "right": "outside"
+    },
+    {
+      "id": "W-030",
+      "type": "external",
+      "a": [
+        0.0,
+        7.8
+      ],
+      "b": [
+        0.6,
+        7.8
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-kitchen"
+    },
+    {
+      "id": "W-031",
+      "type": "external",
+      "a": [
+        0.6,
+        7.8
+      ],
+      "b": [
+        0.6,
+        9.0
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-kitchen"
+    },
+    {
+      "id": "W-032",
+      "type": "external",
+      "a": [
+        7.8,
+        7.8
+      ],
+      "b": [
+        8.4,
+        7.8
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-bathroom"
+    },
+    {
+      "id": "W-033",
+      "type": "external",
+      "a": [
+        7.8,
+        7.8
+      ],
+      "b": [
+        7.8,
+        9.0
+      ],
+      "thickness": 0.2,
+      "left": "R-bathroom",
+      "right": "outside"
+    },
+    {
+      "id": "W-034",
+      "type": "external",
+      "a": [
+        0.6,
+        9.0
+      ],
+      "b": [
+        2.4,
+        9.0
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-kitchen"
+    },
+    {
+      "id": "W-035",
+      "type": "external",
+      "a": [
+        2.4,
+        9.0
+      ],
+      "b": [
+        5.4,
+        9.0
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-dining"
+    },
+    {
+      "id": "W-036",
+      "type": "external",
+      "a": [
+        5.4,
+        9.0
+      ],
+      "b": [
+        7.8,
+        9.0
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-bathroom"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R-living",
+      "room_type": "living",
+      "name": "Living room",
+      "programme_room": "R-living",
+      "zone_id": "Z-living",
+      "polygon": [
+        [
+          2.4,
+          3.15
+        ],
+        [
+          2.4,
+          5.25
+        ],
+        [
+          0.0,
+          5.25
+        ],
+        [
+          0.0,
+          0.6
+        ],
+        [
+          0.3,
+          0.6
+        ],
+        [
+          0.3,
+          0.0
+        ],
+        [
+          4.2,
+          0.0
+        ],
+        [
+          4.2,
+          3.15
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 16.745,
+      "area_gross_m2": 18.09
+    },
+    {
+      "id": "R-kitchen",
+      "room_type": "kitchen",
+      "name": "Kitchen",
+      "programme_room": "R-kitchen",
+      "zone_id": "Z-kitchen",
+      "polygon": [
+        [
+          2.4,
+          5.25
+        ],
+        [
+          2.4,
+          9.0
+        ],
+        [
+          0.6,
+          9.0
+        ],
+        [
+          0.6,
+          7.8
+        ],
+        [
+          0.0,
+          7.8
+        ],
+        [
+          0.0,
+          5.25
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 7.401,
+      "area_gross_m2": 8.28
+    },
+    {
+      "id": "R-bedroom-master",
+      "room_type": "bedroom_master",
+      "name": "Master bedroom",
+      "programme_room": "R-bedroom-master",
+      "zone_id": "Z-bedroom-master",
+      "polygon": [
+        [
+          8.4,
+          0.6
+        ],
+        [
+          8.4,
+          3.45
+        ],
+        [
+          5.4,
+          3.45
+        ],
+        [
+          5.4,
+          3.15
+        ],
+        [
+          4.2,
+          3.15
+        ],
+        [
+          4.2,
+          0.0
+        ],
+        [
+          8.1,
+          0.0
+        ],
+        [
+          8.1,
+          0.6
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 12.679,
+      "area_gross_m2": 13.95
+    },
+    {
+      "id": "R-bathroom",
+      "room_type": "bathroom",
+      "name": "Bathroom",
+      "programme_room": "R-bathroom",
+      "zone_id": "Z-bathroom",
+      "polygon": [
+        [
+          8.4,
+          7.35
+        ],
+        [
+          8.4,
+          7.8
+        ],
+        [
+          7.8,
+          7.8
+        ],
+        [
+          7.8,
+          9.0
+        ],
+        [
+          5.4,
+          9.0
+        ],
+        [
+          5.4,
+          7.35
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 3.555,
+      "area_gross_m2": 4.23
+    },
+    {
+      "id": "R-dining",
+      "room_type": "dining",
+      "name": "Dining",
+      "programme_room": "R-dining",
+      "zone_id": "Z-dining",
+      "polygon": [
+        [
+          2.4,
+          4.95
+        ],
+        [
+          5.4,
+          4.95
+        ],
+        [
+          5.4,
+          9.0
+        ],
+        [
+          2.4,
+          9.0
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 11.171,
+      "area_gross_m2": 12.15
+    },
+    {
+      "id": "R-bedroom",
+      "room_type": "bedroom",
+      "name": "Bedroom",
+      "programme_room": "R-bedroom",
+      "zone_id": "Z-bedroom",
+      "polygon": [
+        [
+          5.4,
+          7.35
+        ],
+        [
+          5.4,
+          3.45
+        ],
+        [
+          8.4,
+          3.45
+        ],
+        [
+          8.4,
+          7.35
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 10.699,
+      "area_gross_m2": 11.7
+    },
+    {
+      "id": "R-ensuite",
+      "room_type": "ensuite",
+      "name": "En-suite bathroom",
+      "programme_room": "R-ensuite",
+      "zone_id": "Z-ensuite",
+      "polygon": [
+        [
+          2.4,
+          3.15
+        ],
+        [
+          5.4,
+          3.15
+        ],
+        [
+          5.4,
+          4.95
+        ],
+        [
+          2.4,
+          4.95
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 4.93,
+      "area_gross_m2": 5.4
+    },
+    {
+      "id": "R-balcony",
+      "room_type": "balcony",
+      "name": "Balcony",
+      "programme_room": "R-balcony",
+      "zone_id": "Z-balcony",
+      "polygon": [
+        [
+          4.2,
+          -0.75
+        ],
+        [
+          4.2,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.75
+        ]
+      ],
+      "enclosed": false,
+      "area_net_m2": 2.75,
+      "area_gross_m2": 3.15
+    }
+  ],
+  "doors": [
+    {
+      "id": "D-01",
+      "wall_id": "W-035",
+      "kind": "swing",
+      "offset": 1.8,
+      "width": 1.0,
+      "height": 2.1,
+      "hinge": "b",
+      "opens_into": "R-dining",
+      "role": "main_entry"
+    },
+    {
+      "id": "D-02",
+      "wall_id": "W-008",
+      "kind": "swing",
+      "offset": 0.6,
+      "width": 0.9,
+      "height": 2.1,
+      "hinge": "a",
+      "opens_into": "R-bedroom-master",
+      "role": "internal"
+    },
+    {
+      "id": "D-03",
+      "wall_id": "W-028",
+      "kind": "swing",
+      "offset": 0.55,
+      "width": 0.8,
+      "height": 2.1,
+      "hinge": "a",
+      "opens_into": "R-bathroom",
+      "role": "internal"
+    },
+    {
+      "id": "D-04",
+      "wall_id": "W-023",
+      "kind": "swing",
+      "offset": 0.6,
+      "width": 0.9,
+      "height": 2.1,
+      "hinge": "a",
+      "opens_into": "R-bedroom",
+      "role": "internal"
+    },
+    {
+      "id": "D-05",
+      "wall_id": "W-016",
+      "kind": "swing",
+      "offset": 0.55,
+      "width": 0.8,
+      "height": 2.1,
+      "hinge": "a",
+      "opens_into": "R-ensuite",
+      "role": "internal"
+    },
+    {
+      "id": "D-06",
+      "wall_id": "W-005",
+      "kind": "swing",
+      "offset": 0.6,
+      "width": 0.9,
+      "height": 2.1,
+      "hinge": "a",
+      "opens_into": "R-living",
+      "role": "internal"
+    }
+  ],
+  "windows": [
+    {
+      "id": "G-01",
+      "wall_id": "W-005",
+      "kind": "casement",
+      "offset": 2.475,
+      "width": 1.5,
+      "sill": 0.9,
+      "head": 2.1,
+      "room_id": "R-living"
+    },
+    {
+      "id": "G-02",
+      "wall_id": "W-007",
+      "kind": "casement",
+      "offset": 1.95,
+      "width": 1.5,
+      "sill": 0.9,
+      "head": 2.1,
+      "room_id": "R-bedroom-master"
+    }
+  ],
+  "circulation": [],
+  "totals": {
+    "net_m2": 67.18,
+    "gross_m2": 76.92,
+    "covered_m2": 80.07,
+    "net_to_gross": 0.873
+  },
+  "assumptions": [
+    {
+      "id": "A-01",
+      "text": "All doors are single swing doors opening into the room they serve; change kind or hinge in CAD.",
+      "source": "fps plan",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-02",
+      "text": "R-kitchen: no external wall; mechanical ventilation assumed",
+      "source": "fps plan",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-03",
+      "text": "R-bathroom: no external wall; mechanical ventilation assumed",
+      "source": "fps plan",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-04",
+      "text": "R-dining: habitable room with no external wall",
+      "source": "fps plan",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-05",
+      "text": "R-bedroom: habitable room with no external wall",
+      "source": "fps plan",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-06",
+      "text": "R-ensuite: no external wall; mechanical ventilation assumed",
+      "source": "fps plan",
+      "status": "to_confirm"
+    }
+  ]
+}

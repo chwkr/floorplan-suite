@@ -10,7 +10,7 @@
     "zoning": "zoning.json",
     "source_dxf": null,
     "programme": "programme.json",
-    "site": "../house-3bed/site.json"
+    "site": "site.json"
   },
   "building_type": "house",
   "wall_types": {

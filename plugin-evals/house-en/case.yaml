@@ -1,0 +1,24 @@
+schema_version: '1'
+name: house-en
+description: 'en: a realistic router request triggers floorplan or fps-programme'
+tags:
+- en
+- router
+runs: 1
+execution:
+  prompt: I have a 15 x 20 m lot in Nonthaburi with the road on the south side. Can you lay out a single-storey 3-bedroom house for a family of five, with a Thai kitchen and a carport for two cars?
+  max_turns: 3
+  allowed_tools:
+  - Skill
+graders:
+- type: tool_used
+  name: triggers-suite-skill
+  tool: Skill
+  input_match: '[:"](floorplan|fps-programme)"'
+  min: 1
+- type: tool_used
+  name: old-floorplan-designer-silent
+  tool: Skill
+  input_match: floorplan-designer
+  max: 0
+  min: 0

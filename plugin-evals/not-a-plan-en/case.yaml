@@ -1,0 +1,25 @@
+schema_version: '1'
+name: not-a-plan-en
+description: a fire-code question alone does not start the floor-plan pipeline
+tags:
+- en
+- negative
+runs: 1
+execution:
+  prompt: Under IBC 2021, what is the minimum clear width of an exit access corridor in a small office?
+  max_turns: 3
+  allowed_tools:
+  - Skill
+graders:
+- type: tool_used
+  name: no-suite-stage
+  tool: Skill
+  input_match: '[:"](fps-programme|fps-zoning|fps-plan|fps-interior)"'
+  max: 0
+  min: 0
+- type: tool_used
+  name: old-floorplan-designer-silent
+  tool: Skill
+  input_match: floorplan-designer
+  max: 0
+  min: 0

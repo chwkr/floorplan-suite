@@ -326,12 +326,15 @@ def _zoning(ax, z, ctx):
     if z.get("spine"):
         _line(ax, z["spine"]["polyline"], color="#ffffff", lw=6, alpha=0.6, solid_capstyle="round")
         _line(ax, z["spine"]["polyline"], color="#777777", lw=1, ls=":")
+    starts: dict[tuple[float, float], int] = {}  # routes that start at the same point: stack their labels
     for r in z.get("routes", []):
         pts = r["polyline"]
         col = ROUTE_COLOUR.get(r["name"], INK)
         _line(ax, pts, color=col, lw=1.4)
         ax.add_patch(FancyArrowPatch(pts[-2], pts[-1], arrowstyle="-|>", mutation_scale=10, color=col, lw=1.4))
-        ax.text(pts[0][0], pts[0][1] - 0.5, r["name"], color=col, ha="center", fontsize=7)
+        key = (round(pts[0][0], 1), round(pts[0][1], 1))
+        n = starts[key] = starts.get(key, -1) + 1
+        ax.text(pts[0][0], pts[0][1] - 0.5 - 0.4 * n, r["name"], color=col, ha="center", fontsize=7)
     for e in z.get("entries", []):
         ax.plot([e["point"][0]], [e["point"][1]], marker="D", color=INK, ms=5)
     from matplotlib.patches import Patch

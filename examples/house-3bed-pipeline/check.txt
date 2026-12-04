@@ -1,0 +1,32 @@
+$ fps check site.json
+site.json (site): all gates pass
+  PASS     schema, mm_precision
+$ fps check programme.json
+programme.json (programme): 3 warn
+  INFO     checkpoint: approved by tools/make_pipeline_example.py on 2026-11-29; zoning may run
+  INFO     area_total: no total area stated; the room targets set it
+  SKIPPED  site_match: needs site.json (fps programme --site)
+  WARN     would pass against unverified values: area_ranges, sanitary_counts
+  PASS     schema, mm_precision, required_rooms, area_sums, assumptions_listed
+  Fallback values: layout.area_total.tolerance = 5 % from benchmark@0.8.0 (benchmark)
+$ fps check zoning.json
+zoning.json (zoning): 5 warn
+  WARN     zone_areas: private 54.3 of 48.0 m² (+13.2 %: R-bed2 +30 %, R-bed3 +31 %, R-ensuite +5 %, R-bathroom +8 %); public 38.2 of 36.0 m² (+6.2 %: R-dining +11 %); service 22.9 of 21.0 m² (+8.9 %: R-kitchen +6 %, R-laundry +22 %) — would fail against unverified area rules of house@0.2.0 (tolerance 5 %)
+  WARN     would pass against unverified values: open_space, leftover, room_shapes, room_areas
+  N/A      circulation_fit, street_front, counter_between, facade_rooms, wet_rooms
+  PASS     schema, mm_precision, module, zones_in_envelope, routes_cross, clean_outlines, adjacency
+  Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); construction.wall.external.thickness = 0.2 m from benchmark@0.8.0 (unverified); construction.wall.internal.thickness = 0.15 m from benchmark@0.8.0 (unverified); construction.wall.partition.thickness = 0.1 m from benchmark@0.8.0 (unverified); layout.zone_area.tolerance = 5 % from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.dwelling = 0.9 m from benchmark@0.8.0 (unverified); construction.door.leaf_width.sanitary = 0.8 m from benchmark@0.8.0 (unverified); construction.door.jamb = 0.15 m from benchmark@0.8.0 (unverified)
+$ fps check plan.json
+plan.json (plan): 11 warn
+  WARN     travel_distance: not judged: egress.travel_distance.max is pending research in th-mr55@0.2.0 (Thai fire-safety regulations under the Building Control Act; regulation and clause to identify); longest walk 19.448 m from R-ensuite
+  WARN     window_climate: not judged: climate.shading.projection_factor.min is pending research in th-mr55@0.2.0 (Thai building energy code (envelope and shading); whether it applies at this scale and the value to research); 11 window(s) need shading the plan does not draw
+  WARN     would pass against unverified values: open_space, dead_space, room_areas, room_fit, corridor_width, exits, habitable_windows, sanitary_windows, window_climate
+  N/A      unit_entrance, unit_fixed, balcony_door, street_entrance, dead_ends, egress_swing
+  PASS     schema, mm_precision, module, clean_outlines, adjacency, reachability, private_access, walls_closed, door_clear, door_swings, routes_cross
+  Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.dwelling = 0.9 m from benchmark@0.8.0 (unverified); ergonomics.door.min_clear_width.room = 0.8 m from benchmark@0.8.0 (unverified); layout.windows_min.habitable = 1 from benchmark@0.8.0 (unverified); layout.windows_min.sanitary = 1 from benchmark@0.8.0 (unverified)
+$ fps check interior.json
+interior.json (interior): 2 warn
+  WARN     would pass against unverified values: clearances, walking_paths
+  N/A      at_shaft, along_frontage, staff_behind, against_wall
+  PASS     schema, mm_precision, car_direction, furniture_fit, doors_clear, window_cover, required_blocks, missing_blocks, chair_layout
+  Fallback values: ergonomics.path.min_clear_width.room = 0.6 m from benchmark@0.8.0 (unverified)

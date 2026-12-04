@@ -1,0 +1,24 @@
+schema_version: '1'
+name: interior-th
+description: 'th: a realistic interior request triggers floorplan or fps-interior'
+tags:
+- th
+- interior
+runs: 1
+execution:
+  prompt: แปลนใน plan.json โอเคแล้ว ช่วยวางเฟอร์นิเจอร์ เตียง โซฟา โต๊ะกินข้าว สุขภัณฑ์ แล้วส่งออก DXF
+  max_turns: 3
+  allowed_tools:
+  - Skill
+graders:
+- type: tool_used
+  name: triggers-suite-skill
+  tool: Skill
+  input_match: '[:"](floorplan|fps-interior)"'
+  min: 1
+- type: tool_used
+  name: old-floorplan-designer-silent
+  tool: Skill
+  input_match: floorplan-designer
+  max: 0
+  min: 0

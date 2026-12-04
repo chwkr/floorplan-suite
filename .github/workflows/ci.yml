@@ -24,6 +24,28 @@ jobs:
       - run: python -m pip install -e '.[dev]'
       - run: python -m pytest -q
 
+  wheel:
+    # a plain (non-editable) install must find its packs and run every stage outside the repo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip wheel --no-deps -w dist .
+      - run: python -m pip install dist/*.whl
+      - name: pipeline outside the repo
+        run: |
+          mkdir "$RUNNER_TEMP/walk" && cp examples/house-3bed/brief.json examples/house-3bed/site.json "$RUNNER_TEMP/walk"
+          cd "$RUNNER_TEMP/walk"
+          fps pack list
+          fps programme brief.json --site site.json
+          python -c "import json; p=json.load(open('programme.json')); p['checkpoint']['status']='approved'; json.dump(p, open('programme.json','w'))"
+          fps zoning programme.json site.json
+          fps plan zoning.json
+          fps interior plan.json
+          test -s interior.dxf
+
   evals:
     runs-on: ubuntu-latest
     steps:

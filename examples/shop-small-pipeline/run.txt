@@ -1,0 +1,47 @@
+$ fps programme brief.json -o programme.json
+programme.json: 5 rooms, net 57.143 m² (60 m² with 5 % circulation), 8 occupants
+  added by the type pack: R-display-zone, R-staff-wc
+  checkpoint: draft — review rooms and 6 assumption(s), then set checkpoint.status to approved
+  INFO     checkpoint: status draft: review rooms, capacity and 6 assumption(s) to confirm, then set checkpoint.status to approved — zoning will not run before that
+  INFO     sanitary_counts: no fixture counts for a shop in th-mr55@0.2.0
+  SKIPPED  site_match: needs site.json (fps programme --site)
+  WARN     would pass against unverified values: area_ranges
+  PASS     schema, mm_precision, required_rooms, area_total, area_sums, assumptions_listed
+  Fallback values: layout.area_total.tolerance = 5 % from benchmark@0.8.0 (benchmark)
+(programme.json checkpoint set to approved by the script, not by an architect)
+$ fps zoning programme.json site.json --variants 3 -o zoning.json
+option 1: zoning.json — front_back, private side west, footprint 5.7 x 11.1 m, score 1.036
+  note: staff route uses the main entry: no way to the back of the building
+    INFO     open_space: no open-space rule for shop in th-mr55@0.2.0
+    WARN     would pass against unverified values: zone_areas, leftover, room_shapes, street_front, counter_between, room_areas
+    N/A      circulation_fit, facade_rooms, wet_rooms
+    PASS     schema, mm_precision, module, zones_in_envelope, routes_cross, clean_outlines, adjacency
+    Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); construction.wall.external.thickness = 0.2 m from benchmark@0.8.0 (unverified); construction.wall.internal.thickness = 0.15 m from benchmark@0.8.0 (unverified); construction.wall.partition.thickness = 0.1 m from benchmark@0.8.0 (unverified); layout.zone_area.tolerance = 5 % from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.public = 1.2 m from benchmark@0.8.0 (unverified); layout.street_frontage.min = 3 m from retail@0.3.0 (unverified); construction.door.leaf_width.room = 0.9 m from benchmark@0.8.0 (unverified); construction.door.jamb = 0.15 m from benchmark@0.8.0 (unverified)
+option 2: zoning-option-2.json — front_back, private side west, footprint 5.7 x 11.1 m, score 1.059
+  note: staff route uses the main entry: no way to the back of the building
+  6 warn
+option 3: zoning-option-3.json — front_back, private side west, footprint 5.7 x 11.1 m, score 1.036
+  note: staff route uses the main entry: no way to the back of the building
+  6 warn
+zoning.json is option 1 (lowest score). To use another, copy it over zoning.json.
+$ fps plan zoning.json
+plan.json: 5 rooms, 17 walls, 3 doors, 3 windows; net 58.985 m², gross 66.67 m² -> plan.dxf
+  note: R-sales-floor: no external wall; mechanical ventilation assumed
+  note: R-counter: no external wall; mechanical ventilation assumed
+  WARN     exits: not judged: egress.exits.single_exit.max_load is pending research in th-mr55@0.2.0 (Thai regulations on exits for buildings open to the public; regulation and clause to identify)
+  WARN     exits: not judged: egress.exit_width.per_100_occupants is pending research in th-mr55@0.2.0 (Thai regulations on exit width by occupant load; regulation and clause to identify)
+  WARN     travel_distance: not judged: egress.travel_distance.max is pending research in th-mr55@0.2.0 (Thai fire-safety regulations under the Building Control Act; regulation and clause to identify); longest walk 12.652 m from R-storage
+  WARN     egress_swing: not judged: egress.door.swing_with_egress.min_load is pending research in th-mr55@0.2.0 (Thai fire-safety regulations on exit door swing; regulation and clause to identify)
+  WARN     window_climate: not judged: climate.shading.projection_factor.min is pending research in th-mr55@0.2.0 (Thai building energy code (envelope and shading); whether it applies at this scale and the value to research); 3 window(s) need shading the plan does not draw
+  INFO     open_space: no open-space rule for shop in th-mr55@0.2.0
+  WARN     would pass against unverified values: dead_space, room_areas, room_fit, exits, window_climate
+  N/A      unit_entrance, unit_fixed, balcony_door, corridor_width, dead_ends, habitable_windows, sanitary_windows, routes_cross
+  PASS     schema, mm_precision, module, clean_outlines, adjacency, street_entrance, reachability, private_access, walls_closed, door_clear, door_swings
+  Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.public = 1.2 m from benchmark@0.8.0 (unverified)
+$ fps interior plan.json
+interior.json: 11 items, 0 warning(s) -> interior.dxf (furnished plan)
+  INFO     car_direction: no cars
+  WARN     would pass against unverified values: clearances, along_frontage, staff_behind, against_wall, walking_paths
+  N/A      chair_layout, at_shaft
+  PASS     schema, mm_precision, furniture_fit, doors_clear, window_cover, required_blocks, missing_blocks
+  Fallback values: ergonomics.path.min_clear_width.customer = 0.9 m from benchmark@0.8.0 (unverified); ergonomics.path.min_clear_width.room = 0.6 m from benchmark@0.8.0 (unverified)

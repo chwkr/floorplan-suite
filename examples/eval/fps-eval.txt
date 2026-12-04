@@ -1,0 +1,33 @@
+  house-3bed             prog pass   zoni known  plan pass   inte pass 
+  house-2bed             prog pass   zoni known  plan pass   inte pass 
+  house-2bed-1car        prog pass   zoni known  plan pass   inte pass 
+  house-1bed             prog pass   zoni known  plan pass   inte pass 
+  house-4bed             prog pass   zoni known  plan pass   inte pass 
+  house-3bed-north       prog pass   zoni known  plan pass   inte pass 
+  house-3bed-east        prog pass   zoni known  plan pass   inte pass 
+  house-3bed-wide        prog pass   zoni known  plan pass   inte pass 
+  house-3bed-nothai      prog pass   zoni known  plan pass   inte pass 
+  house-3bed-office      prog pass   zoni known  plan pass   inte pass 
+  house-3bed-ibc         prog pass   zoni known  plan pass   inte pass 
+  house-3bed-blindwest   prog pass   zoni known  plan known  inte pass 
+  house-terrace          prog pass   zoni pass   plan -      inte -    
+  house-tiny-lot         prog pass   zoni pass   plan -      inte -    
+  house-3bed-range       prog pass   zoni known  plan pass   inte pass 
+  condo-1bed             prog pass   zoni known  plan known  inte known
+  condo-2bed             prog pass   zoni known  plan known  inte known
+  condo-2bed-tight       prog pass   zoni pass   plan -      inte -    
+  condo-on-lot           prog pass   zoni pass   plan -      inte -    
+  shop-small             prog pass   zoni pass   plan pass   inte pass 
+  shop-ibc               prog pass   zoni pass   plan pass   inte pass 
+  shop-no-frontage       prog pass   zoni pass   plan -      inte -    
+  shop-no-load           prog pass   zoni -      plan -      inte -    
+  townhouse-2bed-uk      prog pass   zoni known  plan known  inte pass 
+fps eval 20261205-004035: 24 case(s), expectations per stage
+  programme  24/24 pass (100 %)
+  zoning     7/23 pass (30.4 %), 16 known issue(s)
+  plan       14/18 pass (77.8 %), 4 known issue(s)
+  interior   16/18 pass (88.9 %), 2 known issue(s)
+  mean metrics: net/gross 0.881, circ % 5.272, compact 0.641, daylit % 89.688, dead m² 0.235
+  architect score: 0 of 24 cases scored (type 1-5 into evals/scores.csv)
+  compared with 20261205-003035: no change
+  results: evals/results/20261205-004035 (contact_sheet.png, summary.csv, results.json); trend: evals/results/history.csv

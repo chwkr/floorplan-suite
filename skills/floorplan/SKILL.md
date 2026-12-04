@@ -1,6 +1,6 @@
 ---
 name: floorplan
-description: Router for floorplan-suite. Use when someone wants a floor plan, space plan, room programme, zoning or furniture layout for a single-storey low-rise building (house first), or wants to re-run one stage after editing it, in English or Thai ("lay out a 3-bedroom house on my lot", "ทำแปลนบ้านชั้นเดียว"). Picks the stage and hands over to fps-programme, fps-zoning, fps-plan or fps-interior.
+description: Router for floorplan-suite. Use when someone wants a floor plan, space plan, shop or store layout, room programme, zoning or furniture layout for a single-storey low-rise building - a house, a condo unit or a small shop - or wants to re-run one stage after editing it, in English or Thai ("lay out a 3-bedroom house on my lot", "plan my 60 m2 shop", "ทำแปลนบ้านชั้นเดียว", "จัดผังร้านค้า", "จัดห้องคอนโด"). Picks the stage and hands over to fps-programme, fps-zoning, fps-plan or fps-interior.
 ---
 
 # floorplan (router)
@@ -31,7 +31,9 @@ the `fps` command; these skills only decide what to run and how to talk about th
 
 ## Rules for every stage
 
-- Run `fps` through the project's virtual environment (`.venv/bin/fps`) when there is one.
+- Run `fps` through the project's virtual environment (`.venv/bin/fps`) when there is one. If `fps` is not
+  installed, ask the user to install it (`pip install git+https://github.com/chwkr/floorplan-suite`); do not
+  draw a plan without it.
 - Never write dimensions, areas or code rules yourself. They come from the packs; if a value
   is missing, say so and suggest adding it to the pack (with a source).
 - Report results in plain language: what was made, what failed, what only *would* pass or fail

@@ -1,0 +1,456 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "interior",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "refs": {
+    "plan": "plan.json"
+  },
+  "block_libraries": [
+    {
+      "id": "residential-blocks",
+      "version": "0.4.0"
+    }
+  ],
+  "items": [
+    {
+      "id": "F-001",
+      "room_id": "R-carport",
+      "block": "car_sedan",
+      "library": "residential-blocks",
+      "insert": [
+        11.275,
+        5.649
+      ],
+      "rotation_deg": 180,
+      "w": 1.85,
+      "d": 4.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-002",
+      "room_id": "R-carport",
+      "block": "car_sedan",
+      "library": "residential-blocks",
+      "insert": [
+        8.925,
+        5.051
+      ],
+      "rotation_deg": 0,
+      "w": 1.85,
+      "d": 4.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-003",
+      "room_id": "R-bed2",
+      "block": "bed_double_1500",
+      "library": "residential-blocks",
+      "insert": [
+        9.95,
+        10.024
+      ],
+      "rotation_deg": 180,
+      "w": 1.5,
+      "d": 2.0,
+      "placeholder": false
+    },
+    {
+      "id": "F-004",
+      "room_id": "R-bed2",
+      "block": "wardrobe_1800",
+      "library": "residential-blocks",
+      "insert": [
+        7.476,
+        10.125
+      ],
+      "rotation_deg": 270,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-005",
+      "room_id": "R-bed3",
+      "block": "bed_double_1500",
+      "library": "residential-blocks",
+      "insert": [
+        9.925,
+        12.176
+      ],
+      "rotation_deg": 0,
+      "w": 1.5,
+      "d": 2.0,
+      "placeholder": false
+    },
+    {
+      "id": "F-006",
+      "room_id": "R-bed3",
+      "block": "wardrobe_1800",
+      "library": "residential-blocks",
+      "insert": [
+        7.476,
+        13.125
+      ],
+      "rotation_deg": 270,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-007",
+      "room_id": "R-ensuite",
+      "block": "shower_900",
+      "library": "residential-blocks",
+      "insert": [
+        12.249,
+        17.45
+      ],
+      "rotation_deg": 90,
+      "w": 0.9,
+      "d": 0.9,
+      "placeholder": false
+    },
+    {
+      "id": "F-008",
+      "room_id": "R-ensuite",
+      "block": "wc",
+      "library": "residential-blocks",
+      "insert": [
+        12.3,
+        15.701
+      ],
+      "rotation_deg": 0,
+      "w": 0.4,
+      "d": 0.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-009",
+      "room_id": "R-ensuite",
+      "block": "basin",
+      "library": "residential-blocks",
+      "insert": [
+        11.276,
+        16.35
+      ],
+      "rotation_deg": 270,
+      "w": 0.5,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-010",
+      "room_id": "R-master",
+      "block": "wardrobe_1800",
+      "library": "residential-blocks",
+      "insert": [
+        8.925,
+        14.476
+      ],
+      "rotation_deg": 0,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-011",
+      "room_id": "R-master",
+      "block": "bed_king_1800",
+      "library": "residential-blocks",
+      "insert": [
+        9.35,
+        16.899
+      ],
+      "rotation_deg": 180,
+      "w": 1.8,
+      "d": 2.0,
+      "placeholder": false
+    },
+    {
+      "id": "F-012",
+      "room_id": "R-master",
+      "block": "nightstand",
+      "library": "residential-blocks",
+      "insert": [
+        10.476,
+        17.699
+      ],
+      "rotation_deg": 180,
+      "w": 0.45,
+      "d": 0.4,
+      "placeholder": false
+    },
+    {
+      "id": "F-013",
+      "room_id": "R-master",
+      "block": "nightstand",
+      "library": "residential-blocks",
+      "insert": [
+        8.224,
+        17.699
+      ],
+      "rotation_deg": 180,
+      "w": 0.45,
+      "d": 0.4,
+      "placeholder": false
+    },
+    {
+      "id": "F-014",
+      "room_id": "R-living",
+      "block": "sofa_3",
+      "library": "residential-blocks",
+      "insert": [
+        2.551,
+        5.45
+      ],
+      "rotation_deg": 270,
+      "w": 2.1,
+      "d": 0.9,
+      "placeholder": false
+    },
+    {
+      "id": "F-015",
+      "room_id": "R-living",
+      "block": "coffee_table_1200",
+      "library": "residential-blocks",
+      "insert": [
+        3.751,
+        5.45
+      ],
+      "rotation_deg": 270,
+      "w": 1.2,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-016",
+      "room_id": "R-living",
+      "block": "tv_unit_1800",
+      "library": "residential-blocks",
+      "insert": [
+        6.774,
+        5.4
+      ],
+      "rotation_deg": 90,
+      "w": 1.8,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-017",
+      "room_id": "R-dining",
+      "block": "dining_table_1800",
+      "library": "residential-blocks",
+      "insert": [
+        4.0,
+        9.7
+      ],
+      "rotation_deg": 0,
+      "w": 1.8,
+      "d": 0.9,
+      "placeholder": false
+    },
+    {
+      "id": "F-018",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        3.4,
+        10.401
+      ],
+      "rotation_deg": 180,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-019",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        4.0,
+        10.401
+      ],
+      "rotation_deg": 180,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-020",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        4.6,
+        10.401
+      ],
+      "rotation_deg": 180,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-021",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        3.4,
+        8.999
+      ],
+      "rotation_deg": 0,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-022",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        4.0,
+        8.999
+      ],
+      "rotation_deg": 0,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-023",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        4.6,
+        8.999
+      ],
+      "rotation_deg": 0,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-024",
+      "room_id": "R-kitchen",
+      "block": "kitchen_counter_2400",
+      "library": "residential-blocks",
+      "insert": [
+        5.524,
+        12.675
+      ],
+      "rotation_deg": 90,
+      "w": 2.4,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-025",
+      "room_id": "R-kitchen",
+      "block": "fridge",
+      "library": "residential-blocks",
+      "insert": [
+        3.4,
+        11.826
+      ],
+      "rotation_deg": 0,
+      "w": 0.7,
+      "d": 0.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-026",
+      "room_id": "R-thai-kitchen",
+      "block": "thai_counter_1800",
+      "library": "residential-blocks",
+      "insert": [
+        4.925,
+        14.776
+      ],
+      "rotation_deg": 0,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-027",
+      "room_id": "R-laundry",
+      "block": "washing_machine",
+      "library": "residential-blocks",
+      "insert": [
+        5.549,
+        17.6
+      ],
+      "rotation_deg": 90,
+      "w": 0.6,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-028",
+      "room_id": "R-laundry",
+      "block": "laundry_tub",
+      "library": "residential-blocks",
+      "insert": [
+        3.2,
+        16.526
+      ],
+      "rotation_deg": 0,
+      "w": 0.6,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-029",
+      "room_id": "R-bathroom",
+      "block": "shower_900",
+      "library": "residential-blocks",
+      "insert": [
+        7.199,
+        17.45
+      ],
+      "rotation_deg": 90,
+      "w": 0.9,
+      "d": 0.9,
+      "placeholder": false
+    },
+    {
+      "id": "F-030",
+      "room_id": "R-bathroom",
+      "block": "wc",
+      "library": "residential-blocks",
+      "insert": [
+        6.301,
+        16.475
+      ],
+      "rotation_deg": 270,
+      "w": 0.4,
+      "d": 0.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-031",
+      "room_id": "R-bathroom",
+      "block": "basin",
+      "library": "residential-blocks",
+      "insert": [
+        7.424,
+        15.6
+      ],
+      "rotation_deg": 90,
+      "w": 0.5,
+      "d": 0.45,
+      "placeholder": false
+    }
+  ],
+  "door_changes": [],
+  "warnings": []
+}

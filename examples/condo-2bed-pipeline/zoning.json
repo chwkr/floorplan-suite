@@ -1,0 +1,522 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "zoning",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "refs": {
+    "programme": "programme.json",
+    "site": "site.json"
+  },
+  "building_type": "condo_unit",
+  "north_deg": 0,
+  "module": {
+    "value": 0.3,
+    "provenance": {
+      "key": "construction.module",
+      "pack": "benchmark@0.8.0",
+      "status": "benchmark",
+      "fallback": true
+    }
+  },
+  "setbacks_applied": [],
+  "envelope": {
+    "polygon": [
+      [
+        0.3,
+        0.0
+      ],
+      [
+        8.1,
+        0.0
+      ],
+      [
+        8.1,
+        0.6
+      ],
+      [
+        8.4,
+        0.6
+      ],
+      [
+        8.4,
+        7.8
+      ],
+      [
+        7.8,
+        7.8
+      ],
+      [
+        7.8,
+        9.0
+      ],
+      [
+        0.6,
+        9.0
+      ],
+      [
+        0.6,
+        7.8
+      ],
+      [
+        0.0,
+        7.8
+      ],
+      [
+        0.0,
+        0.6
+      ],
+      [
+        0.3,
+        0.6
+      ]
+    ],
+    "area_m2": 73.8,
+    "provenance": [
+      {
+        "key": "site.boundary",
+        "pack": "site",
+        "status": "user"
+      }
+    ]
+  },
+  "grid": {
+    "origin": [
+      0.0,
+      0.15
+    ],
+    "angle_deg": 0,
+    "x_spans": [
+      8.4
+    ],
+    "y_spans": [
+      8.85
+    ],
+    "x_labels": [
+      "A",
+      "B"
+    ],
+    "y_labels": [
+      "1",
+      "2"
+    ],
+    "provenance": [
+      {
+        "key": "grid.span_min",
+        "pack": "residential@0.4.0",
+        "status": "unverified",
+        "fallback": true
+      },
+      {
+        "key": "grid.span_max",
+        "pack": "residential@0.4.0",
+        "status": "unverified",
+        "fallback": true
+      },
+      {
+        "key": "grid.span_preferred",
+        "pack": "residential@0.4.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    ]
+  },
+  "archetype": "unit_facade",
+  "placement": {
+    "front": "south",
+    "private_side": "east",
+    "service_side": "west",
+    "option": 1,
+    "options": 3,
+    "score": 18.363,
+    "footprint": {
+      "width": 8.4,
+      "depth": 9.0
+    },
+    "wings": {}
+  },
+  "zones": [
+    {
+      "id": "Z-living",
+      "kind": "room",
+      "zone_class": "public",
+      "room_ids": [
+        "R-living"
+      ],
+      "polygon": [
+        [
+          4.2,
+          0.0
+        ],
+        [
+          4.2,
+          3.15
+        ],
+        [
+          2.4,
+          3.15
+        ],
+        [
+          2.4,
+          6.45
+        ],
+        [
+          0.0,
+          6.45
+        ],
+        [
+          0.0,
+          0.6
+        ],
+        [
+          0.3,
+          0.6
+        ],
+        [
+          0.3,
+          0.0
+        ]
+      ],
+      "area_m2": 20.97,
+      "enclosed": true
+    },
+    {
+      "id": "Z-kitchen",
+      "kind": "room",
+      "zone_class": "service",
+      "room_ids": [
+        "R-kitchen"
+      ],
+      "polygon": [
+        [
+          2.4,
+          9.0
+        ],
+        [
+          0.6,
+          9.0
+        ],
+        [
+          0.6,
+          7.8
+        ],
+        [
+          0.0,
+          7.8
+        ],
+        [
+          0.0,
+          6.45
+        ],
+        [
+          2.4,
+          6.45
+        ]
+      ],
+      "area_m2": 5.4,
+      "enclosed": true
+    },
+    {
+      "id": "Z-bedroom-master",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-bedroom-master"
+      ],
+      "polygon": [
+        [
+          4.2,
+          0.0
+        ],
+        [
+          8.1,
+          0.0
+        ],
+        [
+          8.1,
+          0.6
+        ],
+        [
+          8.4,
+          0.6
+        ],
+        [
+          8.4,
+          3.15
+        ],
+        [
+          4.2,
+          3.15
+        ]
+      ],
+      "area_m2": 13.05,
+      "enclosed": true
+    },
+    {
+      "id": "Z-bathroom",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-bathroom"
+      ],
+      "polygon": [
+        [
+          8.4,
+          7.35
+        ],
+        [
+          8.4,
+          7.8
+        ],
+        [
+          7.8,
+          7.8
+        ],
+        [
+          7.8,
+          9.0
+        ],
+        [
+          5.4,
+          9.0
+        ],
+        [
+          5.4,
+          7.35
+        ]
+      ],
+      "area_m2": 4.23,
+      "enclosed": true
+    },
+    {
+      "id": "Z-dining",
+      "kind": "room",
+      "zone_class": "public",
+      "room_ids": [
+        "R-dining"
+      ],
+      "polygon": [
+        [
+          2.4,
+          4.95
+        ],
+        [
+          5.4,
+          4.95
+        ],
+        [
+          5.4,
+          9.0
+        ],
+        [
+          2.4,
+          9.0
+        ]
+      ],
+      "area_m2": 12.15,
+      "enclosed": true
+    },
+    {
+      "id": "Z-bedroom",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-bedroom"
+      ],
+      "polygon": [
+        [
+          5.4,
+          3.15
+        ],
+        [
+          8.4,
+          3.15
+        ],
+        [
+          8.4,
+          7.35
+        ],
+        [
+          5.4,
+          7.35
+        ]
+      ],
+      "area_m2": 12.6,
+      "enclosed": true
+    },
+    {
+      "id": "Z-ensuite",
+      "kind": "room",
+      "zone_class": "private",
+      "room_ids": [
+        "R-ensuite"
+      ],
+      "polygon": [
+        [
+          2.4,
+          3.15
+        ],
+        [
+          5.4,
+          3.15
+        ],
+        [
+          5.4,
+          4.95
+        ],
+        [
+          2.4,
+          4.95
+        ]
+      ],
+      "area_m2": 5.4,
+      "enclosed": true
+    },
+    {
+      "id": "Z-balcony",
+      "kind": "room",
+      "zone_class": "public",
+      "room_ids": [
+        "R-balcony"
+      ],
+      "polygon": [
+        [
+          4.2,
+          -0.75
+        ],
+        [
+          4.2,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.75
+        ]
+      ],
+      "area_m2": 3.15,
+      "enclosed": false
+    }
+  ],
+  "entries": [
+    {
+      "id": "E-main",
+      "kind": "main",
+      "zone_id": "Z-dining",
+      "point": [
+        4.2,
+        9.0
+      ]
+    }
+  ],
+  "spine": {
+    "polyline": [
+      [
+        4.2,
+        9.0
+      ],
+      [
+        3.9,
+        6.975
+      ],
+      [
+        2.4,
+        5.7
+      ],
+      [
+        1.2,
+        4.8
+      ]
+    ],
+    "width": 0.9,
+    "zones": [
+      "Z-dining",
+      "Z-living"
+    ]
+  },
+  "routes": [
+    {
+      "name": "guest",
+      "from": "unit.entrance",
+      "to": "E-main",
+      "polyline": [
+        [
+          4.2,
+          10.0
+        ],
+        [
+          4.2,
+          9.0
+        ]
+      ],
+      "zones": [
+        "Z-living",
+        "Z-balcony",
+        "Z-dining"
+      ]
+    },
+    {
+      "name": "family",
+      "from": "unit.entrance",
+      "to": "E-main",
+      "polyline": [
+        [
+          4.2,
+          10.0
+        ],
+        [
+          4.2,
+          9.0
+        ]
+      ],
+      "zones": [
+        "Z-living",
+        "Z-kitchen",
+        "Z-bedroom-master",
+        "Z-bathroom",
+        "Z-balcony",
+        "Z-dining",
+        "Z-bedroom",
+        "Z-ensuite"
+      ]
+    }
+  ],
+  "leftover": [],
+  "assumptions": [
+    {
+      "id": "A-01",
+      "text": "unit_facade archetype: facade on the south, entrance fixed by the shell.",
+      "source": "fps zoning",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-02",
+      "text": "Partitions on the 0.3 m module from (0, 0.15) m off the shell corner; the shell, columns and shafts are taken as given.",
+      "source": "fps zoning",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-03",
+      "text": "The grid is the module grid of the partitions: the building's structural grid is not in site.json.",
+      "source": "fps zoning",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-04",
+      "text": "The balcony is outside the shell, along the living room's stretch of the balcony edge, and is not counted in the unit's floor.",
+      "source": "fps zoning",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-05",
+      "text": "No window wall for R-bedroom, R-dining: the facade is 8.4 m long.",
+      "source": "fps zoning",
+      "status": "to_confirm"
+    }
+  ]
+}

@@ -9,6 +9,9 @@ Produces a **draft** pack in `packs/drafts/`, plus a review table. A draft is ne
 unless `--drafts` or `FPS_DRAFTS=1` is set, or an eval case says `drafts: true`. Only the user activates
 it, after reviewing it.
 
+Packs are written into the floorplan-suite repository, so this needs a clone with `pip install -e .`. With
+fps installed from pip, write the draft under a folder of your own and point `FPS_PACKS` at it.
+
 ## Modes
 
 | mode | input | output | `extends:` |

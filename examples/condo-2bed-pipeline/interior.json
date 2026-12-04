@@ -1,0 +1,326 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "interior",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "refs": {
+    "plan": "plan.json"
+  },
+  "block_libraries": [
+    {
+      "id": "condo-blocks",
+      "version": "0.1.0"
+    },
+    {
+      "id": "residential-blocks",
+      "version": "0.4.0"
+    }
+  ],
+  "items": [
+    {
+      "id": "F-001",
+      "room_id": "R-living",
+      "block": "sofa_2",
+      "library": "condo-blocks",
+      "insert": [
+        0.526,
+        3.0
+      ],
+      "rotation_deg": 270,
+      "w": 1.5,
+      "d": 0.85,
+      "placeholder": false
+    },
+    {
+      "id": "F-002",
+      "room_id": "R-living",
+      "block": "coffee_table_1200",
+      "library": "residential-blocks",
+      "insert": [
+        1.6,
+        3.0
+      ],
+      "rotation_deg": 270,
+      "w": 1.2,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-003",
+      "room_id": "R-living",
+      "block": "tv_unit_1800",
+      "library": "residential-blocks",
+      "insert": [
+        3.899,
+        2.2
+      ],
+      "rotation_deg": 90,
+      "w": 1.8,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-004",
+      "room_id": "R-kitchen",
+      "block": "kitchen_counter_2400",
+      "library": "residential-blocks",
+      "insert": [
+        0.401,
+        6.5
+      ],
+      "rotation_deg": 270,
+      "w": 2.4,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-005",
+      "room_id": "R-kitchen",
+      "block": "fridge",
+      "library": "residential-blocks",
+      "insert": [
+        1.051,
+        8.55
+      ],
+      "rotation_deg": 270,
+      "w": 0.7,
+      "d": 0.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-006",
+      "room_id": "R-bedroom-master",
+      "block": "wardrobe_1800",
+      "library": "residential-blocks",
+      "insert": [
+        7.999,
+        1.6
+      ],
+      "rotation_deg": 90,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-007",
+      "room_id": "R-bedroom-master",
+      "block": "bed_king_1800",
+      "library": "residential-blocks",
+      "insert": [
+        6.075,
+        1.101
+      ],
+      "rotation_deg": 0,
+      "w": 1.8,
+      "d": 2.0,
+      "placeholder": false
+    },
+    {
+      "id": "F-008",
+      "room_id": "R-bedroom-master",
+      "block": "nightstand",
+      "library": "residential-blocks",
+      "insert": [
+        7.201,
+        0.301
+      ],
+      "rotation_deg": 0,
+      "w": 0.45,
+      "d": 0.4,
+      "placeholder": false
+    },
+    {
+      "id": "F-009",
+      "room_id": "R-bedroom-master",
+      "block": "nightstand",
+      "library": "residential-blocks",
+      "insert": [
+        8.099,
+        3.15
+      ],
+      "rotation_deg": 90,
+      "w": 0.45,
+      "d": 0.4,
+      "placeholder": false
+    },
+    {
+      "id": "F-010",
+      "room_id": "R-bathroom",
+      "block": "shower_900",
+      "library": "residential-blocks",
+      "insert": [
+        7.249,
+        8.35
+      ],
+      "rotation_deg": 90,
+      "w": 0.9,
+      "d": 0.9,
+      "placeholder": false
+    },
+    {
+      "id": "F-011",
+      "room_id": "R-bathroom",
+      "block": "wc",
+      "library": "residential-blocks",
+      "insert": [
+        5.801,
+        8.5
+      ],
+      "rotation_deg": 270,
+      "w": 0.4,
+      "d": 0.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-012",
+      "room_id": "R-bathroom",
+      "block": "basin",
+      "library": "residential-blocks",
+      "insert": [
+        6.525,
+        7.626
+      ],
+      "rotation_deg": 0,
+      "w": 0.5,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-013",
+      "room_id": "R-dining",
+      "block": "dining_table_1200",
+      "library": "condo-blocks",
+      "insert": [
+        3.9,
+        6.9
+      ],
+      "rotation_deg": 90,
+      "w": 1.2,
+      "d": 0.8,
+      "placeholder": false
+    },
+    {
+      "id": "F-014",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        3.249,
+        6.6
+      ],
+      "rotation_deg": 270,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-015",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        3.249,
+        7.2
+      ],
+      "rotation_deg": 270,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-016",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        4.551,
+        6.6
+      ],
+      "rotation_deg": 90,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-017",
+      "room_id": "R-dining",
+      "block": "dining_chair",
+      "library": "residential-blocks",
+      "insert": [
+        4.551,
+        7.2
+      ],
+      "rotation_deg": 90,
+      "w": 0.45,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-018",
+      "room_id": "R-bedroom",
+      "block": "wardrobe_1800",
+      "library": "residential-blocks",
+      "insert": [
+        6.35,
+        3.826
+      ],
+      "rotation_deg": 0,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-019",
+      "room_id": "R-ensuite",
+      "block": "shower_900",
+      "library": "residential-blocks",
+      "insert": [
+        2.901,
+        4.45
+      ],
+      "rotation_deg": 270,
+      "w": 0.9,
+      "d": 0.9,
+      "placeholder": false
+    },
+    {
+      "id": "F-020",
+      "room_id": "R-ensuite",
+      "block": "wc",
+      "library": "residential-blocks",
+      "insert": [
+        4.925,
+        4.549
+      ],
+      "rotation_deg": 180,
+      "w": 0.4,
+      "d": 0.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-021",
+      "room_id": "R-ensuite",
+      "block": "basin",
+      "library": "residential-blocks",
+      "insert": [
+        2.676,
+        3.75
+      ],
+      "rotation_deg": 270,
+      "w": 0.5,
+      "d": 0.45,
+      "placeholder": false
+    }
+  ],
+  "door_changes": [],
+  "warnings": [
+    {
+      "code": "UNPLACED",
+      "ref": "R-bedroom",
+      "message": "bed_double_1500 does not fit in Bedroom with its clearances"
+    }
+  ]
+}

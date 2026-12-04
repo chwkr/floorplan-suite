@@ -1,0 +1,24 @@
+schema_version: '1'
+name: pack-en
+description: 'en: a realistic pack-research request triggers pack-research'
+tags:
+- en
+- pack-research
+runs: 1
+execution:
+  prompt: We have a project in Singapore. floorplan-suite has no Singapore pack yet - research the Singapore building rules for houses into a pack.
+  max_turns: 3
+  allowed_tools:
+  - Skill
+graders:
+- type: tool_used
+  name: triggers-suite-skill
+  tool: Skill
+  input_match: '[:"](pack-research)"'
+  min: 1
+- type: tool_used
+  name: old-floorplan-designer-silent
+  tool: Skill
+  input_match: floorplan-designer
+  max: 0
+  min: 0

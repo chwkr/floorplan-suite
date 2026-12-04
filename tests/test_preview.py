@@ -24,8 +24,9 @@ def test_every_example_renders(path, fmt, tmp_path):
     else:
         root = ET.fromstring(data)
         assert root.tag.endswith("svg")
-        kind = json.loads(path.read_text())["kind"]
-        assert kind.capitalize() in data.decode("utf-8")  # the stage title is in the drawing
+        doc = json.loads(path.read_text())
+        title = "Unit" if doc.get("envelope_type") == "unit" else doc["kind"].capitalize()
+        assert title in data.decode("utf-8")  # the stage title is in the drawing (a condo unit's site says Unit)
 
 
 def test_every_stage_is_covered():

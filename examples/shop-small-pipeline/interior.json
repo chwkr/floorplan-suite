@@ -1,0 +1,180 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "interior",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "refs": {
+    "plan": "plan.json"
+  },
+  "block_libraries": [
+    {
+      "id": "retail",
+      "version": "0.2.0"
+    },
+    {
+      "id": "residential-blocks",
+      "version": "0.4.0"
+    }
+  ],
+  "items": [
+    {
+      "id": "F-001",
+      "room_id": "R-display-zone",
+      "block": "display_platform_1500",
+      "library": "retail",
+      "insert": [
+        1.0,
+        3.101
+      ],
+      "rotation_deg": 0,
+      "w": 1.5,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-002",
+      "room_id": "R-sales-floor",
+      "block": "gondola_1200",
+      "library": "retail",
+      "insert": [
+        2.65,
+        7.5
+      ],
+      "rotation_deg": 90,
+      "w": 1.2,
+      "d": 0.9,
+      "placeholder": false
+    },
+    {
+      "id": "F-003",
+      "room_id": "R-sales-floor",
+      "block": "display_shelf_1200",
+      "library": "retail",
+      "insert": [
+        0.476,
+        5.1
+      ],
+      "rotation_deg": 270,
+      "w": 1.2,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-004",
+      "room_id": "R-sales-floor",
+      "block": "display_shelf_1200",
+      "library": "retail",
+      "insert": [
+        5.524,
+        7.5
+      ],
+      "rotation_deg": 90,
+      "w": 1.2,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-005",
+      "room_id": "R-sales-floor",
+      "block": "display_shelf_1200",
+      "library": "retail",
+      "insert": [
+        3.524,
+        8.7
+      ],
+      "rotation_deg": 90,
+      "w": 1.2,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-006",
+      "room_id": "R-sales-floor",
+      "block": "display_shelf_1200",
+      "library": "retail",
+      "insert": [
+        5.15,
+        4.726
+      ],
+      "rotation_deg": 0,
+      "w": 1.2,
+      "d": 0.45,
+      "placeholder": false
+    },
+    {
+      "id": "F-007",
+      "room_id": "R-counter",
+      "block": "cash_counter_1800",
+      "library": "retail",
+      "insert": [
+        4.55,
+        10.2
+      ],
+      "rotation_deg": 90,
+      "w": 1.8,
+      "d": 0.6,
+      "placeholder": false
+    },
+    {
+      "id": "F-008",
+      "room_id": "R-storage",
+      "block": "storage_rack_1200",
+      "library": "retail",
+      "insert": [
+        2.6,
+        13.449
+      ],
+      "rotation_deg": 180,
+      "w": 1.2,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-009",
+      "room_id": "R-storage",
+      "block": "storage_rack_1200",
+      "library": "retail",
+      "insert": [
+        4.35,
+        11.726
+      ],
+      "rotation_deg": 0,
+      "w": 1.2,
+      "d": 0.5,
+      "placeholder": false
+    },
+    {
+      "id": "F-010",
+      "room_id": "R-staff-wc",
+      "block": "wc",
+      "library": "residential-blocks",
+      "insert": [
+        0.65,
+        13.349
+      ],
+      "rotation_deg": 180,
+      "w": 0.4,
+      "d": 0.7,
+      "placeholder": false
+    },
+    {
+      "id": "F-011",
+      "room_id": "R-staff-wc",
+      "block": "basin",
+      "library": "residential-blocks",
+      "insert": [
+        1.65,
+        11.676
+      ],
+      "rotation_deg": 0,
+      "w": 0.5,
+      "d": 0.45,
+      "placeholder": false
+    }
+  ],
+  "door_changes": [],
+  "warnings": []
+}

@@ -1,0 +1,62 @@
+$ fps programme brief.json -o programme.json
+programme.json: 8 rooms, net 66 m² (72.6 m² with 10 % circulation), 4 occupants
+  checkpoint: draft — review rooms and 5 assumption(s), then set checkpoint.status to approved
+  INFO     checkpoint: status draft: review rooms, capacity and 5 assumption(s) to confirm, then set checkpoint.status to approved — zoning will not run before that
+  INFO     area_total: no total area stated; the room targets set it
+  SKIPPED  site_match: needs site.json (fps programme --site)
+  WARN     would pass against unverified values: area_ranges, sanitary_counts
+  PASS     schema, mm_precision, required_rooms, area_sums, assumptions_listed
+  Fallback values: layout.area_total.tolerance = 5 % from benchmark@0.8.0 (benchmark)
+(programme.json checkpoint set to approved by the script, not by an architect)
+$ fps zoning programme.json site.json --variants 3 -o zoning.json
+option 1: zoning.json — unit_facade, private side east, footprint 8.4 x 9 m, score 18.363
+  note: no window wall for R-bedroom, R-dining: the facade is 8.4 m long
+    WARN     zone_areas: public 32.1 of 29.0 m² (+10.7 %: R-dining +28 %); service 5.2 m² (+4.2 %); private 33.4 m² (+4.4 %) — would fail against unverified area rules of condo-unit@0.3.0 (tolerance 5 %)
+    WARN     room_shapes: R-kitchen holds no 1.8 x 2.4 m — would fail against unverified furniture minimums
+    WARN     facade_rooms: no 1.8 m window wall on the facade: R-dining (0.00 m), R-bedroom (0.00 m) — would fail against unverified construction.window.width.habitable = 1.5 m from benchmark@0.8.0
+    WARN     wet_rooms: far from the shafts: R-ensuite 3.37 m — would fail against unverified layout.wet_room.shaft_distance.max = 0.9 m from condo-unit@0.3.0
+    INFO     open_space: no open-space rule for condo_unit in th-mr55@0.2.0
+    WARN     would pass against unverified values: leftover, circulation_fit, room_areas
+    N/A      street_front, counter_between
+    PASS     schema, mm_precision, module, zones_in_envelope, routes_cross, clean_outlines, adjacency
+    Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); construction.wall.external.thickness = 0.2 m from benchmark@0.8.0 (unverified); construction.wall.internal.thickness = 0.15 m from benchmark@0.8.0 (unverified); construction.wall.partition.thickness = 0.1 m from benchmark@0.8.0 (unverified); layout.zone_area.tolerance = 5 % from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.dwelling = 0.9 m from benchmark@0.8.0 (unverified); layout.circulation_allowance.dwelling = 10 % from benchmark@0.8.0 (unverified); construction.window.width.habitable = 1.5 m from benchmark@0.8.0 (unverified); construction.door.jamb = 0.15 m from benchmark@0.8.0 (unverified)
+option 2: zoning-option-2.json — unit_facade, private side east, footprint 8.4 x 9 m, score 18.453
+  note: no window wall for R-bedroom-master, R-dining: the facade is 8.4 m long
+  1 fail, 7 warn
+option 3: zoning-option-3.json — unit_facade, private side east, footprint 8.4 x 9 m, score 18.105
+  note: no window wall for R-bedroom-master, R-dining: the facade is 8.4 m long
+  note: auto-fix zone_areas: moved walls in 1 step(s); every zone class is now within 5 %
+  note: auto-fix leftover: 0.45 m² given to Z-kitchen
+  1 fail, 7 warn
+zoning.json is option 1 (lowest score). To use another, copy it over zoning.json.
+(exit 1)
+$ fps plan zoning.json
+plan.json: 8 rooms, 36 walls, 6 doors, 2 windows; net 67.18 m², gross 76.92 m² -> plan.dxf
+  note: R-kitchen: no external wall; mechanical ventilation assumed
+  note: R-bathroom: no external wall; mechanical ventilation assumed
+  note: R-dining: habitable room with no external wall
+  note: R-bedroom: habitable room with no external wall
+  note: R-ensuite: no external wall; mechanical ventilation assumed
+  note: auto-fix room_fit: moved the side of R-kitchen by 1.2 m into R-living; moved the wall between R-bedroom-master and R-bedroom by 0.3 m
+  WARN     travel_distance: not judged: egress.travel_distance.max is pending research in th-mr55@0.2.0 (Thai fire-safety regulations under the Building Control Act; regulation and clause to identify); longest walk 13.899 m from R-ensuite
+  WARN     habitable_windows: too few windows in R-dining, R-bedroom (fix refused: R-dining, R-bedroom: no outside wall with room for a window) — would fail against unverified layout.windows_min.habitable = 1 from benchmark@0.8.0
+  WARN     sanitary_windows: no window in R-bathroom, R-ensuite (fix refused: R-bathroom, R-ensuite: no outside wall with room for a window) — would fail against unverified layout.windows_min.sanitary = 1 from benchmark@0.8.0
+  WARN     window_climate: not judged: climate.shading.projection_factor.min is pending research in th-mr55@0.2.0 (Thai building energy code (envelope and shading); whether it applies at this scale and the value to research); 2 window(s) need shading the plan does not draw
+  INFO     open_space: no open-space rule for condo_unit in th-mr55@0.2.0
+  INFO     window_climate: all windows face south: the plan cannot cross-ventilate
+  WARN     would pass against unverified values: dead_space, room_areas, room_fit, exits, window_climate
+  N/A      street_entrance, corridor_width, dead_ends, egress_swing, routes_cross
+  PASS     schema, mm_precision, module, clean_outlines, adjacency, unit_entrance, unit_fixed, balcony_door, reachability, private_access, walls_closed, door_clear, door_swings
+  Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.dwelling = 0.9 m from benchmark@0.8.0 (unverified); ergonomics.door.min_clear_width.room = 0.8 m from benchmark@0.8.0 (unverified); layout.windows_min.habitable = 1 from benchmark@0.8.0 (unverified); construction.window.width.habitable = 1.5 m from benchmark@0.8.0 (unverified); construction.window.width.service = 1.2 m from benchmark@0.8.0 (unverified); construction.window.width.sanitary = 0.6 m from benchmark@0.8.0 (unverified); construction.window.sill.habitable = 0.9 m from benchmark@0.8.0 (unverified); construction.window.head = 2.1 m from benchmark@0.8.0 (unverified); construction.door.jamb = 0.15 m from benchmark@0.8.0 (unverified); layout.windows_min.sanitary = 1 from benchmark@0.8.0 (unverified); construction.window.sill.sanitary = 1.6 m from benchmark@0.8.0 (unverified)
+$ fps interior plan.json
+interior.json: 21 items, 1 warning(s) -> interior.dxf (furnished plan)
+  UNPLACED: bed_double_1500 does not fit in Bedroom with its clearances
+  FAIL     required_blocks: required items missing — R-bedroom: bed_double_1500 0/1 (fix refused: bed_double_1500 does not fit in Bedroom with its clearances)
+  WARN     at_shaft: R-bathroom, R-ensuite: not on a wall by a shaft: F-011 (wc), F-019 (shower_900), F-020 (wc) (+1 more) (fix refused: no free place for F-011 (wc), F-019 (shower_900), F-020 (wc) (+1 more) in its room) — would fail against unverified layout.wet_fixture.shaft_distance.max = 1.5 m from condo-unit@0.3.0
+  WARN     walking_paths: R-living/R-kitchen/R-dining: no path from D-02, D-04, D-06 to the other doors of R-living/R-kitchen/R-dining; F-001 (sofa_2) cannot be reached; F-002 (coffee_table_1200) cannot be reached (+3 more) (fix refused: even with no furniture, D-02, D-06 join the other doors only through an opening narrower than 0.6 m: a plan change (a wider opening or another door), not furniture) — would fail against unverified ergonomics.path.min_clear_width.room = 0.6 m from benchmark@0.8.0
+  INFO     car_direction: no cars
+  WARN     would pass against unverified values: clearances, walking_paths
+  N/A      along_frontage, staff_behind, against_wall
+  PASS     schema, mm_precision, furniture_fit, doors_clear, window_cover, missing_blocks, chair_layout
+  Fallback values: ergonomics.path.min_clear_width.room = 0.6 m from benchmark@0.8.0 (unverified)
+(exit 1)

@@ -1,0 +1,554 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "plan",
+  "units": {
+    "length": "m",
+    "area": "m2",
+    "angle": "deg"
+  },
+  "refs": {
+    "zoning": "zoning.json",
+    "source_dxf": null,
+    "programme": "programme.json",
+    "site": "site.json"
+  },
+  "building_type": "shop",
+  "wall_types": {
+    "external": {
+      "thickness": 0.2,
+      "provenance": {
+        "key": "construction.wall.external.thickness",
+        "pack": "benchmark@0.8.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    },
+    "internal": {
+      "thickness": 0.15,
+      "provenance": {
+        "key": "construction.wall.internal.thickness",
+        "pack": "benchmark@0.8.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    },
+    "partition": {
+      "thickness": 0.1,
+      "provenance": {
+        "key": "construction.wall.partition.thickness",
+        "pack": "benchmark@0.8.0",
+        "status": "unverified",
+        "fallback": true
+      }
+    },
+    "virtual": {
+      "thickness": 0.0,
+      "provenance": {
+        "key": "plan.wall.virtual",
+        "pack": "floorplan-suite",
+        "status": "benchmark"
+      }
+    }
+  },
+  "walls": [
+    {
+      "id": "W-001",
+      "type": "external",
+      "a": [
+        0.15,
+        2.7
+      ],
+      "b": [
+        5.85,
+        2.7
+      ],
+      "thickness": 0.2,
+      "left": "R-display-zone",
+      "right": "outside"
+    },
+    {
+      "id": "W-002",
+      "type": "external",
+      "a": [
+        0.15,
+        2.7
+      ],
+      "b": [
+        0.15,
+        4.5
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-display-zone"
+    },
+    {
+      "id": "W-003",
+      "type": "external",
+      "a": [
+        5.85,
+        2.7
+      ],
+      "b": [
+        5.85,
+        4.5
+      ],
+      "thickness": 0.2,
+      "left": "R-display-zone",
+      "right": "outside"
+    },
+    {
+      "id": "W-004",
+      "type": "virtual",
+      "a": [
+        0.15,
+        4.5
+      ],
+      "b": [
+        5.85,
+        4.5
+      ],
+      "thickness": 0.0,
+      "left": "R-sales-floor",
+      "right": "R-display-zone"
+    },
+    {
+      "id": "W-005",
+      "type": "external",
+      "a": [
+        0.15,
+        4.5
+      ],
+      "b": [
+        0.15,
+        11.4
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-sales-floor"
+    },
+    {
+      "id": "W-006",
+      "type": "external",
+      "a": [
+        5.85,
+        4.5
+      ],
+      "b": [
+        5.85,
+        8.1
+      ],
+      "thickness": 0.2,
+      "left": "R-sales-floor",
+      "right": "outside"
+    },
+    {
+      "id": "W-007",
+      "type": "virtual",
+      "a": [
+        3.75,
+        8.1
+      ],
+      "b": [
+        5.85,
+        8.1
+      ],
+      "thickness": 0.0,
+      "left": "R-counter",
+      "right": "R-sales-floor"
+    },
+    {
+      "id": "W-008",
+      "type": "virtual",
+      "a": [
+        3.75,
+        8.1
+      ],
+      "b": [
+        3.75,
+        11.4
+      ],
+      "thickness": 0.0,
+      "left": "R-sales-floor",
+      "right": "R-counter"
+    },
+    {
+      "id": "W-009",
+      "type": "external",
+      "a": [
+        5.85,
+        8.1
+      ],
+      "b": [
+        5.85,
+        11.4
+      ],
+      "thickness": 0.2,
+      "left": "R-counter",
+      "right": "outside"
+    },
+    {
+      "id": "W-010",
+      "type": "partition",
+      "a": [
+        0.15,
+        11.4
+      ],
+      "b": [
+        1.95,
+        11.4
+      ],
+      "thickness": 0.1,
+      "left": "R-staff-wc",
+      "right": "R-sales-floor"
+    },
+    {
+      "id": "W-011",
+      "type": "external",
+      "a": [
+        0.15,
+        11.4
+      ],
+      "b": [
+        0.15,
+        13.8
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-staff-wc"
+    },
+    {
+      "id": "W-012",
+      "type": "internal",
+      "a": [
+        1.95,
+        11.4
+      ],
+      "b": [
+        3.75,
+        11.4
+      ],
+      "thickness": 0.15,
+      "left": "R-storage",
+      "right": "R-sales-floor"
+    },
+    {
+      "id": "W-013",
+      "type": "partition",
+      "a": [
+        1.95,
+        11.4
+      ],
+      "b": [
+        1.95,
+        13.8
+      ],
+      "thickness": 0.1,
+      "left": "R-staff-wc",
+      "right": "R-storage"
+    },
+    {
+      "id": "W-014",
+      "type": "internal",
+      "a": [
+        3.75,
+        11.4
+      ],
+      "b": [
+        5.85,
+        11.4
+      ],
+      "thickness": 0.15,
+      "left": "R-storage",
+      "right": "R-counter"
+    },
+    {
+      "id": "W-015",
+      "type": "external",
+      "a": [
+        5.85,
+        11.4
+      ],
+      "b": [
+        5.85,
+        13.8
+      ],
+      "thickness": 0.2,
+      "left": "R-storage",
+      "right": "outside"
+    },
+    {
+      "id": "W-016",
+      "type": "external",
+      "a": [
+        0.15,
+        13.8
+      ],
+      "b": [
+        1.95,
+        13.8
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-staff-wc"
+    },
+    {
+      "id": "W-017",
+      "type": "external",
+      "a": [
+        1.95,
+        13.8
+      ],
+      "b": [
+        5.85,
+        13.8
+      ],
+      "thickness": 0.2,
+      "left": "outside",
+      "right": "R-storage"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R-display-zone",
+      "room_type": "display_zone",
+      "name": "Display zone",
+      "programme_room": "R-display-zone",
+      "zone_id": "Z-display-zone",
+      "polygon": [
+        [
+          0.15,
+          2.7
+        ],
+        [
+          5.85,
+          2.7
+        ],
+        [
+          5.85,
+          4.5
+        ],
+        [
+          0.15,
+          4.5
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 9.35,
+      "area_gross_m2": 10.26
+    },
+    {
+      "id": "R-sales-floor",
+      "room_type": "sales_floor",
+      "name": "Sales floor",
+      "programme_room": "R-sales-floor",
+      "zone_id": "Z-sales-floor",
+      "polygon": [
+        [
+          5.85,
+          4.5
+        ],
+        [
+          5.85,
+          8.1
+        ],
+        [
+          3.75,
+          8.1
+        ],
+        [
+          3.75,
+          11.4
+        ],
+        [
+          0.15,
+          11.4
+        ],
+        [
+          0.15,
+          4.5
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 31.129,
+      "area_gross_m2": 32.4
+    },
+    {
+      "id": "R-counter",
+      "room_type": "counter",
+      "name": "Counter",
+      "programme_room": "R-counter",
+      "zone_id": "Z-counter",
+      "polygon": [
+        [
+          3.75,
+          8.1
+        ],
+        [
+          5.85,
+          8.1
+        ],
+        [
+          5.85,
+          11.4
+        ],
+        [
+          3.75,
+          11.4
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 6.45,
+      "area_gross_m2": 6.93
+    },
+    {
+      "id": "R-storage",
+      "room_type": "storage",
+      "name": "Back-of-house store",
+      "programme_room": "R-storage",
+      "zone_id": "Z-storage",
+      "polygon": [
+        [
+          5.85,
+          11.4
+        ],
+        [
+          5.85,
+          13.8
+        ],
+        [
+          1.95,
+          13.8
+        ],
+        [
+          1.95,
+          11.4
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 8.344,
+      "area_gross_m2": 9.36
+    },
+    {
+      "id": "R-staff-wc",
+      "room_type": "staff_wc",
+      "name": "Staff WC",
+      "programme_room": "R-staff-wc",
+      "zone_id": "Z-staff-wc",
+      "polygon": [
+        [
+          0.15,
+          11.4
+        ],
+        [
+          1.95,
+          11.4
+        ],
+        [
+          1.95,
+          13.8
+        ],
+        [
+          0.15,
+          13.8
+        ]
+      ],
+      "enclosed": true,
+      "area_net_m2": 3.712,
+      "area_gross_m2": 4.32
+    }
+  ],
+  "doors": [
+    {
+      "id": "D-01",
+      "wall_id": "W-001",
+      "kind": "swing",
+      "offset": 2.85,
+      "width": 1.0,
+      "height": 2.1,
+      "hinge": "b",
+      "opens_into": "R-display-zone",
+      "role": "main_entry"
+    },
+    {
+      "id": "D-02",
+      "wall_id": "W-012",
+      "kind": "swing",
+      "offset": 0.6,
+      "width": 0.9,
+      "height": 2.1,
+      "hinge": "a",
+      "opens_into": "R-storage",
+      "role": "internal"
+    },
+    {
+      "id": "D-03",
+      "wall_id": "W-010",
+      "kind": "swing",
+      "offset": 0.55,
+      "width": 0.8,
+      "height": 2.1,
+      "hinge": "a",
+      "opens_into": "R-staff-wc",
+      "role": "internal"
+    }
+  ],
+  "windows": [
+    {
+      "id": "G-01",
+      "wall_id": "W-001",
+      "kind": "casement",
+      "offset": 1.175,
+      "width": 1.2,
+      "sill": 1.1,
+      "head": 2.1,
+      "room_id": "R-display-zone"
+    },
+    {
+      "id": "G-02",
+      "wall_id": "W-017",
+      "kind": "casement",
+      "offset": 1.95,
+      "width": 1.2,
+      "sill": 1.1,
+      "head": 2.1,
+      "room_id": "R-storage"
+    },
+    {
+      "id": "G-03",
+      "wall_id": "W-016",
+      "kind": "louvre",
+      "offset": 0.9,
+      "width": 0.6,
+      "sill": 1.6,
+      "head": 2.1,
+      "room_id": "R-staff-wc"
+    }
+  ],
+  "circulation": [],
+  "totals": {
+    "net_m2": 58.985,
+    "gross_m2": 66.67,
+    "covered_m2": 66.67,
+    "net_to_gross": 0.885
+  },
+  "assumptions": [
+    {
+      "id": "A-01",
+      "text": "All doors are single swing doors opening into the room they serve; change kind or hinge in CAD.",
+      "source": "fps plan",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-02",
+      "text": "R-sales-floor: no external wall; mechanical ventilation assumed",
+      "source": "fps plan",
+      "status": "to_confirm"
+    },
+    {
+      "id": "A-03",
+      "text": "R-counter: no external wall; mechanical ventilation assumed",
+      "source": "fps plan",
+      "status": "to_confirm"
+    }
+  ]
+}

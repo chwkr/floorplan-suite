@@ -1,0 +1,37 @@
+$ fps check site.json
+site.json (site): all gates pass
+  PASS     schema, mm_precision
+$ fps check programme.json
+programme.json (programme): 1 warn
+  INFO     checkpoint: approved by tools/make_pipeline_example.py on 2026-11-29; zoning may run
+  INFO     sanitary_counts: no fixture counts for a shop in th-mr55@0.2.0
+  SKIPPED  site_match: needs site.json (fps programme --site)
+  WARN     would pass against unverified values: area_ranges
+  PASS     schema, mm_precision, required_rooms, area_total, area_sums, assumptions_listed
+  Fallback values: layout.area_total.tolerance = 5 % from benchmark@0.8.0 (benchmark)
+$ fps check zoning.json
+zoning.json (zoning): 6 warn
+  INFO     open_space: no open-space rule for shop in th-mr55@0.2.0
+  WARN     would pass against unverified values: zone_areas, leftover, room_shapes, street_front, counter_between, room_areas
+  N/A      circulation_fit, facade_rooms, wet_rooms
+  PASS     schema, mm_precision, module, zones_in_envelope, routes_cross, clean_outlines, adjacency
+  Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); construction.wall.external.thickness = 0.2 m from benchmark@0.8.0 (unverified); construction.wall.internal.thickness = 0.15 m from benchmark@0.8.0 (unverified); construction.wall.partition.thickness = 0.1 m from benchmark@0.8.0 (unverified); layout.zone_area.tolerance = 5 % from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.public = 1.2 m from benchmark@0.8.0 (unverified); layout.street_frontage.min = 3 m from retail@0.3.0 (unverified); construction.door.leaf_width.room = 0.9 m from benchmark@0.8.0 (unverified); construction.door.jamb = 0.15 m from benchmark@0.8.0 (unverified)
+$ fps check plan.json
+plan.json (plan): 10 warn
+  WARN     exits: not judged: egress.exits.single_exit.max_load is pending research in th-mr55@0.2.0 (Thai regulations on exits for buildings open to the public; regulation and clause to identify)
+  WARN     exits: not judged: egress.exit_width.per_100_occupants is pending research in th-mr55@0.2.0 (Thai regulations on exit width by occupant load; regulation and clause to identify)
+  WARN     travel_distance: not judged: egress.travel_distance.max is pending research in th-mr55@0.2.0 (Thai fire-safety regulations under the Building Control Act; regulation and clause to identify); longest walk 12.652 m from R-storage
+  WARN     egress_swing: not judged: egress.door.swing_with_egress.min_load is pending research in th-mr55@0.2.0 (Thai fire-safety regulations on exit door swing; regulation and clause to identify)
+  WARN     window_climate: not judged: climate.shading.projection_factor.min is pending research in th-mr55@0.2.0 (Thai building energy code (envelope and shading); whether it applies at this scale and the value to research); 3 window(s) need shading the plan does not draw
+  INFO     open_space: no open-space rule for shop in th-mr55@0.2.0
+  WARN     would pass against unverified values: dead_space, room_areas, room_fit, exits, window_climate
+  N/A      unit_entrance, unit_fixed, balcony_door, corridor_width, dead_ends, habitable_windows, sanitary_windows, routes_cross
+  PASS     schema, mm_precision, module, clean_outlines, adjacency, street_entrance, reachability, private_access, walls_closed, door_clear, door_swings
+  Fallback values: construction.module_snap_tolerance = 0.05 m from benchmark@0.8.0 (benchmark); construction.module = 0.3 m from benchmark@0.8.0 (benchmark); layout.dead_space.max_per_room = 0.3 m² from benchmark@0.8.0 (unverified); ergonomics.corridor.min_clear_width.public = 1.2 m from benchmark@0.8.0 (unverified)
+$ fps check interior.json
+interior.json (interior): 5 warn
+  INFO     car_direction: no cars
+  WARN     would pass against unverified values: clearances, along_frontage, staff_behind, against_wall, walking_paths
+  N/A      chair_layout, at_shaft
+  PASS     schema, mm_precision, furniture_fit, doors_clear, window_cover, required_blocks, missing_blocks
+  Fallback values: ergonomics.path.min_clear_width.customer = 0.9 m from benchmark@0.8.0 (unverified); ergonomics.path.min_clear_width.room = 0.6 m from benchmark@0.8.0 (unverified)

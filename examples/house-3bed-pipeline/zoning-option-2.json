@@ -8,7 +8,7 @@
   },
   "refs": {
     "programme": "programme.json",
-    "site": "../house-3bed/site.json"
+    "site": "site.json"
   },
   "building_type": "house",
   "north_deg": 0,

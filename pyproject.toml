@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "floorplan-suite"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Brief -> programme -> zoning -> plan -> furnished 2D floor plan, in four re-runnable stages."
 readme = "README.md"
 license = "MIT"
@@ -24,11 +24,23 @@ dev = ["pytest>=8"]
 [project.scripts]
 fps = "floorplan_suite.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# The packs/ folder ships inside the wheel as floorplan_suite._packs, so a plain `pip install` finds them.
+[tool.setuptools]
+# Every folder under packs/ must be listed here (tests/test_packaging.py checks it).
+packages = [
+    "floorplan_suite", "floorplan_suite.schema",
+    "floorplan_suite._packs", "floorplan_suite._packs.base", "floorplan_suite._packs.blocks",
+    "floorplan_suite._packs.codes", "floorplan_suite._packs.types",
+    "floorplan_suite._packs.drafts", "floorplan_suite._packs.drafts.codes", "floorplan_suite._packs.drafts.types",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"floorplan_suite._packs" = "packs"
 
 [tool.setuptools.package-data]
-floorplan_suite = ["schema/*.schema.json"]
+"floorplan_suite.schema" = ["*.schema.json"]
+"*" = ["*.yaml", "*.yml", "*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

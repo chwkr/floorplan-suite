@@ -254,9 +254,12 @@ def _import(ns) -> int:
 def _eval(ns) -> int:
     from . import evals
     folder = Path(ns.evals_dir) if ns.evals_dir else evals.EVALS_DIR
+    if not ns.evals_dir and not (folder / "cases.yaml").is_file():  # a pip install: the eval set is in the repo
+        folder = Path("evals")
     out_root = Path(ns.results) if ns.results else folder / "results"
     if not (folder / "cases.yaml").is_file():
-        print(f"fps eval: no cases.yaml in {folder}", file=sys.stderr)
+        print(f"fps eval: no cases.yaml in {folder}. The eval set is in the repository: run fps eval in a clone,"
+              " or pass --evals-dir", file=sys.stderr)
         return 1
     try:
         doc = evals.run_set(folder, out_root, only=ns.only, say=print)
