@@ -675,7 +675,7 @@ def read_zones(path: str | Path) -> tuple[list[dict], list[str]]:
     without an id takes it from its layer (Z-LIVING -> Z-living).
     """
     issues: list[str] = []
-    doc = ezdxf.readfile(path)
+    doc = read_sketch(path)
     f = _units_factor(doc, issues)
     zones, seen = [], {}
     for e in doc.modelspace().query("LWPOLYLINE"):
@@ -699,6 +699,20 @@ def read_zones(path: str | Path) -> tuple[list[dict], list[str]]:
                       "room_ids": [r for r in x.get("room_ids", "").split(",") if r],
                       "enclosed": _bool(x.get("enclosed"))})
     return zones, issues
+
+
+def read_sketch(path: str | Path):
+    """Read a zone drawing. Heavy 2D POLYLINEs, which some CAD exports (Rhino, older AutoCAD settings) write
+    instead of LWPOLYLINEs, become LWPOLYLINEs on the same layer, so both are read the same way."""
+    doc = ezdxf.readfile(path)
+    msp = doc.modelspace()
+    for e in list(msp.query("POLYLINE")):
+        if not e.is_2d_polyline:
+            continue  # 3D polylines and meshes stay as they are, and are reported as not read
+        pts = [(v.dxf.location.x, v.dxf.location.y, 0, 0, v.dxf.bulge) for v in e.vertices]
+        msp.add_lwpolyline(pts, format="xyseb", close=e.is_closed, dxfattribs={"layer": e.dxf.layer})
+        msp.delete_entity(e)
+    return doc
 
 
 def audit(path: str | Path) -> list[str]:

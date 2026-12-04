@@ -142,7 +142,7 @@ def import_zoning(dxf: str | Path, out: str | Path, *, programme: str | Path | N
     from .zoning import load_inputs
     dxf, out = Path(dxf), Path(out)
     raw, issues = dxf_io.read_zones(dxf)
-    doc = ezdxf.readfile(dxf)
+    doc = dxf_io.read_sketch(dxf)
     meta = dxf_io._read_meta(doc, "META_ZONING")
     refs = dict((meta or {}).get("refs") or {})
     paths = {}
@@ -209,7 +209,7 @@ def import_zoning(dxf: str | Path, out: str | Path, *, programme: str | Path | N
         lay = e.dxf.layer
         if lay.upper().startswith("Z-") and lay.upper() not in ENTRY_LAYERS and lay.upper() != SPINE_LAYER \
                 and e.dxftype() != "LWPOLYLINE":
-            issues.append(Issue(f"{e.dxftype()} on {lay} not read (a zone is one closed LWPOLYLINE)"))
+            issues.append(Issue(f"{e.dxftype()} on {lay} not read (a zone is one closed polyline)"))
         elif not lay.upper().startswith("Z-") and lay not in dxf_io.LAYERS and lay not in ("0", "Defpoints"):
             issues.append(note(f"{e.dxftype()} on {lay} not read"))
 

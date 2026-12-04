@@ -376,3 +376,19 @@ def test_sketch_needs_a_programme_and_site(work, capsys):
     assert main(["import", str(p), "-o", str(work / "z2.json")]) == 1
     err = capsys.readouterr().err
     assert "--programme" in err and "--site" in err and not (work / "z2.json").exists()
+
+
+def test_zone_sketch_from_a_cad_export_with_heavy_polylines(work):
+    """Rhino and some AutoCAD export settings write 2D POLYLINE, not LWPOLYLINE; closed by a repeated vertex."""
+    src = load_json(work / "zoning.json")
+    doc = ezdxf.new("R2018")
+    doc.header["$INSUNITS"] = 6   # metres, as a Rhino model in metres exports
+    msp = doc.modelspace()
+    for z in src["zones"]:
+        msp.add_polyline2d([tuple(p) for p in z["polygon"]] + [tuple(z["polygon"][0])], dxfattribs={"layer": dx.zone_layer(z["id"])})
+    for e in src["entries"]:
+        msp.add_point(tuple(e["point"]), dxfattribs={"layer": f"Z-ENTRY-{e['kind'].upper()}"})
+    msp.add_polyline2d([tuple(p) for p in src["spine"]["polyline"]], dxfattribs={"layer": "Z-SPINE"})
+    doc.saveas(work / "rhino.dxf")
+    assert imp(work, work / "rhino.dxf") == 0
+    assert {x["id"]: x["polygon"] for x in load_json(work / "zoning.json")["zones"]} == {x["id"]: x["polygon"] for x in src["zones"]}

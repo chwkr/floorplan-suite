@@ -202,7 +202,7 @@ fps interior plan.json
 
 `fps import` works out the rest (envelope, module, rooms per zone) from the programme, site and packs. Anything missing or ambiguous is listed instead of guessed, for example `R-laundry: no zone drawn`, `Z-GYM: no room in the programme` or `2 rooms of this type`. The zoning gates then run on your drawing just as on a generated one.
 
-In Rhino, use `Polyline` with `Close`, put each curve on its `Z-…` layer and use `Point` for the entries. Export with *Save As → DXF* in millimetres (an AutoCAD R2018 or later scheme). In AutoCAD, use `PLINE … C` and `POINT`. [`examples/own-zoning/`](examples/own-zoning/) is a worked example: `zones.dxf` was drawn without fps (the house layout mirrored east-west, written by [`tools/make_own_zoning_example.py`](tools/make_own_zoning_example.py)) and taken through import, plan and interior.
+In Rhino, use `Polyline` with `Close`, put each curve on its `Z-…` layer, use `Point` for the entries and export to DXF with a scheme that writes curves as polylines. In AutoCAD, use `PLINE … C` and `POINT`. Lightweight and 2D polylines are both read, and the drawing's units (`$INSUNITS`: mm, cm, m, inches or feet) are converted. A drawing with no units set is refused with a message rather than guessed. [`examples/own-zoning/`](examples/own-zoning/) is a worked example: `zones.dxf` was drawn without fps (the house layout mirrored east-west, written by [`tools/make_own_zoning_example.py`](tools/make_own_zoning_example.py)) and taken through import, plan and interior.
 
 ![A hand-drawn zoning, furnished](examples/own-zoning/previews/interior.png)
 

@@ -16,7 +16,7 @@ The first public release: brief to furnished 2D floor plan in four re-runnable s
 
 ### CAD
 - AutoCAD-ready DXF R2018 in mm at 1:100 on `A-` layers, with door and window blocks and attributes, and stable ids in XDATA.
-- **`fps import`**: an edited `plan.dxf` goes back into `plan.json` with a list of what changed. A zone drawing on `Z-<ROOM>` layers, made in any CAD app, becomes `zoning.json`. Anything ambiguous is reported and nothing is written.
+- **`fps import`**: an edited `plan.dxf` goes back into `plan.json` with a list of what changed. A zone drawing on `Z-<ROOM>` layers, made in any CAD app (lightweight or 2D polylines, any of mm, cm, m, in or ft), becomes `zoning.json`. Anything ambiguous is reported and nothing is written.
 
 ### Packs
 - Type packs `residential`, `house`, `condo-unit`, `retail` and `shop`; code packs `th-mr55` (Thailand, the default) and `ibc-2021`; the benchmark; block libraries `residential-blocks`, `condo-blocks` and `retail`. Every value has a source and a status, and unverified values are only warnings.
