@@ -253,7 +253,7 @@ examples/              worked examples (above)
 evals/                 fps eval set: briefs, sites, expected gate outcomes, baseline
 plugin-evals/          skill-trigger cases for `claude plugin eval` (English and Thai)
 tools/                 example generators
-docs/                  design notes (plan.md)
+docs/                  design notes and images
 tests/
 ```
 

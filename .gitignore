@@ -16,3 +16,7 @@ examples/**/*.dxf
 !examples/own-zoning/*.dxf
 
 eval-summary.txt
+
+# private working notes: kept locally, not published
+CLAUDE.md
+docs/plan.md

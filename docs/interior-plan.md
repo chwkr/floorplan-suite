@@ -1,10 +1,10 @@
 # Phase 4 — interior stage: plan
 
 Status: proposed (2026-12-03). The last Phase 4 stage; programme (9870443), zoning (f096cb4) and
-plan (af4bb3e) are done. Design rules are in docs/plan.md ("Phase 4 — Deepen"); this file is the
+plan (af4bb3e) are done. This file is the
 working plan for one session.
 
-## Goal (from docs/plan.md)
+## Goal
 
 Full interior gates with auto-fix, then report:
 
